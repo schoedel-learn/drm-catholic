@@ -1,0 +1,222 @@
+<script setup>
+import { Link, router } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+
+const props = defineProps({
+    organization: Object,
+    customFields: {
+        type: Array,
+        default: () => [],
+    },
+    userPermissions: {
+        type: Object,
+        default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
+    },
+});
+
+const deleteOrganization = () => {
+    if (confirm('Are you sure you want to delete this organization?')) {
+        router.delete(route('organizations.destroy', props.organization.id));
+    }
+};
+
+const formatAddress = (address) => {
+    if (!address) return null;
+    const parts = [address.street, address.city, address.state, address.zip].filter(Boolean);
+    return parts.length ? parts.join(', ') : null;
+};
+
+const formatCustomValue = (value) => {
+    if (value === null || value === undefined || value === '') return '—';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    if (Array.isArray(value)) return value.join(', ');
+    return value;
+};
+</script>
+
+<template>
+    <AppLayout :title="organization.name">
+        <template #header>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <Link :href="route('organizations.index')" class="text-sm text-indigo-600 hover:text-indigo-800">
+                        ← Organizations
+                    </Link>
+                    <div class="mt-1 flex items-center gap-3">
+                        <h2 class="text-xl leading-tight font-semibold text-gray-800">{{ organization.name }}</h2>
+                        <span
+                            v-if="organization.entity_type"
+                            class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700"
+                        >
+                            {{ organization.entity_type.name }}
+                        </span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <Link
+                        v-if="userPermissions.canUpdate"
+                        :href="route('organizations.edit', organization.id)"
+                        class="rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold tracking-wider text-white uppercase hover:bg-indigo-700"
+                    >
+                        Edit
+                    </Link>
+                    <button
+                        v-if="userPermissions.canDelete"
+                        @click="deleteOrganization"
+                        class="rounded-md bg-red-100 px-4 py-2 text-xs font-semibold tracking-wider text-red-700 uppercase hover:bg-red-200"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </div>
+        </template>
+
+        <div class="py-10">
+            <div class="mx-auto max-w-5xl space-y-6 sm:px-6 lg:px-8">
+                <!-- Core Details -->
+                <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
+                    <h3 class="mb-4 text-base font-semibold text-gray-900">Organization Details</h3>
+                    <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Email</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ organization.email || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Phone</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ organization.phone || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Website</dt>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                <a
+                                    v-if="organization.website"
+                                    :href="organization.website"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="text-indigo-600 hover:underline"
+                                >
+                                    {{ organization.website }}
+                                </a>
+                                <span v-else>—</span>
+                            </dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Address</dt>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                {{
+                                    organization.google_formatted_address || formatAddress(organization.address) || '—'
+                                }}
+                                <a
+                                    v-if="organization.google_maps_url"
+                                    :href="organization.google_maps_url"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="ml-2 text-xs text-indigo-600 hover:underline"
+                                >
+                                    Map ↗
+                                </a>
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Assigned Clergy -->
+                <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h3 class="text-base font-semibold text-gray-900">Assigned Clergy</h3>
+                        <Link :href="route('clergy.index')" class="text-sm font-medium text-indigo-600 hover:underline">
+                            Manage Clergy →
+                        </Link>
+                    </div>
+                    <ul v-if="organization.clergy_assignments?.length" class="divide-y divide-gray-100">
+                        <li
+                            v-for="assignment in organization.clergy_assignments"
+                            :key="assignment.id"
+                            class="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                        >
+                            <div>
+                                <Link
+                                    v-if="assignment.clergy"
+                                    :href="route('clergy.show', assignment.clergy.id)"
+                                    class="text-sm font-medium text-indigo-600 hover:underline"
+                                >
+                                    {{ assignment.clergy.contact?.title ? `${assignment.clergy.contact.title} ` : '' }}
+                                    {{ assignment.clergy.contact?.first_name }}
+                                    {{ assignment.clergy.contact?.last_name }}
+                                </Link>
+                                <p class="text-xs text-gray-500">
+                                    {{ assignment.role }}
+                                    <span v-if="assignment.is_primary"> · Primary</span>
+                                </p>
+                            </div>
+                            <span
+                                class="rounded-full px-2.5 py-0.5 text-xs font-medium capitalize"
+                                :class="
+                                    assignment.status === 'active'
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : 'bg-gray-100 text-gray-700'
+                                "
+                            >
+                                {{ assignment.status }}
+                            </span>
+                        </li>
+                    </ul>
+                    <p v-else class="text-sm text-gray-500">No clergy currently assigned to this organization.</p>
+                </div>
+
+                <!-- Associated Contacts -->
+                <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h3 class="text-base font-semibold text-gray-900">
+                            Staff &amp; Contacts ({{ organization.contacts?.length || 0 }})
+                        </h3>
+                        <Link
+                            v-if="userPermissions.canCreate"
+                            :href="route('contacts.create')"
+                            class="text-sm font-medium text-indigo-600 hover:underline"
+                        >
+                            + Add Contact
+                        </Link>
+                    </div>
+                    <ul v-if="organization.contacts?.length" class="divide-y divide-gray-100">
+                        <li
+                            v-for="contact in organization.contacts"
+                            :key="contact.id"
+                            class="flex items-center justify-between py-3 first:pt-0 last:pb-0"
+                        >
+                            <div>
+                                <Link
+                                    :href="route('contacts.show', contact.id)"
+                                    class="text-sm font-medium text-indigo-600 hover:underline"
+                                >
+                                    {{ contact.first_name }} {{ contact.last_name }}
+                                </Link>
+                                <p class="text-xs text-gray-500">{{ contact.role }}</p>
+                            </div>
+                            <div class="text-right text-xs text-gray-500">
+                                <div>{{ contact.email || '—' }}</div>
+                                <div>{{ contact.phone || '' }}</div>
+                            </div>
+                        </li>
+                    </ul>
+                    <p v-else class="text-sm text-gray-500">No contacts linked to this organization yet.</p>
+                </div>
+
+                <!-- Custom Fields -->
+                <div v-if="customFields.length > 0" class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
+                    <h3 class="mb-4 text-base font-semibold text-gray-900">Additional Fields</h3>
+                    <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                        <div v-for="field in customFields" :key="field.key">
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">
+                                {{ field.label }}
+                            </dt>
+                            <dd class="mt-1 text-sm text-gray-900">
+                                {{ formatCustomValue(organization.custom_data?.[field.key]) }}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </AppLayout>
+</template>

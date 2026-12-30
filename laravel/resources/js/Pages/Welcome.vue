@@ -1,5 +1,5 @@
 <script setup>
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, onMounted } from 'vue';
 
 defineProps({
@@ -10,6 +10,21 @@ defineProps({
         type: Boolean,
     },
 });
+
+const demoLoading = ref(false);
+
+const enterLiveDemo = () => {
+    demoLoading.value = true;
+    router.post(
+        route('demo.login'),
+        {},
+        {
+            onFinish: () => {
+                demoLoading.value = false;
+            },
+        },
+    );
+};
 
 // Staggered animation tracking
 const isVisible = ref(false);
@@ -125,9 +140,22 @@ onMounted(() => {
                             ]"
                         >
                             <template v-if="canLogin && !$page.props.auth.user">
+                                <button
+                                    v-if="$page.props.demoMode"
+                                    type="button"
+                                    :disabled="demoLoading"
+                                    @click="enterLiveDemo"
+                                    class="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-4 text-base font-semibold text-white shadow-2xl shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-indigo-600 hover:to-purple-700 hover:shadow-indigo-500/40 disabled:opacity-60 sm:w-auto"
+                                >
+                                    {{ demoLoading ? 'Opening Demo...' : 'Try Live Demo →' }}
+                                </button>
                                 <Link
                                     :href="route('login')"
-                                    class="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-4 text-base font-semibold text-white shadow-2xl shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-indigo-600 hover:to-purple-700 hover:shadow-indigo-500/40 sm:w-auto"
+                                    :class="
+                                        $page.props.demoMode
+                                            ? 'w-full rounded-xl border border-white/10 bg-white/5 px-8 py-4 text-base font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:border-white/20 hover:bg-white/10 sm:w-auto'
+                                            : 'w-full rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-4 text-base font-semibold text-white shadow-2xl shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-indigo-600 hover:to-purple-700 hover:shadow-indigo-500/40 sm:w-auto'
+                                    "
                                 >
                                     Sign In to Dashboard
                                 </Link>
@@ -386,12 +414,22 @@ onMounted(() => {
                             </p>
 
                             <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                                <a
-                                    href="#demo"
+                                <button
+                                    v-if="$page.props.demoMode && !$page.props.auth.user"
+                                    type="button"
+                                    :disabled="demoLoading"
+                                    @click="enterLiveDemo"
+                                    class="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-4 text-base font-semibold text-white shadow-2xl shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-indigo-600 hover:to-purple-700 hover:shadow-indigo-500/40 disabled:opacity-60"
+                                >
+                                    {{ demoLoading ? 'Opening Demo...' : 'Try Live Demo →' }}
+                                </button>
+                                <Link
+                                    v-else
+                                    :href="$page.props.auth.user ? route('dashboard') : route('login')"
                                     class="rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 px-8 py-4 text-base font-semibold text-white shadow-2xl shadow-indigo-500/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-indigo-600 hover:to-purple-700 hover:shadow-indigo-500/40"
                                 >
-                                    Request a Demo
-                                </a>
+                                    {{ $page.props.auth.user ? 'Go to Dashboard' : 'Sign In' }}
+                                </Link>
                                 <a
                                     href="mailto:contact@drm.catholic.work"
                                     class="px-8 py-4 text-base font-semibold text-slate-300 transition-colors hover:text-white"

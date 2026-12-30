@@ -11,6 +11,10 @@ import ActionMessage from '@/Components/ActionMessage.vue';
 const props = defineProps({
     contact: Object,
     customFields: Array,
+    organizations: {
+        type: Array,
+        default: () => [],
+    },
 });
 
 const form = useForm({
@@ -21,6 +25,8 @@ const form = useForm({
     phone: props.contact.phone,
     title: props.contact.title,
     role: props.contact.role,
+    organization_id: props.contact.organization_id || '',
+    notes: props.contact.notes || '',
     custom_data: props.contact.custom_data || {},
 });
 
@@ -98,6 +104,34 @@ const submit = () => {
                             <InputLabel for="phone" value="Phone" />
                             <TextInput id="phone" v-model="form.phone" type="tel" class="mt-1 block w-full" />
                             <InputError :message="form.errors.phone" class="mt-2" />
+                        </div>
+
+                        <!-- Organization -->
+                        <div class="col-span-6 sm:col-span-3">
+                            <InputLabel for="organization_id" value="Organization" />
+                            <select
+                                id="organization_id"
+                                v-model="form.organization_id"
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            >
+                                <option value="">Unassigned</option>
+                                <option v-for="org in organizations" :key="org.id" :value="org.id">
+                                    {{ org.name }}
+                                </option>
+                            </select>
+                            <InputError :message="form.errors.organization_id" class="mt-2" />
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="col-span-6">
+                            <InputLabel for="notes" value="Notes" />
+                            <textarea
+                                id="notes"
+                                v-model="form.notes"
+                                rows="3"
+                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            />
+                            <InputError :message="form.errors.notes" class="mt-2" />
                         </div>
 
                         <!-- Custom Fields -->

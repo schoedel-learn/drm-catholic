@@ -14,6 +14,8 @@ class CalendarEventController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $this->authorize('viewAny', CalendarEvent::class);
+
         $start = $request->query('start');
         $end = $request->query('end');
 
@@ -39,6 +41,8 @@ class CalendarEventController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        $this->authorize('create', CalendarEvent::class);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'nullable|string|max:2000',
@@ -51,6 +55,7 @@ class CalendarEventController extends Controller
         ]);
 
         $validated['created_by'] = $request->user()->id;
+        $validated['jurisdiction_id'] = $request->user()->currentTeam?->jurisdiction_id;
 
         $event = CalendarEvent::create($validated);
 
@@ -63,6 +68,8 @@ class CalendarEventController extends Controller
      */
     public function update(Request $request, CalendarEvent $event): JsonResponse
     {
+        $this->authorize('update', $event);
+
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
             'description' => 'nullable|string|max:2000',
@@ -85,6 +92,8 @@ class CalendarEventController extends Controller
      */
     public function destroy(CalendarEvent $event): JsonResponse
     {
+        $this->authorize('delete', $event);
+
         $event->delete();
 
         return response()->json(['message' => 'Event deleted'], 200);

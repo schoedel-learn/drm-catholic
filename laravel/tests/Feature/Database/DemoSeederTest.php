@@ -2,8 +2,15 @@
 
 namespace Tests\Feature\Database;
 
+use App\Models\CalendarEvent;
+use App\Models\Clergy;
+use App\Models\ClergyAssignment;
 use App\Models\Contact;
+use App\Models\CustomField;
+use App\Models\Form;
+use App\Models\FormSubmission;
 use App\Models\Jurisdiction;
+use App\Models\LiturgicalCalendarEvent;
 use App\Models\Organization;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
@@ -45,45 +52,30 @@ class DemoSeederTest extends TestCase
         $this->assertSame('demo@example.invalid', $user->email);
         $this->assertTrue(Hash::check('demo-test-password', $user->password));
 
-        $this->assertSame([
-            [
-                'id' => '20000000-0000-4000-8000-000000000001',
-                'name' => 'Demo Parish',
-                'email' => 'office@parish.example.invalid',
-                'website' => 'https://parish.example.invalid',
-            ],
-            [
-                'id' => '20000000-0000-4000-8000-000000000002',
-                'name' => 'Demo Outreach Center',
-                'email' => 'hello@outreach.example.invalid',
-                'website' => 'https://outreach.example.invalid',
-            ],
-        ], Organization::query()
-            ->orderBy('id')
-            ->get(['id', 'name', 'email', 'website'])
-            ->toArray());
+        $jurisdiction = Jurisdiction::query()->sole();
+        $this->assertSame('Diocese of St. Jude', $jurisdiction->name);
 
-        $this->assertSame([
-            [
-                'id' => '30000000-0000-4000-8000-000000000001',
-                'first_name' => 'Alex',
-                'last_name' => 'Example',
-                'role' => 'Parish Coordinator',
-                'organization_id' => '20000000-0000-4000-8000-000000000001',
-                'email' => 'alex@parish.example.invalid',
-            ],
-            [
-                'id' => '30000000-0000-4000-8000-000000000002',
-                'first_name' => 'Jordan',
-                'last_name' => 'Sample',
-                'role' => 'Outreach Coordinator',
-                'organization_id' => '20000000-0000-4000-8000-000000000002',
-                'email' => 'jordan@outreach.example.invalid',
-            ],
-        ], Contact::query()
-            ->orderBy('id')
-            ->get(['id', 'first_name', 'last_name', 'role', 'organization_id', 'email'])
-            ->toArray());
+        $this->assertSame(5, Organization::withoutGlobalScopes()->count());
+        $this->assertSame(6, Contact::withoutGlobalScopes()->count());
+        $this->assertSame(3, Clergy::query()->count());
+        $this->assertSame(3, ClergyAssignment::query()->count());
+        $this->assertSame(3, CustomField::withoutGlobalScopes()->count());
+        $this->assertSame(2, Form::withoutGlobalScopes()->count());
+        $this->assertSame(2, FormSubmission::query()->count());
+        $this->assertSame(4, CalendarEvent::withoutGlobalScopes()->count());
+        $this->assertGreaterThan(300, LiturgicalCalendarEvent::query()->count());
+
+        $this->assertDatabaseHas('organizations', [
+            'id' => '20000000-0000-4000-8000-000000000001',
+            'name' => 'Cathedral of St. Jude',
+            'email' => 'office@cathedral.stjude.example.invalid',
+        ]);
+        $this->assertDatabaseHas('contacts', [
+            'id' => '30000000-0000-4000-8000-000000000001',
+            'first_name' => 'Michael',
+            'last_name' => "O'Connor",
+            'email' => 'fr.oconnor@cathedral.stjude.example.invalid',
+        ]);
     }
 
     public function test_demo_database_seed_contains_no_local_preview_account_or_non_invalid_domains(): void
@@ -101,9 +93,10 @@ class DemoSeederTest extends TestCase
             ...User::query()->pluck('email'),
             ...Jurisdiction::query()->whereNotNull('email')->pluck('email'),
             ...Jurisdiction::query()->whereNotNull('website')->pluck('website'),
-            ...Contact::query()->whereNotNull('email')->pluck('email'),
-            ...Organization::query()->whereNotNull('email')->pluck('email'),
-            ...Organization::query()->whereNotNull('website')->pluck('website'),
+            ...Contact::withoutGlobalScopes()->whereNotNull('email')->pluck('email'),
+            ...Organization::withoutGlobalScopes()->whereNotNull('email')->pluck('email'),
+            ...Organization::withoutGlobalScopes()->whereNotNull('website')->pluck('website'),
+            ...FormSubmission::query()->whereNotNull('submitter_email')->pluck('submitter_email'),
         ];
 
         foreach ($identityValues as $identityValue) {

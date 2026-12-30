@@ -2,21 +2,33 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CalendarEvent;
 use App\Models\LiturgicalCalendarEvent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class LiturgicalCalendarController extends Controller
 {
     /**
-     * Full calendar page view.
+     * Full calendar page view (Inertia/Vue).
      */
-    public function index()
+    public function index(Request $request): Response
     {
         $todayEvent = LiturgicalCalendarEvent::getToday();
+        $team = $request->user()->currentTeam;
 
-        return view('velzon.calendar', [
+        return Inertia::render('Calendar/Index', [
             'todayEvent' => $todayEvent ? $todayEvent->toTodayCard() : null,
+            'lothRanges' => $this->getLothRanges(),
+            'categories' => CalendarEvent::CATEGORIES,
+            'categoryColors' => CalendarEvent::CATEGORY_COLORS,
+            'userPermissions' => [
+                'canCreate' => $team ? $request->user()->hasTeamPermission($team, 'create') : false,
+                'canUpdate' => $team ? $request->user()->hasTeamPermission($team, 'update') : false,
+                'canDelete' => $team ? $request->user()->hasTeamPermission($team, 'delete') : false,
+            ],
         ]);
     }
 
@@ -72,5 +84,21 @@ class LiturgicalCalendarController extends Controller
         }
 
         return response()->json($event->toTodayCard());
+    }
+
+    private function getLothRanges(): array
+    {
+        $year = now()->year;
+
+        foreach ([$year, $year + 1, $year - 1, 2026, 2027] as $candidateYear) {
+            $path = database_path("seeders/data/loth_volumes_{$candidateYear}.json");
+            if (file_exists($path)) {
+                $data = json_decode(file_get_contents($path), true);
+
+                return $data['ranges'] ?? [];
+            }
+        }
+
+        return [];
     }
 }

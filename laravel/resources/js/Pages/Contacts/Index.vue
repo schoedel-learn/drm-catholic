@@ -88,12 +88,18 @@ const deleteContact = (id) => {
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 bg-white">
-                                <tr v-for="contact in contacts.data" :key="contact.id">
+                                <tr v-for="contact in contacts.data" :key="contact.id" class="hover:bg-gray-50">
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-medium text-gray-900">
-                                            {{ contact.last_name }}, {{ contact.first_name }}
+                                        <Link
+                                            :href="route('contacts.show', contact.id)"
+                                            class="text-sm font-medium text-indigo-600 hover:text-indigo-900"
+                                        >
+                                            {{ contact.title ? `${contact.title} ` : '' }}{{ contact.first_name }}
+                                            {{ contact.last_name }}
+                                        </Link>
+                                        <div v-if="contact.organization" class="text-xs text-gray-500">
+                                            {{ contact.organization.name }}
                                         </div>
-                                        <div class="text-sm text-gray-500">{{ contact.title }}</div>
                                     </td>
                                     <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
                                         {{ contact.role }}
@@ -105,6 +111,12 @@ const deleteContact = (id) => {
                                         {{ contact.phone }}
                                     </td>
                                     <td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
+                                        <Link
+                                            :href="route('contacts.show', contact.id)"
+                                            class="mr-4 text-gray-600 hover:text-gray-900"
+                                        >
+                                            View
+                                        </Link>
                                         <Link
                                             v-if="userPermissions.canUpdate"
                                             :href="route('contacts.edit', contact.id)"

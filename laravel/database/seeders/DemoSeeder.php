@@ -2,8 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Models\CalendarEvent;
+use App\Models\Clergy;
+use App\Models\ClergyAssignment;
 use App\Models\Contact;
+use App\Models\CustomField;
 use App\Models\EntityType;
+use App\Models\Form;
+use App\Models\FormSubmission;
 use App\Models\Jurisdiction;
 use App\Models\Organization;
 use App\Models\User;
@@ -14,13 +20,45 @@ class DemoSeeder extends Seeder
 {
     private const JURISDICTION_ID = '10000000-0000-4000-8000-000000000001';
 
+    private const CLERGY_TYPE_ID = '11000000-0000-4000-8000-000000000000';
+
     private const PARISH_TYPE_ID = '11000000-0000-4000-8000-000000000001';
 
     private const OFFICE_TYPE_ID = '11000000-0000-4000-8000-000000000002';
 
-    private const PARISH_ID = '20000000-0000-4000-8000-000000000001';
+    private const SCHOOL_TYPE_ID = '11000000-0000-4000-8000-000000000003';
 
-    private const OUTREACH_ID = '20000000-0000-4000-8000-000000000002';
+    private const CATHEDRAL_ID = '20000000-0000-4000-8000-000000000001';
+
+    private const ST_FRANCIS_ID = '20000000-0000-4000-8000-000000000002';
+
+    private const HOLY_FAMILY_ID = '20000000-0000-4000-8000-000000000003';
+
+    private const ACADEMY_ID = '20000000-0000-4000-8000-000000000004';
+
+    private const CHANCERY_ID = '20000000-0000-4000-8000-000000000005';
+
+    private const CONTACT_FR_OCONNOR_ID = '30000000-0000-4000-8000-000000000001';
+
+    private const CONTACT_FR_MENDOZA_ID = '30000000-0000-4000-8000-000000000002';
+
+    private const CONTACT_DCN_CHEN_ID = '30000000-0000-4000-8000-000000000003';
+
+    private const CONTACT_CHANCELLOR_ID = '30000000-0000-4000-8000-000000000004';
+
+    private const CONTACT_PRINCIPAL_ID = '30000000-0000-4000-8000-000000000005';
+
+    private const CONTACT_YOUTH_ID = '30000000-0000-4000-8000-000000000006';
+
+    private const CLERGY_OCONNOR_ID = '40000000-0000-4000-8000-000000000001';
+
+    private const CLERGY_MENDOZA_ID = '40000000-0000-4000-8000-000000000002';
+
+    private const CLERGY_CHEN_ID = '40000000-0000-4000-8000-000000000003';
+
+    private const FORM_PARISH_ID = '50000000-0000-4000-8000-000000000001';
+
+    private const FORM_MINISTRY_ID = '50000000-0000-4000-8000-000000000002';
 
     public function run(): void
     {
@@ -32,8 +70,13 @@ class DemoSeeder extends Seeder
 
         $jurisdiction = $this->seedJurisdiction();
         $this->seedEntityTypes();
-        $this->seedUser($jurisdiction, $password);
-        $this->seedOrganizationsAndContacts();
+        $user = $this->seedUser($jurisdiction, $password);
+        $this->seedCustomFields();
+        $this->seedOrganizations();
+        $this->seedContactsAndClergy();
+        $this->seedForms();
+        $this->seedCalendarEvents($user);
+        $this->call(LiturgicalCalendarSeeder::class);
     }
 
     private function seedJurisdiction(): Jurisdiction
@@ -41,20 +84,20 @@ class DemoSeeder extends Seeder
         return Jurisdiction::query()->updateOrCreate(
             ['id' => self::JURISDICTION_ID],
             [
-                'name' => 'Demo Diocese',
+                'name' => 'Diocese of St. Jude',
                 'type' => 'diocese',
-                'province' => 'Demo Province',
+                'province' => 'Province of St. Jude',
                 'state' => 'EX',
-                'city' => 'Demo City',
-                'bishop' => 'Bishop Example',
-                'website' => 'https://diocese.example.invalid',
-                'email' => 'office@diocese.example.invalid',
+                'city' => 'St. Jude',
+                'bishop' => 'Most Rev. Thomas Alvarez',
+                'website' => 'https://stjudediocese.example.invalid',
+                'email' => 'chancery@stjudediocese.example.invalid',
                 'phone' => '+1 202-555-0100',
                 'address' => [
-                    'street' => '100 Example Way',
-                    'city' => 'Demo City',
+                    'street' => '100 Cathedral Square',
+                    'city' => 'St. Jude',
                     'state' => 'EX',
-                    'zip' => '00000',
+                    'zip' => '00001',
                 ],
                 'is_external' => false,
                 'locked' => false,
@@ -64,36 +107,59 @@ class DemoSeeder extends Seeder
 
     private function seedEntityTypes(): void
     {
-        EntityType::withoutGlobalScopes()->updateOrCreate(
-            ['id' => self::PARISH_TYPE_ID],
+        $types = [
             [
-                'jurisdiction_id' => self::JURISDICTION_ID,
+                'id' => self::CLERGY_TYPE_ID,
+                'name' => 'Clergy',
+                'slug' => EntityType::SLUG_CLERGY,
+                'base_entity' => EntityType::BASE_CONTACT,
+                'icon' => 'church',
+                'color' => 'purple',
+                'description' => 'Ordained bishops, priests, and deacons serving the diocese.',
+            ],
+            [
+                'id' => self::PARISH_TYPE_ID,
                 'name' => 'Parish',
                 'slug' => EntityType::SLUG_PARISH,
                 'base_entity' => EntityType::BASE_ORGANIZATION,
                 'icon' => 'building-2',
                 'color' => 'emerald',
-                'is_system' => true,
-                'is_active' => true,
+                'description' => 'Canonical parishes and cathedral communities.',
             ],
-        );
-
-        EntityType::withoutGlobalScopes()->updateOrCreate(
-            ['id' => self::OFFICE_TYPE_ID],
             [
-                'jurisdiction_id' => self::JURISDICTION_ID,
+                'id' => self::SCHOOL_TYPE_ID,
+                'name' => 'School',
+                'slug' => EntityType::SLUG_SCHOOL,
+                'base_entity' => EntityType::BASE_ORGANIZATION,
+                'icon' => 'graduation-cap',
+                'color' => 'blue',
+                'description' => 'Catholic elementary, middle, and high schools.',
+            ],
+            [
+                'id' => self::OFFICE_TYPE_ID,
                 'name' => 'Office',
                 'slug' => EntityType::SLUG_OFFICE,
                 'base_entity' => EntityType::BASE_ORGANIZATION,
                 'icon' => 'briefcase',
                 'color' => 'slate',
-                'is_system' => true,
-                'is_active' => true,
+                'description' => 'Chancery departments and diocesan pastoral offices.',
             ],
-        );
+        ];
+
+        foreach ($types as $type) {
+            EntityType::withoutGlobalScopes()->updateOrCreate(
+                ['id' => $type['id']],
+                [
+                    ...$type,
+                    'jurisdiction_id' => self::JURISDICTION_ID,
+                    'is_system' => true,
+                    'is_active' => true,
+                ],
+            );
+        }
     }
 
-    private function seedUser(Jurisdiction $jurisdiction, string $password): void
+    private function seedUser(Jurisdiction $jurisdiction, string $password): User
     {
         $user = User::query()->updateOrCreate(
             ['email' => config('demo.user_email')],
@@ -107,80 +173,417 @@ class DemoSeeder extends Seeder
         $team = $user->ownedTeams()->updateOrCreate(
             ['personal_team' => true],
             [
-                'name' => 'Demo Workspace',
+                'name' => 'Diocese of St. Jude Chancery',
                 'jurisdiction_id' => $jurisdiction->id,
             ],
         );
 
         $user->forceFill(['current_team_id' => $team->id])->save();
+
+        return $user;
     }
 
-    private function seedOrganizationsAndContacts(): void
+    private function seedCustomFields(): void
     {
-        Organization::withoutGlobalScopes()->updateOrCreate(
-            ['id' => self::PARISH_ID],
+        $fields = [
             [
-                'jurisdiction_id' => self::JURISDICTION_ID,
+                'key' => 'safe_environment_status',
+                'entity_type' => 'contact',
+                'label' => 'Safe Environment Status',
+                'type' => 'select',
+                'options' => ['Compliant', 'Renewal Due', 'Pending'],
+                'required' => false,
+                'order' => 1,
+            ],
+            [
+                'key' => 'preferred_language',
+                'entity_type' => 'contact',
+                'label' => 'Preferred Ministry Language',
+                'type' => 'select',
+                'options' => ['English', 'Spanish', 'Mandarin', 'Vietnamese'],
+                'required' => false,
+                'order' => 2,
+            ],
+            [
+                'key' => 'weekend_mass_attendance',
+                'entity_type' => 'organization',
+                'label' => 'Average Weekend Mass Attendance',
+                'type' => 'number',
+                'options' => null,
+                'required' => false,
+                'order' => 1,
+            ],
+        ];
+
+        foreach ($fields as $field) {
+            CustomField::withoutGlobalScopes()->updateOrCreate(
+                [
+                    'jurisdiction_id' => self::JURISDICTION_ID,
+                    'entity_type' => $field['entity_type'],
+                    'key' => $field['key'],
+                ],
+                [
+                    ...$field,
+                    'jurisdiction_id' => self::JURISDICTION_ID,
+                ],
+            );
+        }
+    }
+
+    private function seedOrganizations(): void
+    {
+        $organizations = [
+            [
+                'id' => self::CATHEDRAL_ID,
                 'entity_type_id' => self::PARISH_TYPE_ID,
-                'name' => 'Demo Parish',
-                'address' => [
-                    'street' => '200 Sample Street',
-                    'city' => 'Demo City',
-                    'state' => 'EX',
-                    'zip' => '00001',
-                ],
+                'name' => 'Cathedral of St. Jude',
+                'address' => ['street' => '100 Cathedral Square', 'city' => 'St. Jude', 'state' => 'EX', 'zip' => '00001'],
                 'phone' => '+1 202-555-0101',
-                'email' => 'office@parish.example.invalid',
-                'website' => 'https://parish.example.invalid',
+                'email' => 'office@cathedral.stjude.example.invalid',
+                'website' => 'https://cathedral.stjude.example.invalid',
+                'custom_data' => ['weekend_mass_attendance' => 1450],
             ],
-        );
-
-        Organization::withoutGlobalScopes()->updateOrCreate(
-            ['id' => self::OUTREACH_ID],
             [
-                'jurisdiction_id' => self::JURISDICTION_ID,
-                'entity_type_id' => self::OFFICE_TYPE_ID,
-                'name' => 'Demo Outreach Center',
-                'address' => [
-                    'street' => '300 Placeholder Avenue',
-                    'city' => 'Demo City',
-                    'state' => 'EX',
-                    'zip' => '00002',
-                ],
+                'id' => self::ST_FRANCIS_ID,
+                'entity_type_id' => self::PARISH_TYPE_ID,
+                'name' => 'St. Francis of Assisi Parish',
+                'address' => ['street' => '240 Riverbend Road', 'city' => 'Mercy Falls', 'state' => 'EX', 'zip' => '00002'],
                 'phone' => '+1 202-555-0102',
-                'email' => 'hello@outreach.example.invalid',
-                'website' => 'https://outreach.example.invalid',
+                'email' => 'parish@stfrancis.stjude.example.invalid',
+                'website' => 'https://stfrancis.stjude.example.invalid',
+                'custom_data' => ['weekend_mass_attendance' => 980],
             ],
-        );
-
-        Contact::withoutGlobalScopes()->updateOrCreate(
-            ['id' => '30000000-0000-4000-8000-000000000001'],
             [
-                'first_name' => 'Alex',
-                'last_name' => 'Example',
-                'role' => 'Parish Coordinator',
-                'owner_jurisdiction_id' => self::JURISDICTION_ID,
-                'jurisdiction_id' => self::JURISDICTION_ID,
-                'organization_id' => self::PARISH_ID,
-                'email' => 'alex@parish.example.invalid',
+                'id' => self::HOLY_FAMILY_ID,
+                'entity_type_id' => self::PARISH_TYPE_ID,
+                'name' => 'Holy Family Parish',
+                'address' => ['street' => '815 Meadow Lane', 'city' => 'Oakridge', 'state' => 'EX', 'zip' => '00003'],
                 'phone' => '+1 202-555-0103',
-                'notes' => 'Generated demo contact.',
+                'email' => 'hello@holyfamily.stjude.example.invalid',
+                'website' => 'https://holyfamily.stjude.example.invalid',
+                'custom_data' => ['weekend_mass_attendance' => 720],
+            ],
+            [
+                'id' => self::ACADEMY_ID,
+                'entity_type_id' => self::SCHOOL_TYPE_ID,
+                'name' => 'St. Jude Catholic Academy',
+                'address' => ['street' => '120 Scholar Way', 'city' => 'St. Jude', 'state' => 'EX', 'zip' => '00001'],
+                'phone' => '+1 202-555-0104',
+                'email' => 'admissions@academy.stjude.example.invalid',
+                'website' => 'https://academy.stjude.example.invalid',
+                'custom_data' => null,
+            ],
+            [
+                'id' => self::CHANCERY_ID,
+                'entity_type_id' => self::OFFICE_TYPE_ID,
+                'name' => 'Diocesan Chancery & Pastoral Center',
+                'address' => ['street' => '102 Cathedral Square', 'city' => 'St. Jude', 'state' => 'EX', 'zip' => '00001'],
+                'phone' => '+1 202-555-0105',
+                'email' => 'pastoral@chancery.stjude.example.invalid',
+                'website' => 'https://chancery.stjude.example.invalid',
+                'custom_data' => null,
+            ],
+        ];
+
+        foreach ($organizations as $org) {
+            Organization::withoutGlobalScopes()->updateOrCreate(
+                ['id' => $org['id']],
+                [
+                    ...$org,
+                    'jurisdiction_id' => self::JURISDICTION_ID,
+                ],
+            );
+        }
+    }
+
+    private function seedContactsAndClergy(): void
+    {
+        $contacts = [
+            [
+                'id' => self::CONTACT_FR_OCONNOR_ID,
+                'first_name' => 'Michael',
+                'last_name' => "O'Connor",
+                'title' => 'Rev.',
+                'role' => 'Rector & Pastor',
+                'entity_type_id' => self::CLERGY_TYPE_ID,
+                'organization_id' => self::CATHEDRAL_ID,
+                'email' => 'fr.oconnor@cathedral.stjude.example.invalid',
+                'phone' => '+1 202-555-0111',
+                'notes' => 'Rector of the Cathedral of St. Jude and Vicar Forane.',
+                'custom_data' => ['safe_environment_status' => 'Compliant', 'preferred_language' => 'English'],
+            ],
+            [
+                'id' => self::CONTACT_FR_MENDOZA_ID,
+                'first_name' => 'Carlos',
+                'last_name' => 'Mendoza',
+                'title' => 'Rev.',
+                'role' => 'Pastor',
+                'entity_type_id' => self::CLERGY_TYPE_ID,
+                'organization_id' => self::ST_FRANCIS_ID,
+                'email' => 'fr.mendoza@stfrancis.stjude.example.invalid',
+                'phone' => '+1 202-555-0112',
+                'notes' => 'Bilingual pastor serving St. Francis of Assisi Parish.',
+                'custom_data' => ['safe_environment_status' => 'Compliant', 'preferred_language' => 'Spanish'],
+            ],
+            [
+                'id' => self::CONTACT_DCN_CHEN_ID,
+                'first_name' => 'David',
+                'last_name' => 'Chen',
+                'title' => 'Dcn.',
+                'role' => 'Permanent Deacon',
+                'entity_type_id' => self::CLERGY_TYPE_ID,
+                'organization_id' => self::HOLY_FAMILY_ID,
+                'email' => 'dcn.chen@holyfamily.stjude.example.invalid',
+                'phone' => '+1 202-555-0113',
+                'notes' => 'Coordinates RCIA and hospital ministry at Holy Family.',
+                'custom_data' => ['safe_environment_status' => 'Compliant', 'preferred_language' => 'Mandarin'],
+            ],
+            [
+                'id' => self::CONTACT_CHANCELLOR_ID,
+                'first_name' => 'Elena',
+                'last_name' => 'Morales',
+                'title' => 'Dr.',
+                'role' => 'Chancellor',
+                'entity_type_id' => null,
+                'organization_id' => self::CHANCERY_ID,
+                'email' => 'e.morales@chancery.stjude.example.invalid',
+                'phone' => '+1 202-555-0114',
+                'notes' => 'Oversees canonical archives and diocesan administration.',
+                'custom_data' => ['safe_environment_status' => 'Compliant', 'preferred_language' => 'Spanish'],
+            ],
+            [
+                'id' => self::CONTACT_PRINCIPAL_ID,
+                'first_name' => 'Margaret',
+                'last_name' => 'Kowalski',
+                'title' => null,
+                'role' => 'Principal',
+                'entity_type_id' => null,
+                'organization_id' => self::ACADEMY_ID,
+                'email' => 'm.kowalski@academy.stjude.example.invalid',
+                'phone' => '+1 202-555-0115',
+                'notes' => 'Principal of St. Jude Catholic Academy (K-8).',
+                'custom_data' => ['safe_environment_status' => 'Compliant', 'preferred_language' => 'English'],
+            ],
+            [
+                'id' => self::CONTACT_YOUTH_ID,
+                'first_name' => 'Daniel',
+                'last_name' => 'Brooks',
+                'title' => null,
+                'role' => 'Director of Youth Ministry',
+                'entity_type_id' => null,
+                'organization_id' => self::CATHEDRAL_ID,
+                'email' => 'd.brooks@cathedral.stjude.example.invalid',
+                'phone' => '+1 202-555-0116',
+                'notes' => 'Leads diocesan youth rally and confirmation retreats.',
+                'custom_data' => ['safe_environment_status' => 'Renewal Due', 'preferred_language' => 'English'],
+            ],
+        ];
+
+        foreach ($contacts as $contact) {
+            Contact::withoutGlobalScopes()->updateOrCreate(
+                ['id' => $contact['id']],
+                [
+                    ...$contact,
+                    'owner_jurisdiction_id' => self::JURISDICTION_ID,
+                    'jurisdiction_id' => self::JURISDICTION_ID,
+                ],
+            );
+        }
+
+        $clergyRecords = [
+            [
+                'id' => self::CLERGY_OCONNOR_ID,
+                'contact_id' => self::CONTACT_FR_OCONNOR_ID,
+                'status' => Clergy::STATUS_ACTIVE,
+                'ordination_type' => Clergy::ORDINATION_PRIEST,
+                'ordination_date' => '2008-06-07',
+                'ordination_diocese' => 'Diocese of St. Jude',
+                'incardination_status' => 'Incardinated',
+                'incardination_diocese' => 'Diocese of St. Jude',
+                'languages' => ['English', 'Spanish'],
+                'faculties' => ['confession' => true, 'marriage' => true, 'preaching' => true],
+                'bio' => 'Ordained in 2008; appointed Cathedral Rector in 2021.',
+                'assignment' => [
+                    'id' => '41000000-0000-4000-8000-000000000001',
+                    'organization_id' => self::CATHEDRAL_ID,
+                    'role' => ClergyAssignment::ROLE_RECTOR,
+                    'start_date' => '2021-07-01',
+                    'decree_number' => 'SJ-2021-014',
+                ],
+            ],
+            [
+                'id' => self::CLERGY_MENDOZA_ID,
+                'contact_id' => self::CONTACT_FR_MENDOZA_ID,
+                'status' => Clergy::STATUS_ACTIVE,
+                'ordination_type' => Clergy::ORDINATION_PRIEST,
+                'ordination_date' => '2014-05-31',
+                'ordination_diocese' => 'Diocese of St. Jude',
+                'incardination_status' => 'Incardinated',
+                'incardination_diocese' => 'Diocese of St. Jude',
+                'languages' => ['English', 'Spanish'],
+                'faculties' => ['confession' => true, 'marriage' => true, 'preaching' => true],
+                'bio' => 'Leads Hispanic ministry initiatives and serves as pastor of St. Francis of Assisi.',
+                'assignment' => [
+                    'id' => '41000000-0000-4000-8000-000000000002',
+                    'organization_id' => self::ST_FRANCIS_ID,
+                    'role' => ClergyAssignment::ROLE_PASTOR,
+                    'start_date' => '2022-07-01',
+                    'decree_number' => 'SJ-2022-008',
+                ],
+            ],
+            [
+                'id' => self::CLERGY_CHEN_ID,
+                'contact_id' => self::CONTACT_DCN_CHEN_ID,
+                'status' => Clergy::STATUS_ACTIVE,
+                'ordination_type' => Clergy::ORDINATION_DEACON_PERMANENT,
+                'ordination_date' => '2019-06-15',
+                'ordination_diocese' => 'Diocese of St. Jude',
+                'incardination_status' => 'Incardinated',
+                'incardination_diocese' => 'Diocese of St. Jude',
+                'languages' => ['English', 'Mandarin'],
+                'faculties' => ['confession' => false, 'marriage' => true, 'preaching' => true],
+                'bio' => 'Serves Holy Family Parish and diocesan healthcare chaplaincy.',
+                'assignment' => [
+                    'id' => '41000000-0000-4000-8000-000000000003',
+                    'organization_id' => self::HOLY_FAMILY_ID,
+                    'role' => ClergyAssignment::ROLE_DEACON,
+                    'start_date' => '2019-07-01',
+                    'decree_number' => 'SJ-2019-022',
+                ],
+            ],
+        ];
+
+        foreach ($clergyRecords as $record) {
+            $assignment = $record['assignment'];
+            unset($record['assignment']);
+
+            Clergy::query()->updateOrCreate(
+                ['id' => $record['id']],
+                $record,
+            );
+
+            ClergyAssignment::query()->updateOrCreate(
+                ['id' => $assignment['id']],
+                [
+                    'clergy_id' => $record['id'],
+                    'organization_id' => $assignment['organization_id'],
+                    'role' => $assignment['role'],
+                    'start_date' => $assignment['start_date'],
+                    'is_primary' => true,
+                    'status' => ClergyAssignment::STATUS_ACTIVE,
+                    'decree_number' => $assignment['decree_number'],
+                ],
+            );
+        }
+    }
+
+    private function seedForms(): void
+    {
+        $parishForm = Form::withoutGlobalScopes()->updateOrCreate(
+            ['id' => self::FORM_PARISH_ID],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'name' => 'Annual Parish Directory Update',
+                'description' => 'Submit updated phone numbers, website links, and average weekend Mass attendance for your parish.',
+                'entity_type' => 'organization',
+                'fields' => ['phone', 'website', 'weekend_mass_attendance'],
+                'token' => 'demo-parish-update-form-2026',
+                'is_active' => true,
             ],
         );
 
-        Contact::withoutGlobalScopes()->updateOrCreate(
-            ['id' => '30000000-0000-4000-8000-000000000002'],
+        $ministryForm = Form::withoutGlobalScopes()->updateOrCreate(
+            ['id' => self::FORM_MINISTRY_ID],
             [
-                'first_name' => 'Jordan',
-                'last_name' => 'Sample',
-                'role' => 'Outreach Coordinator',
-                'owner_jurisdiction_id' => self::JURISDICTION_ID,
                 'jurisdiction_id' => self::JURISDICTION_ID,
-                'organization_id' => self::OUTREACH_ID,
-                'email' => 'jordan@outreach.example.invalid',
-                'phone' => '+1 202-555-0104',
-                'notes' => 'Generated demo contact.',
+                'name' => 'Diocesan Ministry Leader Intake',
+                'description' => 'Register parish ministry coordinators and update Safe Environment compliance details.',
+                'entity_type' => 'contact',
+                'fields' => ['phone', 'safe_environment_status', 'preferred_language'],
+                'token' => 'demo-ministry-intake-form-2026',
+                'is_active' => true,
             ],
         );
+
+        FormSubmission::query()->updateOrCreate(
+            ['id' => '51000000-0000-4000-8000-000000000001'],
+            [
+                'form_id' => $parishForm->id,
+                'entity_id' => self::CATHEDRAL_ID,
+                'submitter_name' => "Rev. Michael O'Connor",
+                'submitter_email' => 'fr.oconnor@cathedral.stjude.example.invalid',
+                'data' => [
+                    'phone' => '+1 202-555-0101',
+                    'website' => 'https://cathedral.stjude.example.invalid',
+                    'weekend_mass_attendance' => '1450',
+                ],
+                'submitted_at' => now()->subDays(4),
+            ],
+        );
+
+        FormSubmission::query()->updateOrCreate(
+            ['id' => '51000000-0000-4000-8000-000000000002'],
+            [
+                'form_id' => $ministryForm->id,
+                'entity_id' => self::CONTACT_YOUTH_ID,
+                'submitter_name' => 'Daniel Brooks',
+                'submitter_email' => 'd.brooks@cathedral.stjude.example.invalid',
+                'data' => [
+                    'phone' => '+1 202-555-0116',
+                    'safe_environment_status' => 'Renewal Due',
+                    'preferred_language' => 'English',
+                ],
+                'submitted_at' => now()->subDays(2),
+            ],
+        );
+    }
+
+    private function seedCalendarEvents(User $user): void
+    {
+        $events = [
+            [
+                'title' => 'Presbyteral Council Meeting',
+                'description' => 'Quarterly gathering of the diocesan presbyteral council with Bishop Alvarez.',
+                'start_at' => now()->addDays(3)->startOfDay(),
+                'location' => 'Diocesan Chancery & Pastoral Center',
+                'category' => 'diocesan',
+            ],
+            [
+                'title' => 'Diocesan Youth Rally',
+                'description' => 'Annual gathering for high school youth groups across the Diocese of St. Jude.',
+                'start_at' => now()->addDays(10)->startOfDay(),
+                'location' => 'Cathedral of St. Jude',
+                'category' => 'formation',
+            ],
+            [
+                'title' => 'Safe Environment Coordinator Workshop',
+                'description' => 'Compliance refresher and audit preparation for parish and school coordinators.',
+                'start_at' => now()->addDays(16)->startOfDay(),
+                'location' => 'St. Jude Catholic Academy',
+                'category' => 'staff',
+            ],
+            [
+                'title' => 'Rite of Election & Call to Continuing Conversion',
+                'description' => 'Celebration welcoming catechumens and candidates from all parishes.',
+                'start_at' => now()->addDays(24)->startOfDay(),
+                'location' => 'Cathedral of St. Jude',
+                'category' => 'sacramental',
+            ],
+        ];
+
+        foreach ($events as $event) {
+            CalendarEvent::withoutGlobalScopes()->updateOrCreate(
+                [
+                    'jurisdiction_id' => self::JURISDICTION_ID,
+                    'title' => $event['title'],
+                ],
+                [
+                    ...$event,
+                    'jurisdiction_id' => self::JURISDICTION_ID,
+                    'all_day' => true,
+                    'created_by' => $user->id,
+                ],
+            );
+        }
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Observers\TenantObserver;
+use App\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -10,6 +12,7 @@ class CalendarEvent extends Model
     protected $table = 'calendar_events';
 
     protected $fillable = [
+        'jurisdiction_id',
         'title',
         'description',
         'start_at',
@@ -40,7 +43,18 @@ class CalendarEvent extends Model
 
     public const CATEGORIES = ['sacramental', 'formation', 'parish', 'diocesan', 'staff'];
 
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new TenantScope);
+        static::observe(TenantObserver::class);
+    }
+
     // ── Relationships ──
+
+    public function jurisdiction(): BelongsTo
+    {
+        return $this->belongsTo(Jurisdiction::class);
+    }
 
     public function creator(): BelongsTo
     {
@@ -56,7 +70,10 @@ class CalendarEvent extends Model
             $q->where('start_at', '<=', $end)
                 ->where(function ($q2) use ($start) {
                     $q2->where('end_at', '>=', $start)
-                        ->orWhereNull('end_at');
+                        ->orWhere(function ($q3) use ($start) {
+                            $q3->whereNull('end_at')
+                                ->where('start_at', '>=', $start);
+                        });
                 });
         })->orderBy('start_at');
     }
@@ -102,7 +119,7 @@ class CalendarEvent extends Model
 
         if ($this->end_at) {
             $event['end'] = $this->all_day
-                ? $this->end_at->addDay()->toDateString() // FullCalendar exclusive end for all-day
+                ? $this->end_at->copy()->addDay()->toDateString() // FullCalendar exclusive end for all-day
                 : $this->end_at->toIso8601String();
         }
 

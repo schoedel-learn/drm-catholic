@@ -11,12 +11,21 @@ class EntityTypeController extends Controller
     /**
      * Display a listing of entity types.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $this->authorize('viewAny', EntityType::class);
+
+        $jurisdiction = $request->user()->currentTeam?->jurisdiction;
+        if ($jurisdiction) {
+            EntityType::seedDefaults($jurisdiction);
+        }
+
         $entityTypes = EntityType::query()
             ->orderBy('base_entity')
             ->orderBy('name')
             ->get();
+
+        $team = $request->user()->currentTeam;
 
         return Inertia::render('EntityTypes/Index', [
             'entityTypes' => $entityTypes,
@@ -24,6 +33,11 @@ class EntityTypeController extends Controller
                 ['value' => EntityType::BASE_CONTACT, 'label' => 'Contact'],
                 ['value' => EntityType::BASE_ORGANIZATION, 'label' => 'Organization'],
                 ['value' => EntityType::BASE_STANDALONE, 'label' => 'Standalone'],
+            ],
+            'userPermissions' => [
+                'canCreate' => $request->user()->hasTeamPermission($team, 'create'),
+                'canUpdate' => $request->user()->hasTeamPermission($team, 'update'),
+                'canDelete' => $request->user()->hasTeamPermission($team, 'delete'),
             ],
         ]);
     }
@@ -33,6 +47,8 @@ class EntityTypeController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', EntityType::class);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'base_entity' => 'required|in:contact,organization,standalone',
@@ -51,6 +67,8 @@ class EntityTypeController extends Controller
      */
     public function update(Request $request, EntityType $entityType)
     {
+        $this->authorize('update', $entityType);
+
         if ($entityType->is_system) {
             return back()->with('error', 'System entity types cannot be modified.');
         }
@@ -73,6 +91,8 @@ class EntityTypeController extends Controller
      */
     public function destroy(EntityType $entityType)
     {
+        $this->authorize('delete', $entityType);
+
         if ($entityType->is_system) {
             return back()->with('error', 'System entity types cannot be deleted.');
         }

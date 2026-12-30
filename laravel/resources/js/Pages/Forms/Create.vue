@@ -1,13 +1,17 @@
 <script setup>
-import { ref, computed } from 'vue';
-import { useForm } from '@inertiajs/vue3';
-import DashboardLayout from '@/Layouts/DashboardLayout.vue';
-import { FormBuilderCanvas } from '@/Components/FormBuilder';
-import { Button, Card } from '@/Components/UI';
+import { computed } from 'vue';
+import { Link, useForm } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+import InputError from '@/Components/InputError.vue';
+import InputLabel from '@/Components/InputLabel.vue';
+import PrimaryButton from '@/Components/PrimaryButton.vue';
+import TextInput from '@/Components/TextInput.vue';
 
 const props = defineProps({
-    customFields: Object, // Grouped by entity_type
-    templates: Array,
+    customFields: {
+        type: Object,
+        default: () => ({}),
+    },
 });
 
 const form = useForm({
@@ -16,25 +20,40 @@ const form = useForm({
     entity_type: 'contact',
     fields: [],
     expires_at: '',
-    template_id: null,
-    save_as_template: false,
-    template_name: '',
 });
 
-const step = ref(1); // 1: Basic info, 2: Build fields
+const standardFieldOptions = computed(() => {
+    if (form.entity_type === 'organization') {
+        return [
+            { key: 'name', label: 'Organization Name' },
+            { key: 'phone', label: 'Phone Number' },
+            { key: 'website', label: 'Website URL' },
+        ];
+    }
 
-const currentCustomFields = computed(() => {
+    return [
+        { key: 'first_name', label: 'First Name' },
+        { key: 'last_name', label: 'Last Name' },
+        { key: 'phone', label: 'Phone Number' },
+    ];
+});
+
+const availableCustomFields = computed(() => {
     return props.customFields?.[form.entity_type] || [];
 });
 
-const goToBuilder = () => {
-    if (form.name) {
-        step.value = 2;
-    }
+const switchEntityType = (type) => {
+    form.entity_type = type;
+    form.fields = [];
 };
 
-const goBack = () => {
-    step.value = 1;
+const toggleField = (key) => {
+    const idx = form.fields.indexOf(key);
+    if (idx === -1) {
+        form.fields.push(key);
+    } else {
+        form.fields.splice(idx, 1);
+    }
 };
 
 const submit = () => {
@@ -45,170 +64,172 @@ const submit = () => {
 </script>
 
 <template>
-    <DashboardLayout title="Create Form">
+    <AppLayout title="Create Form">
         <template #header>
-            <div class="flex items-center gap-4">
-                <button
-                    v-if="step === 2"
-                    @click="goBack"
-                    class="rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                    </svg>
-                </button>
-                <h1 class="text-lg font-semibold text-white">Create Form</h1>
+            <div class="flex items-center justify-between">
+                <div>
+                    <Link :href="route('form-builder.index')" class="text-sm text-indigo-600 hover:text-indigo-800">
+                        ← Form Builder
+                    </Link>
+                    <h2 class="mt-1 text-xl leading-tight font-semibold text-gray-800">Create Public Form</h2>
+                </div>
             </div>
         </template>
 
-        <!-- Step 1: Basic Info -->
-        <div v-if="step === 1" class="mx-auto max-w-2xl">
-            <Card variant="glass" class="p-6">
-                <h2 class="mb-6 text-xl font-semibold text-white">Form Details</h2>
-
-                <div class="space-y-5">
-                    <!-- Name -->
+        <div class="py-10">
+            <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
+                <form @submit.prevent="submit" class="space-y-6 rounded-xl bg-white p-6 shadow-sm">
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-slate-300">Form Name *</label>
-                        <input
+                        <InputLabel for="name" value="Form Name *" />
+                        <TextInput
+                            id="name"
                             v-model="form.name"
                             type="text"
-                            class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-                            placeholder="e.g. Annual Parish Report 2026"
+                            class="mt-1 block w-full"
+                            placeholder="e.g. Annual Parish Census Update"
+                            required
                         />
-                        <p v-if="form.errors.name" class="mt-2 text-sm text-rose-400">{{ form.errors.name }}</p>
+                        <InputError :message="form.errors.name" class="mt-2" />
                     </div>
 
-                    <!-- Description -->
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-slate-300">Description</label>
+                        <InputLabel for="description" value="Description" />
                         <textarea
+                            id="description"
                             v-model="form.description"
                             rows="3"
-                            class="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-                            placeholder="Instructions shown to respondents..."
-                        ></textarea>
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            placeholder="Instructions displayed at the top of the public form..."
+                        />
+                        <InputError :message="form.errors.description" class="mt-2" />
                     </div>
 
-                    <!-- Entity Type -->
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-slate-300">Form Type</label>
-                        <div class="grid grid-cols-2 gap-3">
+                        <InputLabel value="Target Record Type *" />
+                        <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <button
                                 type="button"
-                                @click="form.entity_type = 'contact'"
+                                @click="switchEntityType('contact')"
                                 :class="[
-                                    'rounded-xl border p-4 text-left transition-all',
+                                    'rounded-lg border p-4 text-left transition',
                                     form.entity_type === 'contact'
-                                        ? 'border-indigo-500/50 bg-indigo-500/20 text-white'
-                                        : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20',
+                                        ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
+                                        : 'border-gray-200 hover:border-gray-300',
                                 ]"
                             >
-                                <div class="mb-2 flex items-center gap-3">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                                        />
-                                    </svg>
-                                    <span class="font-medium">Contact</span>
+                                <div class="font-semibold text-gray-900">Contact</div>
+                                <div class="mt-0.5 text-xs text-gray-500">
+                                    Clergy, staff, ministry leaders, or parishioners
                                 </div>
-                                <p class="text-xs text-slate-500">For individuals (parishioners, clergy, staff)</p>
                             </button>
                             <button
                                 type="button"
-                                @click="form.entity_type = 'organization'"
+                                @click="switchEntityType('organization')"
                                 :class="[
-                                    'rounded-xl border p-4 text-left transition-all',
+                                    'rounded-lg border p-4 text-left transition',
                                     form.entity_type === 'organization'
-                                        ? 'border-indigo-500/50 bg-indigo-500/20 text-white'
-                                        : 'border-white/10 bg-white/5 text-slate-400 hover:border-white/20',
+                                        ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
+                                        : 'border-gray-200 hover:border-gray-300',
                                 ]"
                             >
-                                <div class="mb-2 flex items-center gap-3">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            stroke-width="2"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                                        />
-                                    </svg>
-                                    <span class="font-medium">Organization</span>
-                                </div>
-                                <p class="text-xs text-slate-500">For parishes, schools, institutions</p>
+                                <div class="font-semibold text-gray-900">Organization</div>
+                                <div class="mt-0.5 text-xs text-gray-500">Parishes, schools, and diocesan offices</div>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Expiry -->
                     <div>
-                        <label class="mb-2 block text-sm font-medium text-slate-300">Expiration Date (Optional)</label>
-                        <input
+                        <InputLabel value="Fields to Collect *" />
+                        <p class="mt-1 text-xs text-gray-500">
+                            Respondents always provide their name and email. Select additional fields to include:
+                        </p>
+
+                        <div class="mt-3 space-y-4">
+                            <div>
+                                <div class="mb-2 text-xs font-semibold tracking-wider text-gray-500 uppercase">
+                                    Standard Fields
+                                </div>
+                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    <label
+                                        v-for="field in standardFieldOptions"
+                                        :key="field.key"
+                                        class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            :checked="form.fields.includes(field.key)"
+                                            @change="toggleField(field.key)"
+                                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                        />
+                                        <span class="text-sm font-medium text-gray-800">{{ field.label }}</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div v-if="availableCustomFields.length > 0">
+                                <div class="mb-2 text-xs font-semibold tracking-wider text-gray-500 uppercase">
+                                    Custom Fields
+                                </div>
+                                <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                    <label
+                                        v-for="field in availableCustomFields"
+                                        :key="field.key"
+                                        class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            :checked="form.fields.includes(field.key)"
+                                            @change="toggleField(field.key)"
+                                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                        />
+                                        <div class="min-w-0">
+                                            <div class="truncate text-sm font-medium text-gray-800">
+                                                {{ field.label }}
+                                            </div>
+                                            <div class="text-xs text-gray-500 capitalize">{{ field.type }}</div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <p v-else class="text-xs text-gray-500">
+                                No custom fields defined for {{ form.entity_type }}s yet. You can add them under
+                                <Link :href="route('custom-fields.index')" class="text-indigo-600 hover:underline">
+                                    Custom Fields</Link
+                                >.
+                            </p>
+                        </div>
+
+                        <InputError :message="form.errors.fields" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <InputLabel for="expires_at" value="Expiration Date (Optional)" />
+                        <TextInput
+                            id="expires_at"
                             v-model="form.expires_at"
                             type="datetime-local"
-                            class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white focus:border-indigo-500 focus:outline-none"
+                            class="mt-1 block w-full"
                         />
-                    </div>
-                </div>
-
-                <div class="mt-8 flex justify-end">
-                    <Button @click="goToBuilder" :disabled="!form.name" variant="primary">
-                        Continue to Builder
-                        <svg class="ml-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                        </svg>
-                    </Button>
-                </div>
-            </Card>
-        </div>
-
-        <!-- Step 2: Form Builder -->
-        <div v-else class="h-full">
-            <FormBuilderCanvas
-                v-model="form.fields"
-                :entity-type="form.entity_type"
-                :custom-fields="currentCustomFields"
-            />
-
-            <!-- Bottom action bar -->
-            <div
-                class="fixed right-0 bottom-0 left-0 border-t border-white/10 bg-slate-900/95 px-6 py-4 backdrop-blur-xl lg:left-64"
-            >
-                <div class="mx-auto flex max-w-7xl items-center justify-between">
-                    <div class="flex items-center gap-4">
-                        <label class="flex items-center gap-2 text-sm text-slate-400">
-                            <input
-                                type="checkbox"
-                                v-model="form.save_as_template"
-                                class="h-4 w-4 rounded border-white/20 bg-white/5 text-indigo-500"
-                            />
-                            Save as template
-                        </label>
-                        <input
-                            v-if="form.save_as_template"
-                            v-model="form.template_name"
-                            type="text"
-                            placeholder="Template name"
-                            class="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
-                        />
+                        <InputError :message="form.errors.expires_at" class="mt-2" />
                     </div>
 
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm text-slate-400"> {{ form.fields.length }} fields </span>
-                        <Button
-                            @click="submit"
-                            :loading="form.processing"
-                            :disabled="form.fields.length === 0"
-                            variant="primary"
+                    <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
+                        <Link
+                            :href="route('form-builder.index')"
+                            class="rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase hover:bg-gray-50"
+                        >
+                            Cancel
+                        </Link>
+                        <PrimaryButton
+                            :class="{ 'opacity-25': form.processing || form.fields.length === 0 }"
+                            :disabled="form.processing || form.fields.length === 0"
                         >
                             Create Form
-                        </Button>
+                        </PrimaryButton>
                     </div>
-                </div>
+                </form>
             </div>
         </div>
-    </DashboardLayout>
+    </AppLayout>
 </template>
