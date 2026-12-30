@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Contact;
 use App\Models\CustomField;
+use App\Models\Organization;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class ContactController extends Controller
@@ -18,11 +20,18 @@ class ContactController extends Controller
 
         return Inertia::render('Contacts/Index', [
             'contacts' => Contact::query()
+                ->with(['organization:id,name', 'clergy:id,contact_id,ordination_type,status'])
                 ->when($request->input('search'), function ($query, $search) {
-                    $query->where('first_name', 'like', "%{$search}%")
-                        ->orWhere('last_name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
+                    $pattern = '%'.mb_strtolower($search).'%';
+                    $query->where(function ($subQuery) use ($pattern) {
+                        $subQuery->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
+                            ->orWhereRaw('LOWER(last_name) LIKE ?', [$pattern])
+                            ->orWhereRaw('LOWER(email) LIKE ?', [$pattern])
+                            ->orWhereRaw('LOWER(role) LIKE ?', [$pattern]);
+                    });
                 })
+                ->orderBy('last_name')
+                ->orderBy('first_name')
                 ->paginate(10)
                 ->withQueryString(),
             'filters' => $request->only(['search']),
@@ -44,6 +53,9 @@ class ContactController extends Controller
                 ->where('entity_type', 'contact')
                 ->orderBy('order')
                 ->get(),
+            'organizations' => Organization::query()
+                ->orderBy('name')
+                ->get(['id', 'name']),
         ]);
     }
 
@@ -54,6 +66,8 @@ class ContactController extends Controller
     {
         $this->authorize('create', Contact::class);
 
+        $tenantId = $request->user()->currentTeam->jurisdiction_id;
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
@@ -61,8 +75,15 @@ class ContactController extends Controller
             'phone' => 'nullable|string|max:20',
             'title' => 'nullable|string|max:255',
             'role' => 'nullable|string|max:255',
+            'organization_id' => [
+                'nullable',
+                Rule::exists('organizations', 'id')->where(fn ($query) => $query->where('jurisdiction_id', $tenantId)),
+            ],
+            'notes' => 'nullable|string|max:5000',
             'custom_data' => 'nullable|array',
         ]);
+
+        $validated['role'] = $validated['role'] ?: 'Contact';
 
         Contact::create($validated);
 
@@ -78,6 +99,8 @@ class ContactController extends Controller
         $this->authorize('view', $contact);
 
         $tenantId = $request->user()->currentTeam->jurisdiction_id;
+
+        $contact->load(['organization.entityType', 'entityType', 'clergy.assignments.organization']);
 
         return Inertia::render('Contacts/Show', [
             'contact' => $contact,
@@ -104,6 +127,9 @@ class ContactController extends Controller
                 ->where('entity_type', 'contact')
                 ->orderBy('order')
                 ->get(),
+            'organizations' => Organization::query()
+                ->orderBy('name')
+                ->get(['id', 'name']),
         ]);
     }
 
@@ -114,6 +140,8 @@ class ContactController extends Controller
     {
         $this->authorize('update', $contact);
 
+        $tenantId = $request->user()->currentTeam->jurisdiction_id;
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
@@ -121,12 +149,19 @@ class ContactController extends Controller
             'phone' => 'nullable|string|max:20',
             'title' => 'nullable|string|max:255',
             'role' => 'nullable|string|max:255',
+            'organization_id' => [
+                'nullable',
+                Rule::exists('organizations', 'id')->where(fn ($query) => $query->where('jurisdiction_id', $tenantId)),
+            ],
+            'notes' => 'nullable|string|max:5000',
             'custom_data' => 'nullable|array',
         ]);
 
+        $validated['role'] = $validated['role'] ?: 'Contact';
+
         $contact->update($validated);
 
-        return redirect()->route('contacts.index')
+        return redirect()->route('contacts.show', $contact)
             ->with('success', 'Contact updated successfully.');
     }
 

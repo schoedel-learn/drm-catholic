@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Observers\TenantObserver;
+use App\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +35,9 @@ class Form extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new TenantScope);
+        static::observe(TenantObserver::class);
+
         static::creating(function (Form $form) {
             if (empty($form->token)) {
                 $form->token = Str::random(64);

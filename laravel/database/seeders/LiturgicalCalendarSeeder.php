@@ -18,8 +18,8 @@ class LiturgicalCalendarSeeder extends Seeder
             'liturgical_2027.json',
         ];
 
-        // Clear existing data
-        DB::table('liturgical_calendar_events')->truncate();
+        // Clear existing data safely (compatible with transactional test runs)
+        DB::table('liturgical_calendar_events')->delete();
 
         $total = 0;
 
@@ -27,7 +27,7 @@ class LiturgicalCalendarSeeder extends Seeder
             $path = $dataDir.DIRECTORY_SEPARATOR.$file;
 
             if (! file_exists($path)) {
-                $this->command->warn("Skipping {$file}: file not found at {$path}");
+                $this->command?->warn("Skipping {$file}: file not found at {$path}");
 
                 continue;
             }
@@ -35,7 +35,7 @@ class LiturgicalCalendarSeeder extends Seeder
             $events = json_decode(file_get_contents($path), true);
 
             if (! is_array($events)) {
-                $this->command->error("Invalid JSON in {$file}");
+                $this->command?->error("Invalid JSON in {$file}");
 
                 continue;
             }
@@ -66,9 +66,9 @@ class LiturgicalCalendarSeeder extends Seeder
 
             $count = count($events);
             $total += $count;
-            $this->command->info("Seeded {$count} events from {$file}");
+            $this->command?->info("Seeded {$count} events from {$file}");
         }
 
-        $this->command->info("Total liturgical events seeded: {$total}");
+        $this->command?->info("Total liturgical events seeded: {$total}");
     }
 }

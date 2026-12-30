@@ -12,10 +12,18 @@ class CustomFieldController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $this->authorize('viewAny', CustomField::class);
+
+        $team = $request->user()->currentTeam;
+
         return Inertia::render('Settings/CustomFields', [
             'customFields' => CustomField::orderBy('order')->get(),
+            'userPermissions' => [
+                'canCreate' => $request->user()->hasTeamPermission($team, 'create'),
+                'canDelete' => $request->user()->hasTeamPermission($team, 'delete'),
+            ],
         ]);
     }
 
@@ -24,9 +32,11 @@ class CustomFieldController extends Controller
      */
     public function store(Request $request)
     {
+        $this->authorize('create', CustomField::class);
+
         $validated = $request->validate([
             'label' => 'required|string|max:255',
-            'type' => 'required|string|in:text,number,date,select,email',
+            'type' => 'required|string|in:text,textarea,number,date,select,multiselect,email,phone,url,currency,checkbox',
             'entity_type' => 'required|string|in:contact,organization',
             'options' => 'nullable|array', // For select type
             'required' => 'boolean',
@@ -48,7 +58,7 @@ class CustomFieldController extends Controller
             'label' => $validated['label'],
             'key' => $key,
             'type' => $validated['type'],
-            'options' => $validated['options'],
+            'options' => $validated['options'] ?? null,
             'required' => $validated['required'] ?? false,
             'order' => CustomField::where('entity_type', $validated['entity_type'])->max('order') + 1,
         ]);
@@ -61,6 +71,8 @@ class CustomFieldController extends Controller
      */
     public function destroy(CustomField $customField)
     {
+        $this->authorize('delete', $customField);
+
         $customField->delete();
 
         return redirect()->back()->with('success', 'Custom field deleted successfully.');

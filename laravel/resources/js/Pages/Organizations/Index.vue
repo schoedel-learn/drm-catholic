@@ -106,13 +106,19 @@ const deleteOrganization = (id) => {
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-200 bg-white">
-                                <tr v-for="org in organizations.data" :key="org.id">
+                                <tr v-for="org in organizations.data" :key="org.id" class="hover:bg-gray-50">
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-medium text-gray-900">
+                                        <Link
+                                            :href="route('organizations.show', org.id)"
+                                            class="text-sm font-medium text-indigo-600 hover:text-indigo-900"
+                                        >
                                             {{ org.name }}
-                                        </div>
-                                        <div class="text-sm text-gray-500">
-                                            {{ org.address?.city }}, {{ org.address?.state }}
+                                        </Link>
+                                        <div
+                                            v-if="org.address?.city || org.address?.state"
+                                            class="text-xs text-gray-500"
+                                        >
+                                            {{ [org.address?.city, org.address?.state].filter(Boolean).join(', ') }}
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500 capitalize">
@@ -125,6 +131,12 @@ const deleteOrganization = (id) => {
                                         {{ org.phone }}
                                     </td>
                                     <td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
+                                        <Link
+                                            :href="route('organizations.show', org.id)"
+                                            class="mr-4 text-gray-600 hover:text-gray-900"
+                                        >
+                                            View
+                                        </Link>
                                         <Link
                                             v-if="userPermissions.canUpdate"
                                             :href="route('organizations.edit', org.id)"

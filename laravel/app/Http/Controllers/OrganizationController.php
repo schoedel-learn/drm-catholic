@@ -24,7 +24,8 @@ class OrganizationController extends Controller
         $organizations = Organization::query()
             ->with('entityType')
             ->when($request->search, function ($query, $search) {
-                $query->where('name', 'ilike', '%'.$search.'%');
+                $pattern = '%'.mb_strtolower($search).'%';
+                $query->whereRaw('LOWER(name) LIKE ?', [$pattern]);
             })
             ->when($request->entity_type_id, function ($query, $entityTypeId) {
                 $query->where('entity_type_id', $entityTypeId);
@@ -124,11 +125,17 @@ class OrganizationController extends Controller
     {
         $this->authorize('view', $organization);
 
-        $organization->load(['jurisdiction', 'entityType']);
+        $organization->load([
+            'jurisdiction',
+            'entityType',
+            'contacts' => fn ($q) => $q->orderBy('last_name')->orderBy('first_name'),
+            'clergyAssignments' => fn ($q) => $q->with('clergy.contact')->orderByDesc('is_primary')->orderByDesc('start_date'),
+        ]);
 
         $customFields = CustomField::query()
             ->where('jurisdiction_id', $organization->jurisdiction_id)
             ->where('entity_type', 'organization')
+            ->orderBy('order')
             ->get();
 
         return Inertia::render('Organizations/Show', [

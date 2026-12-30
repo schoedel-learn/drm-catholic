@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Contact;
 use App\Models\CustomField;
 use App\Models\Form;
 use App\Models\FormSubmission;
-use App\Models\Organization;
 use App\Services\FormSubmissionProcessor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -16,7 +14,7 @@ class PublicFormController extends Controller
 {
     public function show(string $token)
     {
-        $form = Form::where('token', $token)->firstOrFail();
+        $form = Form::withoutGlobalScopes()->where('token', $token)->firstOrFail();
 
         if (! $form->isAccessible()) {
             return Inertia::render('PublicForm/Expired', [
@@ -25,11 +23,32 @@ class PublicFormController extends Controller
         }
 
         // Get the custom fields for this form
-        $customFields = CustomField::where('jurisdiction_id', $form->jurisdiction_id)
+        $customFields = CustomField::withoutGlobalScopes()
+            ->where('jurisdiction_id', $form->jurisdiction_id)
             ->where('entity_type', $form->entity_type)
             ->whereIn('key', $form->fields)
             ->orderBy('order')
-            ->get();
+            ->get()
+            ->keyBy('key');
+
+        $standardFieldDefinitions = [
+            'first_name' => ['key' => 'first_name', 'label' => 'First Name', 'type' => 'text', 'required' => false, 'options' => null],
+            'last_name' => ['key' => 'last_name', 'label' => 'Last Name', 'type' => 'text', 'required' => false, 'options' => null],
+            'name' => ['key' => 'name', 'label' => 'Organization Name', 'type' => 'text', 'required' => false, 'options' => null],
+            'phone' => ['key' => 'phone', 'label' => 'Phone Number', 'type' => 'phone', 'required' => false, 'options' => null],
+            'website' => ['key' => 'website', 'label' => 'Website URL', 'type' => 'url', 'required' => false, 'options' => null],
+        ];
+
+        $resolvedFields = collect($form->fields)
+            ->map(function (string $key) use ($customFields, $standardFieldDefinitions) {
+                if ($customFields->has($key)) {
+                    return $customFields->get($key);
+                }
+
+                return $standardFieldDefinitions[$key] ?? null;
+            })
+            ->filter()
+            ->values();
 
         return Inertia::render('PublicForm/Show', [
             'form' => [
@@ -38,13 +57,13 @@ class PublicFormController extends Controller
                 'entity_type' => $form->entity_type,
                 'token' => $form->token,
             ],
-            'fields' => $customFields,
+            'fields' => $resolvedFields,
         ]);
     }
 
     public function submit(Request $request, string $token)
     {
-        $form = Form::where('token', $token)->firstOrFail();
+        $form = Form::withoutGlobalScopes()->where('token', $token)->firstOrFail();
 
         if (! $form->isAccessible()) {
             return back()->withErrors(['form' => 'This form is no longer accepting responses.']);
@@ -66,7 +85,8 @@ class PublicFormController extends Controller
         }
 
         // Validate required fields
-        $customFields = CustomField::where('jurisdiction_id', $form->jurisdiction_id)
+        $customFields = CustomField::withoutGlobalScopes()
+            ->where('jurisdiction_id', $form->jurisdiction_id)
             ->where('entity_type', $form->entity_type)
             ->whereIn('key', $form->fields)
             ->get();

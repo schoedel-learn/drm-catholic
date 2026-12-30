@@ -1,19 +1,30 @@
 <script setup>
-import { router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { ref } from 'vue';
 
 const props = defineProps({
     form: Object,
     customFields: Object,
+    userPermissions: {
+        type: Object,
+        default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
+    },
 });
 
 const copied = ref(false);
 
+const publicUrl = computed(() => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}/forms/${props.form.token}`;
+});
+
 const copyLink = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/forms/${props.form.token}`);
-    copied.value = true;
-    setTimeout(() => (copied.value = false), 2000);
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        navigator.clipboard.writeText(publicUrl.value);
+        copied.value = true;
+        setTimeout(() => (copied.value = false), 2000);
+    }
 };
 
 const toggleActive = () => {
@@ -28,14 +39,20 @@ const deleteForm = () => {
 </script>
 
 <template>
-    <AppLayout title="View Form">
+    <AppLayout :title="form.name">
         <template #header>
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl leading-tight font-semibold text-gray-800">
-                    {{ form.name }}
-                </h2>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <Link :href="route('form-builder.index')" class="text-sm text-indigo-600 hover:text-indigo-800">
+                        ← Form Builder
+                    </Link>
+                    <h2 class="mt-1 text-xl leading-tight font-semibold text-gray-800">
+                        {{ form.name }}
+                    </h2>
+                </div>
                 <div class="flex gap-2">
                     <button
+                        v-if="userPermissions.canUpdate"
                         @click="toggleActive"
                         class="rounded-md px-4 py-2 text-sm font-medium"
                         :class="
@@ -47,6 +64,7 @@ const deleteForm = () => {
                         {{ form.is_active ? 'Deactivate' : 'Activate' }}
                     </button>
                     <button
+                        v-if="userPermissions.canDelete"
                         @click="deleteForm"
                         class="rounded-md bg-red-100 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-200"
                     >
@@ -56,21 +74,29 @@ const deleteForm = () => {
             </div>
         </template>
 
-        <div class="py-12">
+        <div class="py-10">
             <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
                 <!-- Form Link Card -->
                 <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
                     <h3 class="mb-4 text-lg font-medium text-gray-900">Public Form Link</h3>
-                    <div class="flex items-center gap-4">
-                        <code class="flex-1 rounded-lg bg-gray-100 px-4 py-3 text-sm break-all">
-                            {{ `${window.location.origin}/forms/${form.token}` }}
+                    <div class="flex flex-wrap items-center gap-3">
+                        <code class="flex-1 rounded-lg bg-gray-100 px-4 py-3 text-sm break-all text-gray-800">
+                            {{ publicUrl }}
                         </code>
                         <button
                             @click="copyLink"
-                            class="rounded-md bg-indigo-600 px-4 py-2 whitespace-nowrap text-white transition hover:bg-indigo-700"
+                            class="rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition hover:bg-indigo-700"
                         >
                             {{ copied ? 'Copied!' : 'Copy Link' }}
                         </button>
+                        <a
+                            :href="publicUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="rounded-md border border-gray-300 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-gray-700 hover:bg-gray-50"
+                        >
+                            Open Form ↗
+                        </a>
                     </div>
                     <p class="mt-3 text-sm text-gray-500">
                         Share this link with people who need to fill out the form. No login required.
@@ -92,46 +118,48 @@ const deleteForm = () => {
                         No submissions yet. Share the link above to start collecting responses.
                     </div>
 
-                    <table v-else class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
-                                >
-                                    Submitted By
-                                </th>
-                                <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
-                                >
-                                    Date
-                                </th>
-                                <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
-                                >
-                                    Data
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-200 bg-white">
-                            <tr v-for="submission in form.submissions" :key="submission.id">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="font-medium text-gray-900">{{ submission.submitter_name }}</div>
-                                    <div class="text-sm text-gray-500">{{ submission.submitter_email }}</div>
-                                </td>
-                                <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
-                                    {{ new Date(submission.submitted_at).toLocaleString() }}
-                                </td>
-                                <td class="px-6 py-4">
-                                    <div class="space-y-1 text-sm text-gray-900">
-                                        <div v-for="(value, key) in submission.data" :key="key">
-                                            <span class="font-medium">{{ customFields[key]?.label || key }}:</span>
-                                            {{ Array.isArray(value) ? value.join(', ') : value }}
+                    <div v-else class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Submitted By
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Date
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    >
+                                        Data
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 bg-white">
+                                <tr v-for="submission in form.submissions" :key="submission.id">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="font-medium text-gray-900">{{ submission.submitter_name }}</div>
+                                        <div class="text-sm text-gray-500">{{ submission.submitter_email }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
+                                        {{ new Date(submission.submitted_at).toLocaleString() }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="space-y-1 text-sm text-gray-900">
+                                            <div v-for="(value, key) in submission.data" :key="key">
+                                                <span class="font-medium">{{ customFields[key]?.label || key }}:</span>
+                                                {{ Array.isArray(value) ? value.join(', ') : value }}
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>

@@ -38,20 +38,32 @@ const logout = () => {
         <Banner />
 
         <div class="min-h-screen bg-gray-100">
-            <nav class="border-b border-gray-100 bg-white">
+            <!-- Demo mode banner -->
+            <div
+                v-if="$page.props.demoMode"
+                class="bg-indigo-700 px-4 py-1.5 text-center text-xs font-medium text-white"
+            >
+                Public Demo Environment — Sample data for the fictional Diocese of St. Jude resets automatically on each
+                deployment.
+            </div>
+
+            <nav class="border-b border-gray-200 bg-white">
                 <!-- Primary Navigation Menu -->
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between">
                         <div class="flex">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
-                                <Link :href="route('dashboard')">
-                                    <ApplicationMark class="block h-9 w-auto" />
+                                <Link :href="route('dashboard')" class="flex items-center gap-2">
+                                    <ApplicationMark class="block h-8 w-auto" />
+                                    <span class="hidden text-sm font-bold tracking-tight text-gray-900 md:inline">
+                                        DRM Catholic
+                                    </span>
                                 </Link>
                             </div>
 
                             <!-- Navigation Links -->
-                            <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                            <div class="hidden space-x-5 sm:-my-px sm:ms-8 sm:flex">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
                                     Dashboard
                                 </NavLink>
@@ -59,16 +71,40 @@ const logout = () => {
                                     Contacts
                                 </NavLink>
                                 <NavLink
+                                    :href="route('organizations.index')"
+                                    :active="route().current('organizations.*')"
+                                >
+                                    Organizations
+                                </NavLink>
+                                <NavLink :href="route('clergy.index')" :active="route().current('clergy.*')">
+                                    Clergy
+                                </NavLink>
+                                <NavLink :href="route('calendar')" :active="route().current('calendar')">
+                                    Calendar
+                                </NavLink>
+                                <NavLink
+                                    :href="route('form-builder.index')"
+                                    :active="route().current('form-builder.*')"
+                                >
+                                    Forms
+                                </NavLink>
+                                <NavLink
+                                    :href="route('entity-types.index')"
+                                    :active="route().current('entity-types.*')"
+                                >
+                                    Types
+                                </NavLink>
+                                <NavLink
                                     :href="route('custom-fields.index')"
                                     :active="route().current('custom-fields.*')"
                                 >
-                                    Custom Fields
+                                    Fields
                                 </NavLink>
                             </div>
                         </div>
 
                         <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                            <div class="relative ms-3">
+                            <div v-if="$page.props.auth.user?.current_team" class="relative ms-3">
                                 <!-- Teams Dropdown -->
                                 <Dropdown v-if="$page.props.jetstream.hasTeamFeatures" align="right" width="60">
                                     <template #trigger>
@@ -99,10 +135,8 @@ const logout = () => {
 
                                     <template #content>
                                         <div class="w-60">
-                                            <!-- Team Management -->
                                             <div class="block px-4 py-2 text-xs text-gray-400">Manage Team</div>
 
-                                            <!-- Team Settings -->
                                             <DropdownLink
                                                 :href="route('teams.show', $page.props.auth.user.current_team)"
                                             >
@@ -116,10 +150,8 @@ const logout = () => {
                                                 Create New Team
                                             </DropdownLink>
 
-                                            <!-- Team Switcher -->
                                             <template v-if="$page.props.auth.user.all_teams.length > 1">
                                                 <div class="border-t border-gray-200" />
-
                                                 <div class="block px-4 py-2 text-xs text-gray-400">Switch Teams</div>
 
                                                 <template
@@ -199,7 +231,6 @@ const logout = () => {
                                     </template>
 
                                     <template #content>
-                                        <!-- Account Management -->
                                         <div class="block px-4 py-2 text-xs text-gray-400">Manage Account</div>
 
                                         <DropdownLink :href="route('profile.show')"> Profile </DropdownLink>
@@ -213,7 +244,6 @@ const logout = () => {
 
                                         <div class="border-t border-gray-200" />
 
-                                        <!-- Authentication -->
                                         <form @submit.prevent="logout">
                                             <DropdownLink as="button"> Log Out </DropdownLink>
                                         </form>
@@ -268,6 +298,30 @@ const logout = () => {
                             Contacts
                         </ResponsiveNavLink>
                         <ResponsiveNavLink
+                            :href="route('organizations.index')"
+                            :active="route().current('organizations.*')"
+                        >
+                            Organizations
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('clergy.index')" :active="route().current('clergy.*')">
+                            Clergy
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('calendar')" :active="route().current('calendar')">
+                            Calendar
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('form-builder.index')"
+                            :active="route().current('form-builder.*')"
+                        >
+                            Forms
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            :href="route('entity-types.index')"
+                            :active="route().current('entity-types.*')"
+                        >
+                            Entity Types
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
                             :href="route('custom-fields.index')"
                             :active="route().current('custom-fields.*')"
                         >
@@ -309,18 +363,16 @@ const logout = () => {
                                 API Tokens
                             </ResponsiveNavLink>
 
-                            <!-- Authentication -->
                             <form method="POST" @submit.prevent="logout">
                                 <ResponsiveNavLink as="button"> Log Out </ResponsiveNavLink>
                             </form>
 
-                            <!-- Team Management -->
-                            <template v-if="$page.props.jetstream.hasTeamFeatures">
+                            <template
+                                v-if="$page.props.jetstream.hasTeamFeatures && $page.props.auth.user?.current_team"
+                            >
                                 <div class="border-t border-gray-200" />
-
                                 <div class="block px-4 py-2 text-xs text-gray-400">Manage Team</div>
 
-                                <!-- Team Settings -->
                                 <ResponsiveNavLink
                                     :href="route('teams.show', $page.props.auth.user.current_team)"
                                     :active="route().current('teams.show')"
@@ -336,10 +388,8 @@ const logout = () => {
                                     Create New Team
                                 </ResponsiveNavLink>
 
-                                <!-- Team Switcher -->
                                 <template v-if="$page.props.auth.user.all_teams.length > 1">
                                     <div class="border-t border-gray-200" />
-
                                     <div class="block px-4 py-2 text-xs text-gray-400">Switch Teams</div>
 
                                     <template v-for="team in $page.props.auth.user.all_teams" :key="team.id">
@@ -379,6 +429,25 @@ const logout = () => {
                     <slot name="header" />
                 </div>
             </header>
+
+            <!-- Flash Messages -->
+            <div
+                v-if="$page.props.flash?.success || $page.props.flash?.error"
+                class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8"
+            >
+                <div
+                    v-if="$page.props.flash?.success"
+                    class="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+                >
+                    {{ $page.props.flash.success }}
+                </div>
+                <div
+                    v-if="$page.props.flash?.error"
+                    class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+                >
+                    {{ $page.props.flash.error }}
+                </div>
+            </div>
 
             <!-- Page Content -->
             <main>

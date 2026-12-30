@@ -63,6 +63,14 @@ class Organization extends Model
     }
 
     /**
+     * Contacts directly associated with this organization
+     */
+    public function contacts(): HasMany
+    {
+        return $this->hasMany(Contact::class);
+    }
+
+    /**
      * All clergy assignments to this organization
      */
     public function clergyAssignments(): HasMany
