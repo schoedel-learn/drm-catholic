@@ -19,7 +19,9 @@ const form = useForm({
     name: props.organization.name,
     entity_type_id: props.organization.entity_type_id || '',
     email: props.organization.email,
+    secondary_email: props.organization.secondary_email || '',
     phone: props.organization.phone,
+    secondary_phone: props.organization.secondary_phone || '',
     website: props.organization.website,
     address: {
         street: props.organization.address?.street || '',
@@ -77,15 +79,37 @@ const submit = () => {
 
                         <!-- Contact Info -->
                         <div class="col-span-6 sm:col-span-3">
-                            <InputLabel for="email" value="Email" />
+                            <InputLabel for="email" value="Primary Email" />
                             <TextInput id="email" v-model="form.email" type="email" class="mt-1 block w-full" />
                             <InputError :message="form.errors.email" class="mt-2" />
                         </div>
 
                         <div class="col-span-6 sm:col-span-3">
-                            <InputLabel for="phone" value="Phone" />
+                            <InputLabel for="secondary_email" value="Secondary Email" />
+                            <TextInput
+                                id="secondary_email"
+                                v-model="form.secondary_email"
+                                type="email"
+                                class="mt-1 block w-full"
+                            />
+                            <InputError :message="form.errors.secondary_email" class="mt-2" />
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <InputLabel for="phone" value="Primary Phone" />
                             <TextInput id="phone" v-model="form.phone" type="tel" class="mt-1 block w-full" />
                             <InputError :message="form.errors.phone" class="mt-2" />
+                        </div>
+
+                        <div class="col-span-6 sm:col-span-3">
+                            <InputLabel for="secondary_phone" value="Secondary Phone" />
+                            <TextInput
+                                id="secondary_phone"
+                                v-model="form.secondary_phone"
+                                type="tel"
+                                class="mt-1 block w-full"
+                            />
+                            <InputError :message="form.errors.secondary_phone" class="mt-2" />
                         </div>
 
                         <div class="col-span-6 sm:col-span-3">

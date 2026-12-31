@@ -78,12 +78,20 @@ const formatCustomValue = (value) => {
                     <h3 class="mb-4 text-base font-semibold text-gray-900">Organization Details</h3>
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Email</dt>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Primary Email</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ organization.email || '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Phone</dt>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Secondary Email</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ organization.secondary_email || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Primary Phone</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ organization.phone || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Secondary Phone</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ organization.secondary_phone || '—' }}</dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Website</dt>

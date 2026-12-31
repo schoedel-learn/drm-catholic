@@ -88,6 +88,12 @@ const logout = () => {
                                 <NavLink :href="route('roles.index')" :active="route().current('roles.*')">
                                     Roles
                                 </NavLink>
+                                <NavLink
+                                    :href="route('verifications.index')"
+                                    :active="route().current('verifications.*')"
+                                >
+                                    Verify
+                                </NavLink>
                                 <NavLink :href="route('calendar')" :active="route().current('calendar')">
                                     Calendar
                                 </NavLink>
