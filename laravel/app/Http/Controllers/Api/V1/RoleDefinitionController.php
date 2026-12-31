@@ -16,7 +16,7 @@ class RoleDefinitionController extends Controller
             'category' => ['sometimes', 'string', 'max:50'],
             'query' => ['sometimes', 'string', 'max:100'],
             'jurisdiction_id' => ['sometimes', 'uuid'],
-            'limit' => ['sometimes', 'integer', 'min:1', 'max:300'],
+            'limit' => ['sometimes', 'integer', 'min:1', 'max:500'],
         ]);
 
         $builder = RoleDefinition::query()
@@ -41,7 +41,7 @@ class RoleDefinitionController extends Controller
             });
         }
 
-        $limit = $validated['limit'] ?? 250;
+        $limit = $validated['limit'] ?? 300;
 
         $results = $builder
             ->limit($limit)
