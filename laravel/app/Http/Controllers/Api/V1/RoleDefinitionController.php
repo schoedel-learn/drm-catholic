@@ -41,7 +41,7 @@ class RoleDefinitionController extends Controller
             });
         }
 
-        $limit = $validated['limit'] ?? 150;
+        $limit = $validated['limit'] ?? 200;
 
         $results = $builder
             ->limit($limit)

@@ -12,14 +12,15 @@ class RoleDefinitionSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_it_seeds_100_diocesan_10_dual_org_and_18_usccb_system_roles(): void
+    public function test_it_seeds_all_canonical_system_roles(): void
     {
         $this->seed(RoleDefinitionSeeder::class);
 
-        $this->assertSame(128, RoleDefinition::system()->count());
-        $this->assertSame(100, RoleDefinition::system()->diocesan()->count());
-        $this->assertSame(28, RoleDefinition::system()->dualOrg()->count());
+        $this->assertSame(158, RoleDefinition::system()->count());
+        $this->assertSame(128, RoleDefinition::system()->diocesan()->count());
+        $this->assertSame(30, RoleDefinition::system()->dualOrg()->count());
         $this->assertSame(18, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_NATIONAL_USCCB)->count());
+        $this->assertSame(30, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_PARISH)->count());
 
         $vicarGeneral = RoleDefinition::system()->where('slug', 'vicar_general')->first();
         $this->assertNotNull($vicarGeneral);
@@ -39,7 +40,7 @@ class RoleDefinitionSeederTest extends TestCase
         $this->seed(RoleDefinitionSeeder::class);
         $this->seed(RoleDefinitionSeeder::class);
 
-        $this->assertSame(128, RoleDefinition::count());
+        $this->assertSame(158, RoleDefinition::count());
     }
 
     public function test_for_jurisdiction_scope_includes_system_and_custom_roles(): void
@@ -59,7 +60,7 @@ class RoleDefinitionSeederTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->assertSame(129, RoleDefinition::forJurisdiction($jurisdictionA->id)->count());
-        $this->assertSame(128, RoleDefinition::forJurisdiction($jurisdictionB->id)->count());
+        $this->assertSame(159, RoleDefinition::forJurisdiction($jurisdictionA->id)->count());
+        $this->assertSame(158, RoleDefinition::forJurisdiction($jurisdictionB->id)->count());
     }
 }

@@ -16,14 +16,17 @@ class RoleDefinitionApiTest extends TestCase
     {
         $this->seed(RoleDefinitionSeeder::class);
 
-        $all = $this->getJson('/api/v1/roles');
-        $all->assertOk()->assertJsonPath('count', 128);
+        $all = $this->getJson('/api/v1/roles?limit=200');
+        $all->assertOk()->assertJsonPath('count', 158);
 
         $dualOrg = $this->getJson('/api/v1/roles?scope=dual_org');
-        $dualOrg->assertOk()->assertJsonPath('count', 28);
+        $dualOrg->assertOk()->assertJsonPath('count', 30);
 
         $usccb = $this->getJson('/api/v1/roles?category=national_usccb');
         $usccb->assertOk()->assertJsonPath('count', 18);
+
+        $parish = $this->getJson('/api/v1/roles?category=parish');
+        $parish->assertOk()->assertJsonPath('count', 30);
 
         $search = $this->getJson('/api/v1/roles?query=chancellor');
         $search->assertOk();

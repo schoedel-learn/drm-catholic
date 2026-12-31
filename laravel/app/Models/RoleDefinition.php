@@ -63,6 +63,8 @@ class RoleDefinition extends Model
 
     public const CATEGORY_NATIONAL_USCCB = 'national_usccb';
 
+    public const CATEGORY_PARISH = 'parish';
+
     protected static function booted(): void
     {
         static::creating(function (self $role): void {

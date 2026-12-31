@@ -172,6 +172,7 @@ const scopeBadge = (s) =>
                                 <option value="pastoral">Pastoral</option>
                                 <option value="dual_org">Dual-Org</option>
                                 <option value="national_usccb">USCCB (National)</option>
+                                <option value="parish">Parish</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-2 md:col-span-2">
@@ -356,6 +357,7 @@ const scopeBadge = (s) =>
                             <option value="pastoral">Pastoral</option>
                             <option value="dual_org">Dual-Org</option>
                             <option value="national_usccb">USCCB (National)</option>
+                            <option value="parish">Parish</option>
                         </select>
                         <InputError :message="roleForm.errors.category" class="mt-1" />
                     </div>
