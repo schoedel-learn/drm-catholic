@@ -43,6 +43,14 @@ const submitPosition = () => {
     });
 };
 
+const onRoleChange = () => {
+    const selected = props.roleDefinitions.find((r) => r.id === positionForm.role_definition_id);
+    if (selected?.scope === 'dual_org') {
+        positionForm.is_liaison = true;
+        positionForm.is_primary = false;
+    }
+};
+
 const removePosition = (positionId) => {
     if (confirm('Remove this position?')) {
         router.delete(route('contacts.positions.destroy', [props.contact.id, positionId]), {
@@ -194,6 +202,7 @@ const formatCustomValue = (value) => {
                             <label class="block text-xs font-medium text-gray-700">Canonical Role</label>
                             <select
                                 v-model="positionForm.role_definition_id"
+                                @change="onRoleChange"
                                 class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                             >
                                 <option value="">Custom / local title only</option>
