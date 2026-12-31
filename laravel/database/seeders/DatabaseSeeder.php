@@ -11,6 +11,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(RoleDefinitionSeeder::class);
         $this->call(config('demo.enabled') ? DemoSeeder::class : LocalDevelopmentSeeder::class);
     }
 }

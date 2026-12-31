@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,6 +20,7 @@ class Jurisdiction extends Model
         'name',
         'type',
         'province',
+        'region',
         'state',
         'city',
         'established',
@@ -50,5 +52,15 @@ class Jurisdiction extends Model
     public function organizations(): HasMany
     {
         return $this->hasMany(Organization::class);
+    }
+
+    public function scopeInRegion(Builder $query, string $region): Builder
+    {
+        return $query->where('region', $region);
+    }
+
+    public function scopeInProvince(Builder $query, string $province): Builder
+    {
+        return $query->where('province', $province);
     }
 }

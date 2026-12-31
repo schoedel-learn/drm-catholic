@@ -55,6 +55,16 @@ class EntityType extends Model
 
     public const SLUG_OFFICE = 'office';
 
+    public const SLUG_AFFILIATED_AGENCY = 'affiliated_agency';
+
+    public const SLUG_FOUNDATION = 'foundation';
+
+    public const SLUG_COUNCIL = 'council';
+
+    public const SLUG_SEMINARY = 'seminary';
+
+    public const SLUG_HEALTHCARE = 'healthcare';
+
     protected static function booted(): void
     {
         static::addGlobalScope(new TenantScope);
@@ -166,6 +176,51 @@ class EntityType extends Model
                 'base_entity' => self::BASE_ORGANIZATION,
                 'icon' => 'briefcase',
                 'color' => 'slate',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Affiliated Agency',
+                'slug' => self::SLUG_AFFILIATED_AGENCY,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'heart-handshake',
+                'color' => 'amber',
+                'description' => 'Separate affiliated corporations such as Catholic Charities, Catholic Housing, or Catholic Cemeteries.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Foundation',
+                'slug' => self::SLUG_FOUNDATION,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'landmark',
+                'color' => 'teal',
+                'description' => 'Independent endowments and charitable foundations aligned with the diocese.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Council',
+                'slug' => self::SLUG_COUNCIL,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'users',
+                'color' => 'indigo',
+                'description' => 'Consultative diocesan councils (Finance, Presbyteral, Pastoral) and affiliated councils such as SVDP.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Seminary',
+                'slug' => self::SLUG_SEMINARY,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'book-open',
+                'color' => 'violet',
+                'description' => 'Diocesan or regional seminaries and houses of priestly formation.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Healthcare System',
+                'slug' => self::SLUG_HEALTHCARE,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'hospital',
+                'color' => 'rose',
+                'description' => 'Catholic hospitals, clinics, and affiliated healthcare systems.',
                 'is_system' => true,
             ],
         ];

@@ -9,6 +9,8 @@ class LocalDevelopmentSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call(JurisdictionSeeder::class);
+
         User::factory()->withPersonalTeam()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',

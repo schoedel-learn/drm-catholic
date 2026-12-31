@@ -87,6 +87,22 @@ class Organization extends Model
     }
 
     /**
+     * All contact positions at this organization (clergy, religious, or lay)
+     */
+    public function positions(): HasMany
+    {
+        return $this->hasMany(ContactPosition::class);
+    }
+
+    /**
+     * Currently active contact positions at this organization
+     */
+    public function currentPositions(): HasMany
+    {
+        return $this->positions()->active();
+    }
+
+    /**
      * Get the pastor (primary clergy assignment)
      */
     public function getPastorAttribute(): ?Clergy

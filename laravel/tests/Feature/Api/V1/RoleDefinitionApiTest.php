@@ -1,0 +1,49 @@
+<?php
+
+namespace Tests\Feature\Api\V1;
+
+use App\Models\EntityType;
+use App\Models\Jurisdiction;
+use Database\Seeders\RoleDefinitionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class RoleDefinitionApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_it_lists_and_filters_canonical_roles(): void
+    {
+        $this->seed(RoleDefinitionSeeder::class);
+
+        $all = $this->getJson('/api/v1/roles');
+        $all->assertOk()->assertJsonPath('count', 110);
+
+        $dualOrg = $this->getJson('/api/v1/roles?scope=dual_org');
+        $dualOrg->assertOk()->assertJsonPath('count', 10);
+
+        $search = $this->getJson('/api/v1/roles?query=chancellor');
+        $search->assertOk();
+        $slugs = collect($search->json('results'))->pluck('slug')->all();
+        $this->assertContains('chancellor', $slugs);
+        $this->assertContains('vice_chancellor', $slugs);
+    }
+
+    public function test_entity_type_defaults_include_dual_org_types(): void
+    {
+        $jurisdiction = Jurisdiction::factory()->create();
+
+        EntityType::seedDefaults($jurisdiction);
+
+        $slugs = EntityType::withoutGlobalScopes()
+            ->where('jurisdiction_id', $jurisdiction->id)
+            ->pluck('slug')
+            ->all();
+
+        $this->assertContains(EntityType::SLUG_AFFILIATED_AGENCY, $slugs);
+        $this->assertContains(EntityType::SLUG_FOUNDATION, $slugs);
+        $this->assertContains(EntityType::SLUG_COUNCIL, $slugs);
+        $this->assertContains(EntityType::SLUG_SEMINARY, $slugs);
+        $this->assertContains(EntityType::SLUG_HEALTHCARE, $slugs);
+    }
+}

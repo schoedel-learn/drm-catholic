@@ -6,6 +6,7 @@ use App\Observers\TenantObserver;
 use App\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
@@ -72,6 +73,22 @@ class Contact extends Model
     public function clergy(): HasOne
     {
         return $this->hasOne(Clergy::class);
+    }
+
+    /**
+     * All positions held by this contact (clergy, religious, or lay; supports dual-org and stacked roles)
+     */
+    public function positions(): HasMany
+    {
+        return $this->hasMany(ContactPosition::class);
+    }
+
+    /**
+     * Currently active positions held by this contact
+     */
+    public function activePositions(): HasMany
+    {
+        return $this->positions()->active();
     }
 
     /**
