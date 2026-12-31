@@ -67,6 +67,8 @@ class RoleDefinition extends Model
 
     public const CATEGORY_SCHOOL = 'school';
 
+    public const CATEGORY_RELIGIOUS_ORDER = 'religious_order';
+
     protected static function booted(): void
     {
         static::creating(function (self $role): void {
