@@ -173,12 +173,12 @@ const typeBadge = (t) => {
 <template>
     <AppLayout title="Dioceses & Jurisdictions">
         <template #header>
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-xl leading-tight font-semibold text-slate-800">
+            <div class="flex flex-col justify-between gap-4 py-1 sm:flex-row sm:items-center">
+                <div class="min-w-0">
+                    <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">
                         Dioceses, Archdioceses &amp; Eparchies
                     </h2>
-                    <p class="mt-0.5 text-sm text-slate-600">
+                    <p class="mt-1 text-sm font-medium text-slate-600">
                         {{ counts.total }} total · {{ counts.archdiocese }} Archdioceses · {{ counts.diocese }} Dioceses
                         · {{ counts.archeparchy }} Archeparchies · {{ counts.eparchy }} Eparchies
                     </p>
@@ -186,8 +186,8 @@ const typeBadge = (t) => {
             </div>
         </template>
 
-        <div class="py-10">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
+        <div class="py-10 sm:py-12">
+            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
                 <!-- Filters -->
                 <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm">
                     <FilterBar

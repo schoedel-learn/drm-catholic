@@ -79,6 +79,8 @@ class RoleDefinition extends Model
 
     public const CATEGORY_HEALTHCARE = 'healthcare';
 
+    public const CATEGORY_UNIVERSAL_HOLY_SEE = 'universal_holy_see';
+
     protected static function booted(): void
     {
         static::creating(function (self $role): void {

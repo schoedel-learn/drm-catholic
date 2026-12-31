@@ -15,6 +15,7 @@ class JurisdictionController extends Controller
         $sort = $request->input('sort', 'name_asc');
 
         $query = Jurisdiction::query()
+            ->where('type', '!=', 'holy_see')
             ->when($request->input('region'), fn ($q, $region) => $q->inRegion($region))
             ->when($request->input('type'), fn ($q, $type) => $q->where('type', $type))
             ->when($request->input('state'), fn ($q, $state) => $q->where('state', $state))
@@ -39,6 +40,7 @@ class JurisdictionController extends Controller
         $jurisdictions = $query->paginate(25)->withQueryString();
 
         $regions = Jurisdiction::query()
+            ->where('type', '!=', 'holy_see')
             ->whereNotNull('region')
             ->distinct()
             ->orderBy('region')
@@ -46,6 +48,7 @@ class JurisdictionController extends Controller
             ->all();
 
         $states = Jurisdiction::query()
+            ->where('type', '!=', 'holy_see')
             ->whereNotNull('state')
             ->distinct()
             ->orderBy('state')
@@ -60,7 +63,7 @@ class JurisdictionController extends Controller
             'states' => $states,
             'filters' => $request->only(['search', 'region', 'type', 'state', 'sort']),
             'counts' => [
-                'total' => Jurisdiction::count(),
+                'total' => Jurisdiction::where('type', '!=', 'holy_see')->count(),
                 'archdiocese' => Jurisdiction::where('type', 'archdiocese')->count(),
                 'diocese' => Jurisdiction::where('type', 'diocese')->count(),
                 'archeparchy' => Jurisdiction::where('type', 'archeparchy')->count(),

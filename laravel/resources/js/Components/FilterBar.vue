@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
 const props = defineProps({
     modelValue: {
@@ -37,8 +37,15 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'update:sort', 'remove-filter', 'clear-all']);
 
 const panelOpen = ref(props.defaultOpen);
+const sortMenuOpen = ref(false);
+const sortWrapper = ref(null);
 
 const activeFilterCount = computed(() => props.activeChips.length);
+
+const currentSortLabel = computed(() => {
+    const found = props.sortOptions.find((opt) => opt.value === props.sort);
+    return found ? found.label : props.sortOptions[0]?.label || 'Sort';
+});
 
 const onSearchInput = (event) => {
     emit('update:modelValue', event.target.value);
@@ -48,66 +55,76 @@ const clearSearch = () => {
     emit('update:modelValue', '');
 };
 
-const onSortChange = (event) => {
-    emit('update:sort', event.target.value);
+const selectSort = (value) => {
+    emit('update:sort', value);
+    sortMenuOpen.value = false;
 };
+
+const handleClickOutside = (event) => {
+    if (sortWrapper.value && !sortWrapper.value.contains(event.target)) {
+        sortMenuOpen.value = false;
+    }
+};
+
+onMounted(() => document.addEventListener('click', handleClickOutside));
+onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside));
 </script>
 
 <template>
     <div class="mb-6 space-y-3">
-        <!-- Main Compact Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-1 flex-wrap items-center gap-2.5">
-                <!-- Search Input -->
-                <div class="relative min-w-[220px] flex-1 sm:max-w-sm">
-                    <svg
-                        class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                    >
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
-                        />
-                    </svg>
-                    <input
-                        :value="modelValue"
-                        @input="onSearchInput"
-                        type="search"
-                        :placeholder="searchPlaceholder"
-                        class="block w-full rounded-lg border border-slate-300 bg-white py-2 pr-8 pl-9 text-sm text-slate-900 placeholder-slate-500 shadow-sm transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+        <!-- Balanced Responsive Toolbar -->
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <!-- Search (expands to fill available width) -->
+            <div class="relative min-w-0 flex-1">
+                <svg
+                    class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
                     />
-                    <button
-                        v-if="modelValue"
-                        type="button"
-                        @click="clearSearch"
-                        aria-label="Clear search"
-                        class="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-0.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-                    >
-                        <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
+                </svg>
+                <input
+                    :value="modelValue"
+                    @input="onSearchInput"
+                    type="search"
+                    :placeholder="searchPlaceholder"
+                    class="block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white py-2 pr-9 pl-10 text-sm font-normal text-slate-900 placeholder-slate-500 shadow-sm transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+                />
+                <button
+                    v-if="modelValue"
+                    type="button"
+                    @click="clearSearch"
+                    aria-label="Clear search"
+                    class="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                >
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
 
-                <!-- Filters Toggle Button -->
+            <!-- Controls Group: Filters + Sort + Count + Optional Actions -->
+            <div class="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
                 <button
                     v-if="$slots.filters"
                     type="button"
                     @click="panelOpen = !panelOpen"
                     :aria-expanded="panelOpen"
                     :class="[
-                        'inline-flex items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1',
+                        'inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-medium shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1',
                         panelOpen || activeFilterCount > 0
                             ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'
                             : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50',
                     ]"
                 >
-                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path
                             stroke-linecap="round"
                             stroke-linejoin="round"
@@ -124,31 +141,87 @@ const onSortChange = (event) => {
                     </span>
                 </button>
 
-                <!-- Sort Selector -->
-                <select
-                    v-if="sortOptions.length"
-                    :value="sort"
-                    @change="onSortChange"
-                    aria-label="Sort results"
-                    class="rounded-lg border border-slate-300 bg-white py-2 pr-8 pl-3 text-sm font-medium text-slate-700 shadow-sm transition hover:border-slate-400 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
-                >
-                    <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
-                        {{ opt.label }}
-                    </option>
-                </select>
+                <!-- Custom Sort Dropdown (immune to native select clipping; matches search typography) -->
+                <div v-if="sortOptions.length" ref="sortWrapper" class="relative shrink-0">
+                    <button
+                        type="button"
+                        @click="sortMenuOpen = !sortMenuOpen"
+                        :aria-expanded="sortMenuOpen"
+                        aria-haspopup="listbox"
+                        class="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-normal text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1"
+                    >
+                        <svg
+                            class="h-4 w-4 shrink-0 text-slate-500"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M3 7h10M3 12h7M3 17h4m11-10v10m0 0l-3-3m3 3l3-3"
+                            />
+                        </svg>
+                        <span class="whitespace-nowrap text-slate-700">Sort</span>
+                        <svg
+                            class="h-4 w-4 shrink-0 text-slate-500 transition-transform"
+                            :class="{ 'rotate-180': sortMenuOpen }"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                        >
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
 
-                <!-- Result Count -->
+                    <div
+                        v-if="sortMenuOpen"
+                        role="listbox"
+                        aria-label="Sort options"
+                        class="absolute right-0 z-30 mt-1.5 min-w-[190px] overflow-hidden rounded-lg border border-slate-300 bg-white py-1 shadow-lg"
+                    >
+                        <button
+                            v-for="opt in sortOptions"
+                            :key="opt.value"
+                            type="button"
+                            role="option"
+                            :aria-selected="opt.value === sort"
+                            @click="selectSort(opt.value)"
+                            :class="[
+                                'flex w-full items-center justify-between px-3.5 py-2 text-left text-sm transition',
+                                opt.value === sort
+                                    ? 'bg-indigo-50 font-semibold text-indigo-800'
+                                    : 'font-normal text-slate-700 hover:bg-slate-50 hover:text-slate-900',
+                            ]"
+                        >
+                            <span>{{ opt.label }}</span>
+                            <svg
+                                v-if="opt.value === sort"
+                                class="h-4 w-4 text-indigo-700"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
                 <span
                     v-if="resultCount !== null"
-                    class="hidden text-xs font-medium text-slate-600 tabular-nums lg:inline"
+                    class="hidden shrink-0 text-xs font-semibold text-slate-600 tabular-nums lg:inline"
                 >
                     {{ resultCount }} {{ resultCount === 1 ? 'result' : 'results' }}
                 </span>
-            </div>
 
-            <!-- Right-side Actions Slot -->
-            <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">
-                <slot name="actions" />
+                <div v-if="$slots.actions" class="flex shrink-0 items-center gap-2">
+                    <slot name="actions" />
+                </div>
             </div>
         </div>
 

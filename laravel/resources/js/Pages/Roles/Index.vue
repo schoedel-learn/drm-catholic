@@ -58,6 +58,7 @@ const formatCategory = (cat) => {
         sacred_site: 'Missions & Shrines',
         university: 'Catholic University',
         healthcare: 'Catholic Healthcare',
+        universal_holy_see: 'Holy See & Curia',
     };
     return map[cat] || cat.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
 };
@@ -177,22 +178,26 @@ const scopeBadge = (s) =>
 <template>
     <AppLayout title="Diocesan Roles Catalog">
         <template #header>
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-xl leading-tight font-semibold text-slate-800">Canonical Diocesan Roles</h2>
-                    <p class="mt-0.5 text-sm text-slate-600">
+            <div class="flex flex-col justify-between gap-4 py-1 sm:flex-row sm:items-center">
+                <div class="min-w-0">
+                    <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">
+                        Canonical Diocesan Roles
+                    </h2>
+                    <p class="mt-1 text-sm font-medium text-slate-600">
                         {{ counts.total }} total · {{ counts.diocesan }} Diocesan · {{ counts.dual_org }} Dual-Org ·
                         {{ counts.custom || 0 }} Custom
                     </p>
                 </div>
-                <PrimaryButton v-if="userPermissions.canCreate" type="button" @click="openCreate">
-                    + New Custom Role
-                </PrimaryButton>
+                <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">
+                    <PrimaryButton v-if="userPermissions.canCreate" type="button" @click="openCreate" class="min-h-[42px] whitespace-nowrap">
+                        + New Custom Role
+                    </PrimaryButton>
+                </div>
             </div>
         </template>
 
-        <div class="py-10">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
+        <div class="py-10 sm:py-12">
+            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
                 <!-- Filters -->
                 <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm">
                     <FilterBar

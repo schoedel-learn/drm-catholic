@@ -1,0 +1,524 @@
+[
+  {
+    "slug": "office_of_the_supreme_pontiff",
+    "name": "Office of the Supreme Pontiff",
+    "latin_name": "Sancta Sedes / Summus Pontifex",
+    "former_name": null,
+    "curia_group": "supreme_pontiff",
+    "leader_title": "Supreme Pontiff",
+    "leader_name": "Pope Leo XIV",
+    "competence": "Formal filial letters, invitations, and communications addressed to the Holy Father. Most routine diocesan matters are routed through the Apostolic Nunciature or the competent Dicastery.",
+    "website": "https://www.vatican.va",
+    "phone": null,
+    "address": {
+      "street": "Apostolic Palace",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "apostolic_nunciature_usa",
+    "name": "Apostolic Nunciature to the United States",
+    "latin_name": "Nuntiatura Apostolica in Foederatis Civitatibus Americae Septentrionalis",
+    "former_name": "Apostolic Delegation to the United States",
+    "curia_group": "supreme_pontiff",
+    "leader_title": "Apostolic Nuncio to the United States",
+    "leader_name": "Most Rev. Gabriele Giordano Caccia",
+    "competence": "Primary diplomatic and chancery channel between U.S. dioceses and the Holy See, including terna consultations, episcopal appointments, papal honors, and transmittal of formal requests to Rome.",
+    "website": "https://www.nuntiususa.org",
+    "phone": "+1 (202) 333-7121",
+    "address": {
+      "street": "3339 Massachusetts Ave NW",
+      "city": "Washington",
+      "state": "DC",
+      "zip": "20008"
+    }
+  },
+  {
+    "slug": "secretariat_of_state",
+    "name": "Secretariat of State",
+    "latin_name": "Secretaria Status",
+    "former_name": null,
+    "curia_group": "secretariat",
+    "leader_title": "Cardinal Secretary of State",
+    "leader_name": "Cardinal Pietro Parolin",
+    "competence": "Coordinates the general affairs of the Church and diplomatic relations with states; handles papal blessings, apostolic letters, diplomatic matters, and papal honors/awards requested via the Nunciature.",
+    "website": "https://www.vatican.va/roman_curia/secretariat_state/index.htm",
+    "phone": null,
+    "address": {
+      "street": "Palazzo Apostolico",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_evangelization",
+    "name": "Dicastery for Evangelization",
+    "latin_name": "Dicasterium pro Evangelizatione",
+    "former_name": "Congregation for the Evangelization of Peoples; Pontifical Council for Promoting the New Evangelization",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Oversees missionary territories, evangelization initiatives, and catechesis, including global catechetical directories and Jubilee Year coordination.",
+    "website": "https://www.evangelizatio.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza di Spagna, 48",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_doctrine_of_the_faith",
+    "name": "Dicastery for the Doctrine of the Faith",
+    "latin_name": "Dicasterium pro Doctrina Fidei",
+    "former_name": "Congregation for the Doctrine of the Faith (CDF)",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Promotes and safeguards doctrine on faith and morals. Chanceries correspond regarding delicta graviora (grave delicts), doctrinal clarifications, marriage dissolutions (Favor of the Faith), and recognitio of certain writings.",
+    "website": "https://www.doctrinafidei.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza del Sant'Uffizio, 11",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_service_of_charity",
+    "name": "Dicastery for the Service of Charity",
+    "latin_name": "Dicasterium ad Servitium Caritatis",
+    "former_name": "Office of Papal Charities (Elemosineria Apostolica)",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect / Almoner of His Holiness",
+    "leader_name": null,
+    "competence": "Carries out works of charity and mercy in the Pope's name for the poor and vulnerable, and issues official papal blessing parchments.",
+    "website": "https://www.elemosineria.va",
+    "phone": null,
+    "address": {
+      "street": "Cortile di Sant'Egidio",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_eastern_churches",
+    "name": "Dicastery for the Eastern Churches",
+    "latin_name": "Dicasterium pro Ecclesiis Orientalibus",
+    "former_name": "Congregation for the Eastern Churches",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Assists Eastern Catholic Churches sui iuris and handles inter-ritual matters such as transfers of ascription, bi-ritual faculties, and Eastern Catholic pastoral care within Latin dioceses.",
+    "website": "https://www.orientchurch.va",
+    "phone": null,
+    "address": {
+      "street": "Via della Conciliazione, 34",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_divine_worship",
+    "name": "Dicastery for Divine Worship and the Discipline of the Sacraments",
+    "latin_name": "Dicasterium de Cultu Divino et Disciplina Sacramentorum",
+    "former_name": "Congregation for Divine Worship and the Discipline of the Sacraments",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Regulates sacred liturgy and sacramental discipline, including proper diocesan liturgical calendars, church/shrine titles (minor basilica), dispensations from ratified non-consummated marriages, and translations.",
+    "website": "https://www.cultodivino.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza Pio XII, 10",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_causes_of_saints",
+    "name": "Dicastery for the Causes of Saints",
+    "latin_name": "Dicasterium de Causis Sanctorum",
+    "former_name": "Congregation for the Causes of Saints",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Handles diocesan inquiries for beatification and canonization, nihil obstat requests, authentication of relics, and liturgical/historical review of causes.",
+    "website": "https://www.causesanti.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza Pio XII, 10",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_bishops",
+    "name": "Dicastery for Bishops",
+    "latin_name": "Dicasterium pro Episcopis",
+    "former_name": "Congregation for Bishops",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Oversees the establishment and modification of Latin dioceses, episcopal appointments, ad limina Apostolorum quinquennial reports, and bishops' retirement/resignation matters.",
+    "website": "https://www.vatican.va/roman_curia/congregations/cbishops/index.htm",
+    "phone": null,
+    "address": {
+      "street": "Piazza Pio XII, 10",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_clergy",
+    "name": "Dicastery for the Clergy",
+    "latin_name": "Dicasterium pro Clericis",
+    "former_name": "Congregation for the Clergy",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Assists with matters regarding priests and deacons: laicization/dispensation from celibacy, hierarchical recourses on parish mergers or pastor removals, incardination disputes, and seminary formation.",
+    "website": "https://www.clerus.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza Pio XII, 3",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_consecrated_life",
+    "name": "Dicastery for Institutes of Consecrated Life and Societies of Apostolic Life",
+    "latin_name": "Dicasterium pro Institutis Vitae Consecratae et Societatibus Vitae Apostolicae",
+    "former_name": "Congregation for Institutes of Consecrated Life and Societies of Apostolic Life (CICLSAL)",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Oversees religious orders, secular institutes, and societies of apostolic life, including the erection of diocesan-right institutes, property alienation permissions above thresholds, and exclaustration/dismissal.",
+    "website": "https://www.vitaconsacrata.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza Pio XII, 3",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_laity_family_life",
+    "name": "Dicastery for the Laity, the Family and Life",
+    "latin_name": "Dicasterium pro Laicis, Familia et Vita",
+    "former_name": "Pontifical Council for the Laity; Pontifical Council for the Family",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": "Cardinal Kevin J. Farrell",
+    "competence": "Promotes the vocation and apostolate of the lay faithful, international associations of the faithful, marriage and family ministry, World Youth Day, and the defense of human life.",
+    "website": "https://www.laityfamilylife.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza San Calisto, 16",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_christian_unity",
+    "name": "Dicastery for Promoting Christian Unity",
+    "latin_name": "Dicasterium ad Unitatem Christianorum Fovendam",
+    "former_name": "Pontifical Council for Promoting Christian Unity",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Coordinates ecumenical dialogue with other Christian churches and ecclesial communities, and guides diocesan ecumenical commissions and shared pastoral initiatives.",
+    "website": "https://www.christianunity.va",
+    "phone": null,
+    "address": {
+      "street": "Via dell'Erba, 1",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_interreligious_dialogue",
+    "name": "Dicastery for Interreligious Dialogue",
+    "latin_name": "Dicasterium pro Dialogo Interreligioso",
+    "former_name": "Pontifical Council for Interreligious Dialogue",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Fosters respectful dialogue, mutual understanding, and collaboration between Catholics and followers of non-Christian religions.",
+    "website": "https://www.dicasteryinterreligious.va",
+    "phone": null,
+    "address": {
+      "street": "Via dell'Erba, 1",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_culture_education",
+    "name": "Dicastery for Culture and Education",
+    "latin_name": "Dicasterium de Cultura et Educatio",
+    "former_name": "Congregation for Catholic Education; Pontifical Council for Culture",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Supports Catholic schools, universities, ecclesiastical faculties, and dialogue with arts, sciences, and contemporary culture.",
+    "website": "https://www.dce.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza Pio XII, 3",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_integral_human_development",
+    "name": "Dicastery for Promoting Integral Human Development",
+    "latin_name": "Dicasterium ad Integram Humanam Progressionem Fovendam",
+    "former_name": "Pontifical Council for Justice and Peace; Cor Unum; Migrants and Itinerants; Health Care",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Coordinates Catholic social teaching and outreach in justice, peace, care of creation, migration, healthcare, and humanitarian emergencies.",
+    "website": "https://www.humandevelopment.va",
+    "phone": null,
+    "address": {
+      "street": "Palazzo San Calisto, 16",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_legislative_texts",
+    "name": "Dicastery for Legislative Texts",
+    "latin_name": "Dicasterium de Legum Textibus",
+    "former_name": "Pontifical Council for Legislative Texts",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Issues authentic interpretations of universal canon law and reviews particular diocesan/episcopal conference legislation for legal conformity.",
+    "website": "https://www.delegumtextibus.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza Pio XII, 10",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "dicastery_communication",
+    "name": "Dicastery for Communication",
+    "latin_name": "Dicasterium pro Communicatione",
+    "former_name": "Secretariat for Communication; Pontifical Council for Social Communications",
+    "curia_group": "dicastery",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Oversees Vatican Media, Vatican News, and universal Church communications guidance, collaborating with diocesan communications directors.",
+    "website": "https://www.comunicazione.va",
+    "phone": null,
+    "address": {
+      "street": "Via della Conciliazione, 5",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "apostolic_penitentiary",
+    "name": "Apostolic Penitentiary",
+    "latin_name": "Paenitentiaria Apostolica",
+    "former_name": null,
+    "curia_group": "tribunal",
+    "leader_title": "Major Penitentiary",
+    "leader_name": null,
+    "competence": "Handles internal forum matters of conscience: absolutions from censures reserved to the Apostolic See, dispensations from internal irregularities, and grants of indulgences.",
+    "website": "https://www.penitenzieria.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza della Cancelleria, 1",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "apostolic_signatura",
+    "name": "Supreme Tribunal of the Apostolic Signatura",
+    "latin_name": "Supremum Tribunal Signaturae Apostolicae",
+    "former_name": null,
+    "curia_group": "tribunal",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Supreme judicial and administrative court of the Church: reviews administrative recourses against Dicastery decrees, oversees diocesan tribunals, and approves extensions of tribunal competence.",
+    "website": "https://www.vatican.va/roman_curia/tribunals/apost_signat/index.htm",
+    "phone": null,
+    "address": {
+      "street": "Piazza della Cancelleria, 1",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "roman_rota",
+    "name": "Tribunal of the Roman Rota",
+    "latin_name": "Tribunal Rotae Romanae",
+    "former_name": null,
+    "curia_group": "tribunal",
+    "leader_title": "Dean",
+    "leader_name": null,
+    "competence": "Ordinary appellate tribunal for the Apostolic See, primarily hearing appeals in marriage nullity cases from diocesan tribunals and safeguarding unity of jurisprudence.",
+    "website": "https://www.rotaromana.va",
+    "phone": null,
+    "address": {
+      "street": "Piazza della Cancelleria, 1",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "council_for_the_economy",
+    "name": "Council for the Economy",
+    "latin_name": "Consilium de Oeconomia",
+    "former_name": null,
+    "curia_group": "economic",
+    "leader_title": "Coordinator",
+    "leader_name": null,
+    "competence": "Provides oversight of administrative and financial structures and policies across the Holy See and Vatican City State.",
+    "website": "https://www.vatican.va/roman_curia/institutions_connected/consiglio_economia/index.htm",
+    "phone": null,
+    "address": {
+      "street": "Via della Conciliazione, 1",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "secretariat_for_the_economy",
+    "name": "Secretariat for the Economy",
+    "latin_name": "Secretaria pro Oeconomia",
+    "former_name": null,
+    "curia_group": "economic",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Directs economic control, budgeting, and financial supervision for the Roman Curia and affiliated institutions.",
+    "website": "https://www.spe.va",
+    "phone": null,
+    "address": {
+      "street": "Palazzo Apostolico",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "apsa",
+    "name": "Administration of the Patrimony of the Apostolic See (APSA)",
+    "latin_name": "Administratio Patrimonii Sedis Apostolicae",
+    "former_name": null,
+    "curia_group": "economic",
+    "leader_title": "President",
+    "leader_name": null,
+    "competence": "Administers the real estate, movable property, and financial patrimony supporting the mission of the Roman Curia.",
+    "website": "https://www.apsa.va",
+    "phone": null,
+    "address": {
+      "street": "Palazzo Apostolico",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "office_of_the_auditor_general",
+    "name": "Office of the Auditor General",
+    "latin_name": "Officium Revisoris Generalis",
+    "former_name": null,
+    "curia_group": "economic",
+    "leader_title": "Auditor General",
+    "leader_name": null,
+    "competence": "Conducts independent financial and compliance audits across the dicasteries and agencies of the Holy See.",
+    "website": "https://www.urg.va",
+    "phone": null,
+    "address": {
+      "street": "Via della Conciliazione, 1",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "prefecture_papal_household",
+    "name": "Prefecture of the Papal Household",
+    "latin_name": "Praefectura Pontificiae Domus",
+    "former_name": null,
+    "curia_group": "office",
+    "leader_title": "Prefect",
+    "leader_name": null,
+    "competence": "Arranges papal audiences, official visits, ad limina audience scheduling, and protocol for diocesan bishops and pilgrims visiting the Holy Father.",
+    "website": "https://www.vatican.va/various/prefettura/index_en.html",
+    "phone": null,
+    "address": {
+      "street": "Apostolic Palace",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "office_liturgical_celebrations",
+    "name": "Office for the Liturgical Celebrations of the Supreme Pontiff",
+    "latin_name": "Officium de Liturgicis Celebrationibus Summi Pontificis",
+    "former_name": null,
+    "curia_group": "office",
+    "leader_title": "Master of Pontifical Liturgical Celebrations",
+    "leader_name": null,
+    "competence": "Prepares and directs papal liturgies, pallium conferrals for new metropolitan archbishops, and liturgical ceremonies during papal visits.",
+    "website": "https://www.vatican.va/news_services/liturgy/index.htm",
+    "phone": null,
+    "address": {
+      "street": "Apostolic Palace",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  },
+  {
+    "slug": "camerlengo_holy_roman_church",
+    "name": "Camerlengo of the Holy Roman Church",
+    "latin_name": "Camerarius Sanctae Romanae Ecclesiae",
+    "former_name": null,
+    "curia_group": "office",
+    "leader_title": "Camerlengo",
+    "leader_name": "Cardinal Kevin J. Farrell",
+    "competence": "Safeguards and administers the temporal goods and rights of the Apostolic See during a sede vacante period between pontificates.",
+    "website": "https://www.vatican.va",
+    "phone": null,
+    "address": {
+      "street": "Apostolic Palace",
+      "city": "Vatican City",
+      "state": "VA",
+      "zip": "00120"
+    }
+  }
+]

@@ -69,6 +69,14 @@ class EntityType extends Model
 
     public const SLUG_SACRED_SITE = 'sacred_site';
 
+    public const SLUG_SVDP = 'st_vincent_de_paul';
+
+    public const SLUG_APOSTOLATE = 'apostolate';
+
+    public const SLUG_DEPARTMENT = 'department';
+
+    public const SLUG_SECRETARIAT = 'secretariat';
+
     protected static function booted(): void
     {
         static::addGlobalScope(new TenantScope);
@@ -243,6 +251,42 @@ class EntityType extends Model
                 'icon' => 'compass',
                 'color' => 'amber',
                 'description' => 'Mission churches, chapels, oratories, shrines, and pilgrimage centers.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'St. Vincent de Paul',
+                'slug' => self::SLUG_SVDP,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'heart-handshake',
+                'color' => 'cyan',
+                'description' => 'Society of St. Vincent de Paul (SVdP) parish conferences, district councils, and diocesan councils.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Apostolate',
+                'slug' => self::SLUG_APOSTOLATE,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'sparkles',
+                'color' => 'indigo',
+                'description' => 'Associations of the Christian faithful, approved lay ministries, ecclesial movements, and apostolates.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Department',
+                'slug' => self::SLUG_DEPARTMENT,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'folder',
+                'color' => 'blue',
+                'description' => 'Chancery and diocesan departments operating within a secretariat or office.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Secretariat',
+                'slug' => self::SLUG_SECRETARIAT,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'landmark',
+                'color' => 'purple',
+                'description' => 'Diocesan or archdiocesan secretariats overseeing grouped offices, departments, and ministries.',
                 'is_system' => true,
             ],
         ];

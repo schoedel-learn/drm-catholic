@@ -98,12 +98,21 @@ const deleteContact = (id) => {
 <template>
     <AppLayout title="Contacts">
         <template #header>
-            <div class="flex flex-wrap items-center justify-between gap-4 py-1">
-                <div>
+            <div class="flex flex-col justify-between gap-4 py-1 sm:flex-row sm:items-center">
+                <div class="min-w-0">
                     <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">Contacts</h2>
                     <p class="mt-1 text-sm font-medium text-slate-600">
                         Browse and filter diocesan contacts, clergy, and affiliated staff.
                     </p>
+                </div>
+                <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">
+                    <Link
+                        v-if="userPermissions.canCreate"
+                        :href="route('contacts.create')"
+                        class="inline-flex min-h-[42px] items-center rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase shadow-sm transition hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+                    >
+                        + Add Contact
+                    </Link>
                 </div>
             </div>
         </template>
@@ -163,16 +172,6 @@ const deleteContact = (id) => {
                                     <option value="both">Email &amp; Phone</option>
                                 </select>
                             </div>
-                        </template>
-
-                        <template #actions>
-                            <Link
-                                v-if="userPermissions.canCreate"
-                                :href="route('contacts.create')"
-                                class="inline-flex items-center rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold tracking-wider text-white uppercase shadow-sm transition hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
-                            >
-                                + Add Contact
-                            </Link>
                         </template>
                     </FilterBar>
 

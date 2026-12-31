@@ -90,16 +90,23 @@ const getBadgeClass = (color) => {
 <template>
     <AppLayout title="Entity Types">
         <template #header>
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl leading-tight font-semibold text-slate-800">Entity Types</h2>
-                <PrimaryButton v-if="userPermissions.canCreate" type="button" @click="openCreate">
-                    + New Entity Type
-                </PrimaryButton>
+            <div class="flex flex-col justify-between gap-4 py-1 sm:flex-row sm:items-center">
+                <div class="min-w-0">
+                    <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">Entity Types</h2>
+                    <p class="mt-1 text-sm font-medium text-slate-600">
+                        Configure parish, school, office, and custom classifications for your diocese.
+                    </p>
+                </div>
+                <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">
+                    <PrimaryButton v-if="userPermissions.canCreate" type="button" @click="openCreate" class="min-h-[42px] whitespace-nowrap">
+                        + New Entity Type
+                    </PrimaryButton>
+                </div>
             </div>
         </template>
 
-        <div class="py-10">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+        <div class="py-10 sm:py-12">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                     <div
                         v-for="type in entityTypes"

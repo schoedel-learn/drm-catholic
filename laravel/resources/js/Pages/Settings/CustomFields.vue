@@ -53,11 +53,16 @@ const deleteField = (id) => {
 <template>
     <AppLayout title="Custom Fields">
         <template #header>
-            <h2 class="text-xl leading-tight font-semibold text-slate-800">Custom Fields</h2>
+            <div class="py-1">
+                <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">Custom Fields</h2>
+                <p class="mt-1 text-sm font-medium text-slate-600">
+                    Extend contact and organization schemas for your chancery.
+                </p>
+            </div>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
+        <div class="py-10 sm:py-12">
+            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
                 <!-- Create New Field Form -->
                 <FormSection @submitted="submit">
                     <template #title> Add Custom Field </template>

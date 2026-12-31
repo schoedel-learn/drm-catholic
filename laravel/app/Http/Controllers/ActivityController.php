@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Activity;
+use App\Models\Organization;
+use App\Scopes\TenantScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,8 +15,10 @@ class ActivityController extends Controller
     {
         $this->authorize('create', Activity::class);
 
+        $allowedSubjects = [...array_keys(Activity::SUBJECT_MAP), 'holy_see_org'];
+
         $validated = $request->validate([
-            'subject_type' => ['required', 'string', Rule::in(array_keys(Activity::SUBJECT_MAP))],
+            'subject_type' => ['required', 'string', Rule::in($allowedSubjects)],
             'subject_id' => ['required', 'string', 'max:64'],
             'type' => ['required', 'string', Rule::in(Activity::TYPES)],
             'title' => ['nullable', 'string', 'max:255'],
@@ -25,8 +29,15 @@ class ActivityController extends Controller
             'is_pinned' => ['boolean'],
         ]);
 
-        $subjectClass = Activity::SUBJECT_MAP[$validated['subject_type']];
-        $subject = $subjectClass::query()->findOrFail($validated['subject_id']);
+        if ($validated['subject_type'] === 'holy_see_org') {
+            $subject = Organization::withoutGlobalScope(TenantScope::class)
+                ->whereHas('jurisdiction', fn ($q) => $q->where('type', 'holy_see')->where('is_external', true))
+                ->findOrFail($validated['subject_id']);
+            $subjectClass = Organization::class;
+        } else {
+            $subjectClass = Activity::SUBJECT_MAP[$validated['subject_type']];
+            $subject = $subjectClass::query()->findOrFail($validated['subject_id']);
+        }
 
         $assignedTo = null;
         if ($validated['type'] === Activity::TYPE_TASK && ! empty($validated['assigned_to'])) {

@@ -273,3 +273,14 @@
 [x-cloak] {
   display: none;
 }
+
+/* Suppress duplicate native picker triangle on Chromium/modern browsers while keeping @tailwindcss/forms chevron */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+select::picker-icon {
+  display: none;
+  content: none;
+}

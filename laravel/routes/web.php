@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\EntityTypeController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\HolySeeController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\JurisdictionController;
 use App\Http\Controllers\LiturgicalCalendarController;
@@ -103,6 +104,10 @@ Route::middleware([
     Route::post('/activities', [ActivityController::class, 'store'])->name('activities.store');
     Route::patch('/activities/{activity}', [ActivityController::class, 'update'])->name('activities.update');
     Route::delete('/activities/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
+
+    // Universal Church: The Holy See, Roman Curia & Cardinals (read-only reference + private tenant correspondence)
+    Route::get('/holy-see', [HolySeeController::class, 'index'])->name('holy-see.index');
+    Route::get('/holy-see/institutions/{organizationId}', [HolySeeController::class, 'show'])->name('holy-see.show');
 
     // Staged Diocesan Data Imports (CSV / AI Paste -> Review -> Commit)
     Route::get('/imports', [ImportController::class, 'index'])->name('imports.index');

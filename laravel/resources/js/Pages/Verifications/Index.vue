@@ -61,19 +61,21 @@ const confidenceClass = (score) => {
 <template>
     <AppLayout title="Data Verification Queue">
         <template #header>
-            <div>
-                <h2 class="text-xl leading-tight font-semibold text-slate-800">Website Verification Queue</h2>
-                <p class="mt-0.5 text-sm text-slate-600">
+            <div class="py-1">
+                <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">
+                    Website Verification Queue
+                </h2>
+                <p class="mt-1 text-sm font-medium text-slate-600">
                     Review AI-detected mismatches between live diocese/organization websites and your database before
                     updating records.
                 </p>
             </div>
         </template>
 
-        <div class="py-10">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
+        <div class="py-10 sm:py-12">
+            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
                 <!-- Status Tabs & Search -->
-                <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg bg-white p-4 shadow-sm">
+                <div class="flex flex-col justify-between gap-4 rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
                     <div class="flex flex-wrap gap-2">
                         <button
                             v-for="tab in [

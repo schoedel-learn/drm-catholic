@@ -98,6 +98,7 @@ const logout = () => {
                                                 :class="[
                                                     'inline-flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
                                                     route().current('jurisdictions.*') ||
+                                                    route().current('holy-see.*') ||
                                                     route().current('roles.*') ||
                                                     route().current('verifications.*') ||
                                                     route().current('imports.*') ||
@@ -130,6 +131,9 @@ const logout = () => {
                                                 Directory &amp; Schema
                                             </div>
                                             <DropdownLink :href="route('jurisdictions.index')">Dioceses</DropdownLink>
+                                            <DropdownLink :href="route('holy-see.index')">
+                                                Holy See &amp; Curia
+                                            </DropdownLink>
                                             <DropdownLink :href="route('roles.index')">Roles</DropdownLink>
                                             <DropdownLink :href="route('verifications.index')">
                                                 Verify Websites
@@ -371,6 +375,12 @@ const logout = () => {
                                 :active="route().current('jurisdictions.*')"
                             >
                                 Dioceses
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink
+                                :href="route('holy-see.index')"
+                                :active="route().current('holy-see.*')"
+                            >
+                                Holy See &amp; Curia
                             </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('roles.index')" :active="route().current('roles.*')">
                                 Roles

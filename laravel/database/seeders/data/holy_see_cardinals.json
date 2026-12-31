@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Cardinal Pietro Parolin",
+    "order": "cardinal_bishop",
+    "see_or_office": "Secretary of State of the Holy See",
+    "country": "Italy",
+    "is_us": false,
+    "is_elector": true,
+    "notes": "Heads the Secretariat of State; principal diplomatic and curial coordinator for the Holy See.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_parolin_p.html"
+  },
+  {
+    "name": "Cardinal Blase J. Cupich",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop of Chicago",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Metropolitan Archbishop of Chicago; member of the Dicastery for Bishops.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_cupich_b.html"
+  },
+  {
+    "name": "Cardinal Timothy M. Dolan",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop of New York",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Metropolitan Archbishop of New York; former President of the USCCB.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_dolan_tm.html"
+  },
+  {
+    "name": "Cardinal Robert W. McElroy",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop of Washington",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Metropolitan Archbishop of Washington; created Cardinal in August 2022.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_mcelroy_rw.html"
+  },
+  {
+    "name": "Cardinal Joseph W. Tobin",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop of Newark",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Metropolitan Archbishop of Newark; created Cardinal in November 2016.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_tobin_jw.html"
+  },
+  {
+    "name": "Cardinal Kevin J. Farrell",
+    "order": "cardinal_deacon",
+    "see_or_office": "Prefect, Dicastery for the Laity, the Family and Life & Camerlengo",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Former Bishop of Dallas; serves in Rome as Prefect and Camerlengo of the Holy Roman Church.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_farrell_kj.html"
+  },
+  {
+    "name": "Cardinal James M. Harvey",
+    "order": "cardinal_priest",
+    "see_or_office": "Archpriest, Basilica of Saint Paul Outside the Walls",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Former Prefect of the Papal Household; serves in Rome.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_harvey_jm.html"
+  },
+  {
+    "name": "Cardinal Raymond L. Burke",
+    "order": "cardinal_priest",
+    "see_or_office": "Patron Emeritus, Sovereign Military Order of Malta",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Former Prefect of the Supreme Tribunal of the Apostolic Signatura and Archbishop Emeritus of St. Louis.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_burke_rl.html"
+  },
+  {
+    "name": "Cardinal Daniel N. DiNardo",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop Emeritus of Galveston-Houston",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "Former President of the USCCB and Metropolitan Archbishop Emeritus of Galveston-Houston.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_dinardo_dn.html"
+  },
+  {
+    "name": "Cardinal Wilton D. Gregory",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop Emeritus of Washington",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": true,
+    "notes": "First African American Cardinal; former President of the USCCB.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_gregory_wd.html"
+  },
+  {
+    "name": "Cardinal Seán Patrick O'Malley",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop Emeritus of Boston",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": false,
+    "notes": "Non-elector (over age 80); former President of the Pontifical Commission for the Protection of Minors.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_omalley_sp.html"
+  },
+  {
+    "name": "Cardinal Roger M. Mahony",
+    "order": "cardinal_priest",
+    "see_or_office": "Archbishop Emeritus of Los Angeles",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": false,
+    "notes": "Non-elector (over age 80); Archbishop Emeritus of Los Angeles.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_mahony_rm.html"
+  },
+  {
+    "name": "Cardinal James Francis Stafford",
+    "order": "cardinal_priest",
+    "see_or_office": "Major Penitentiary Emeritus",
+    "country": "United States",
+    "is_us": true,
+    "is_elector": false,
+    "notes": "Non-elector (over age 80); former Major Penitentiary and Archbishop Emeritus of Denver.",
+    "vatican_url": "https://press.vatican.va/content/salastampa/en/documentation/cardinali_biografie/cardinali_bio_stafford_jf.html"
+  }
+]

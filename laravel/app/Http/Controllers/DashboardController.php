@@ -11,6 +11,7 @@ use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\LiturgicalCalendarEvent;
 use App\Models\Organization;
+use App\Scopes\TenantScope;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -75,6 +76,14 @@ class DashboardController extends Controller
                     $subject->loadMissing('contact:id,title,first_name,last_name');
                     $subjectLabel = trim(($subject->contact?->title ? "{$subject->contact->title} " : '')."{$subject->contact?->first_name} {$subject->contact?->last_name}");
                     $subjectUrl = route('clergy.show', $subject->id);
+                } elseif (! $subject && $task->subject_type === Organization::class) {
+                    $externalOrg = Organization::withoutGlobalScope(TenantScope::class)
+                        ->with('jurisdiction:id,type,is_external')
+                        ->find($task->subject_id);
+                    if ($externalOrg?->jurisdiction?->type === 'holy_see' && $externalOrg->jurisdiction->is_external) {
+                        $subjectLabel = $externalOrg->name;
+                        $subjectUrl = route('holy-see.show', $externalOrg->id);
+                    }
                 }
 
                 return [
