@@ -65,6 +65,10 @@ class EntityType extends Model
 
     public const SLUG_HEALTHCARE = 'healthcare';
 
+    public const SLUG_PARISH_CLUSTER = 'parish_cluster';
+
+    public const SLUG_SACRED_SITE = 'sacred_site';
+
     protected static function booted(): void
     {
         static::addGlobalScope(new TenantScope);
@@ -221,6 +225,24 @@ class EntityType extends Model
                 'icon' => 'hospital',
                 'color' => 'rose',
                 'description' => 'Catholic hospitals, clinics, and affiliated healthcare systems.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Parish Cluster / Family',
+                'slug' => self::SLUG_PARISH_CLUSTER,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'layers',
+                'color' => 'sky',
+                'description' => 'Transitional groupings, clusters, or families of parishes sharing clergy and staff.',
+                'is_system' => true,
+            ],
+            [
+                'name' => 'Mission / Shrine / Pilgrimage Site',
+                'slug' => self::SLUG_SACRED_SITE,
+                'base_entity' => self::BASE_ORGANIZATION,
+                'icon' => 'compass',
+                'color' => 'amber',
+                'description' => 'Mission churches, chapels, oratories, shrines, and pilgrimage centers.',
                 'is_system' => true,
             ],
         ];
