@@ -26,6 +26,13 @@ const formatAddress = (address) => {
     return parts.length ? parts.join(', ') : null;
 };
 
+const googleMapsUrl = (org) => {
+    if (org.google_maps_url) return org.google_maps_url;
+    const query = org.google_formatted_address || formatAddress(org.address);
+    if (!query) return null;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+};
+
 const formatCustomValue = (value) => {
     if (value === null || value === undefined || value === '') return '—';
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';
@@ -115,8 +122,8 @@ const formatCustomValue = (value) => {
                                     organization.google_formatted_address || formatAddress(organization.address) || '—'
                                 }}
                                 <a
-                                    v-if="organization.google_maps_url"
-                                    :href="organization.google_maps_url"
+                                    v-if="googleMapsUrl(organization)"
+                                    :href="googleMapsUrl(organization)"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="ml-2 text-xs text-indigo-600 hover:underline"

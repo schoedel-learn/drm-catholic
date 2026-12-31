@@ -114,6 +114,13 @@ const formatAddress = (j) => {
     return [j.city, j.state].filter(Boolean).join(', ');
 };
 
+const googleMapsUrl = (j) => {
+    const a = j.address;
+    const query = [a?.street, a?.street2, a?.city || j.city, a?.state || j.state, a?.zip].filter(Boolean).join(', ');
+    if (!query) return null;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+};
+
 const typeBadge = (t) => {
     const map = {
         archdiocese: 'bg-purple-100 text-purple-800',
@@ -252,13 +259,22 @@ const typeBadge = (t) => {
                                         <span v-if="!j.phone && !j.secondary_phone" class="text-gray-400">—</span>
                                     </td>
                                     <td class="px-4 py-3 align-top text-xs text-gray-700">
-                                        <div>{{ formatAddress(j) }}</div>
+                                        <a
+                                            v-if="googleMapsUrl(j)"
+                                            :href="googleMapsUrl(j)"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="text-indigo-600 hover:text-indigo-800 hover:underline"
+                                        >
+                                            {{ formatAddress(j) }} ↗
+                                        </a>
+                                        <div v-else>{{ formatAddress(j) }}</div>
                                         <a
                                             v-if="j.website"
                                             :href="j.website"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="mt-0.5 inline-block text-indigo-600 hover:text-indigo-800"
+                                            class="mt-0.5 block text-gray-500 hover:text-indigo-700"
                                         >
                                             {{ j.website }}
                                         </a>
