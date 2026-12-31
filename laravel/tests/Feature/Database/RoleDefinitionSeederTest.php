@@ -16,11 +16,12 @@ class RoleDefinitionSeederTest extends TestCase
     {
         $this->seed(RoleDefinitionSeeder::class);
 
-        $this->assertSame(158, RoleDefinition::system()->count());
-        $this->assertSame(128, RoleDefinition::system()->diocesan()->count());
-        $this->assertSame(30, RoleDefinition::system()->dualOrg()->count());
+        $this->assertSame(188, RoleDefinition::system()->count());
+        $this->assertSame(155, RoleDefinition::system()->diocesan()->count());
+        $this->assertSame(33, RoleDefinition::system()->dualOrg()->count());
         $this->assertSame(18, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_NATIONAL_USCCB)->count());
         $this->assertSame(30, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_PARISH)->count());
+        $this->assertSame(30, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_SCHOOL)->count());
 
         $vicarGeneral = RoleDefinition::system()->where('slug', 'vicar_general')->first();
         $this->assertNotNull($vicarGeneral);
@@ -40,7 +41,7 @@ class RoleDefinitionSeederTest extends TestCase
         $this->seed(RoleDefinitionSeeder::class);
         $this->seed(RoleDefinitionSeeder::class);
 
-        $this->assertSame(158, RoleDefinition::count());
+        $this->assertSame(188, RoleDefinition::count());
     }
 
     public function test_for_jurisdiction_scope_includes_system_and_custom_roles(): void
@@ -60,7 +61,7 @@ class RoleDefinitionSeederTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->assertSame(159, RoleDefinition::forJurisdiction($jurisdictionA->id)->count());
-        $this->assertSame(158, RoleDefinition::forJurisdiction($jurisdictionB->id)->count());
+        $this->assertSame(189, RoleDefinition::forJurisdiction($jurisdictionA->id)->count());
+        $this->assertSame(188, RoleDefinition::forJurisdiction($jurisdictionB->id)->count());
     }
 }
