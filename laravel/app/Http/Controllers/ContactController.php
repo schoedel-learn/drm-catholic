@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
+use App\Models\ContactPosition;
 use App\Models\CustomField;
 use App\Models\Organization;
+use App\Models\RoleDefinition;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -72,7 +74,9 @@ class ContactController extends Controller
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
-            'phone' => 'nullable|string|max:20',
+            'secondary_email' => 'nullable|email|max:255',
+            'phone' => 'nullable|string|max:40',
+            'secondary_phone' => 'nullable|string|max:40',
             'title' => 'nullable|string|max:255',
             'role' => 'nullable|string|max:255',
             'organization_id' => [
@@ -100,7 +104,13 @@ class ContactController extends Controller
 
         $tenantId = $request->user()->currentTeam->jurisdiction_id;
 
-        $contact->load(['organization.entityType', 'entityType', 'clergy.assignments.organization']);
+        $contact->load([
+            'organization.entityType',
+            'entityType',
+            'clergy.assignments.organization',
+            'positions.organization',
+            'positions.roleDefinition',
+        ]);
 
         return Inertia::render('Contacts/Show', [
             'contact' => $contact,
@@ -108,6 +118,13 @@ class ContactController extends Controller
                 ->where('entity_type', 'contact')
                 ->orderBy('order')
                 ->get(),
+            'organizations' => Organization::query()
+                ->orderBy('name')
+                ->get(['id', 'name']),
+            'roleDefinitions' => RoleDefinition::active()
+                ->forJurisdiction($tenantId)
+                ->ordered()
+                ->get(['id', 'slug', 'common_name', 'scope', 'parent_office']),
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }
@@ -146,7 +163,9 @@ class ContactController extends Controller
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'email' => 'nullable|email|max:255',
-            'phone' => 'nullable|string|max:20',
+            'secondary_email' => 'nullable|email|max:255',
+            'phone' => 'nullable|string|max:40',
+            'secondary_phone' => 'nullable|string|max:40',
             'title' => 'nullable|string|max:255',
             'role' => 'nullable|string|max:255',
             'organization_id' => [
@@ -176,6 +195,56 @@ class ContactController extends Controller
 
         return redirect()->route('contacts.index')
             ->with('success', 'Contact deleted successfully.');
+    }
+
+    /**
+     * Assign a position (curial, stacked, or dual-org) to a contact.
+     */
+    public function storePosition(Request $request, Contact $contact)
+    {
+        $this->authorize('update', $contact);
+
+        $tenantId = $request->user()->currentTeam->jurisdiction_id;
+
+        $validated = $request->validate([
+            'organization_id' => [
+                'required',
+                Rule::exists('organizations', 'id')->where(fn ($query) => $query->where('jurisdiction_id', $tenantId)),
+            ],
+            'role_definition_id' => ['nullable', 'uuid', 'exists:role_definitions,id'],
+            'local_title' => ['nullable', 'string', 'max:255'],
+            'start_date' => ['nullable', 'date'],
+            'is_primary' => ['sometimes', 'boolean'],
+            'is_liaison' => ['sometimes', 'boolean'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $contact->positions()->create([
+            'organization_id' => $validated['organization_id'],
+            'role_definition_id' => $validated['role_definition_id'] ?? null,
+            'local_title' => $validated['local_title'] ?? null,
+            'start_date' => $validated['start_date'] ?? null,
+            'is_primary' => (bool) ($validated['is_primary'] ?? false),
+            'is_liaison' => (bool) ($validated['is_liaison'] ?? false),
+            'status' => ContactPosition::STATUS_ACTIVE,
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return redirect()->back()->with('success', 'Position added.');
+    }
+
+    /**
+     * Remove a position from a contact.
+     */
+    public function destroyPosition(Contact $contact, ContactPosition $position)
+    {
+        $this->authorize('update', $contact);
+
+        abort_unless($position->contact_id === $contact->id, 404);
+
+        $position->delete();
+
+        return redirect()->back()->with('success', 'Position removed.');
     }
 
     /**

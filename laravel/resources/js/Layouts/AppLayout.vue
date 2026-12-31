@@ -79,6 +79,15 @@ const logout = () => {
                                 <NavLink :href="route('clergy.index')" :active="route().current('clergy.*')">
                                     Clergy
                                 </NavLink>
+                                <NavLink
+                                    :href="route('jurisdictions.index')"
+                                    :active="route().current('jurisdictions.*')"
+                                >
+                                    Dioceses
+                                </NavLink>
+                                <NavLink :href="route('roles.index')" :active="route().current('roles.*')">
+                                    Roles
+                                </NavLink>
                                 <NavLink :href="route('calendar')" :active="route().current('calendar')">
                                     Calendar
                                 </NavLink>

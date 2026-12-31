@@ -1,5 +1,6 @@
 <script setup>
-import { Link, router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 const props = defineProps({
@@ -8,11 +9,47 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    organizations: {
+        type: Array,
+        default: () => [],
+    },
+    roleDefinitions: {
+        type: Array,
+        default: () => [],
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
     },
 });
+
+const showAddPosition = ref(false);
+const positionForm = useForm({
+    organization_id: '',
+    role_definition_id: '',
+    local_title: '',
+    start_date: '',
+    is_primary: false,
+    is_liaison: false,
+});
+
+const submitPosition = () => {
+    positionForm.post(route('contacts.positions.store', props.contact.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            positionForm.reset();
+            showAddPosition.value = false;
+        },
+    });
+};
+
+const removePosition = (positionId) => {
+    if (confirm('Remove this position?')) {
+        router.delete(route('contacts.positions.destroy', [props.contact.id, positionId]), {
+            preserveScroll: true,
+        });
+    }
+};
 
 const deleteContact = () => {
     if (confirm('Are you sure you want to delete this contact?')) {
@@ -76,12 +113,20 @@ const formatCustomValue = (value) => {
                     <h3 class="mb-4 text-base font-semibold text-gray-900">Contact Information</h3>
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Email</dt>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Primary Email</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ contact.email || '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Phone</dt>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Secondary Email</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ contact.secondary_email || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Primary Phone</dt>
                             <dd class="mt-1 text-sm text-gray-900">{{ contact.phone || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Secondary Phone</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ contact.secondary_phone || '—' }}</dd>
                         </div>
                         <div>
                             <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Role</dt>
@@ -106,6 +151,144 @@ const formatCustomValue = (value) => {
                         <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Notes</dt>
                         <dd class="mt-1 text-sm whitespace-pre-line text-gray-700">{{ contact.notes }}</dd>
                     </div>
+                </div>
+
+                <!-- Positions & Dual-Org Assignments -->
+                <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
+                    <div class="mb-4 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-semibold text-gray-900">Positions &amp; Dual-Org Roles</h3>
+                            <p class="text-xs text-gray-500">
+                                Supports stacked curia roles and cross-entity roles (e.g., Diocese + Catholic Charities).
+                            </p>
+                        </div>
+                        <button
+                            v-if="userPermissions.canUpdate"
+                            type="button"
+                            @click="showAddPosition = !showAddPosition"
+                            class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                        >
+                            {{ showAddPosition ? 'Cancel' : '+ Add Position' }}
+                        </button>
+                    </div>
+
+                    <form
+                        v-if="showAddPosition"
+                        @submit.prevent="submitPosition"
+                        class="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-indigo-100 bg-indigo-50/40 p-4 sm:grid-cols-2"
+                    >
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">Organization</label>
+                            <select
+                                v-model="positionForm.organization_id"
+                                required
+                                class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            >
+                                <option value="">Select organization...</option>
+                                <option v-for="org in organizations" :key="org.id" :value="org.id">
+                                    {{ org.name }}
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">Canonical Role</label>
+                            <select
+                                v-model="positionForm.role_definition_id"
+                                class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            >
+                                <option value="">Custom / local title only</option>
+                                <option v-for="r in roleDefinitions" :key="r.id" :value="r.id">
+                                    {{ r.common_name }}{{ r.scope === 'dual_org' ? ' (Dual-Org)' : '' }}
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">Local Title Override</label>
+                            <input
+                                v-model="positionForm.local_title"
+                                type="text"
+                                placeholder="e.g., Secretariat Director for Finance"
+                                class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700">Start Date</label>
+                            <input
+                                v-model="positionForm.start_date"
+                                type="date"
+                                class="mt-1 block w-full rounded-md border-gray-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            />
+                        </div>
+                        <div class="flex items-center gap-6 sm:col-span-2">
+                            <label class="flex items-center gap-2 text-xs text-gray-700">
+                                <input v-model="positionForm.is_primary" type="checkbox" class="rounded border-gray-300 text-indigo-600" />
+                                Primary position
+                            </label>
+                            <label class="flex items-center gap-2 text-xs text-gray-700">
+                                <input v-model="positionForm.is_liaison" type="checkbox" class="rounded border-gray-300 text-indigo-600" />
+                                Dual-org liaison link
+                            </label>
+                            <button
+                                type="submit"
+                                :disabled="positionForm.processing"
+                                class="ms-auto rounded-md bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                            >
+                                Save Position
+                            </button>
+                        </div>
+                    </form>
+
+                    <div v-if="contact.positions?.length" class="divide-y divide-gray-100">
+                        <div
+                            v-for="pos in contact.positions"
+                            :key="pos.id"
+                            class="flex flex-wrap items-start justify-between gap-3 py-3"
+                        >
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-medium text-gray-900">
+                                        {{ pos.local_title || pos.role_definition?.common_name || 'Position' }}
+                                    </span>
+                                    <span
+                                        v-if="pos.is_primary"
+                                        class="rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] font-semibold text-indigo-800"
+                                    >
+                                        Primary
+                                    </span>
+                                    <span
+                                        v-if="pos.is_liaison || pos.role_definition?.scope === 'dual_org'"
+                                        class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                                    >
+                                        Dual-Org
+                                    </span>
+                                </div>
+                                <div class="mt-0.5 text-xs text-gray-600">
+                                    <Link
+                                        v-if="pos.organization"
+                                        :href="route('organizations.show', pos.organization.id)"
+                                        class="font-medium text-indigo-600 hover:text-indigo-800"
+                                    >
+                                        {{ pos.organization.name }}
+                                    </Link>
+                                    <span v-if="pos.role_definition && pos.local_title" class="text-gray-400">
+                                        · Standard: {{ pos.role_definition.common_name }}
+                                    </span>
+                                    <span v-if="pos.start_date" class="text-gray-400">
+                                        · Since {{ pos.start_date }}
+                                    </span>
+                                </div>
+                            </div>
+                            <button
+                                v-if="userPermissions.canUpdate"
+                                type="button"
+                                @click="removePosition(pos.id)"
+                                class="text-xs font-medium text-red-600 hover:text-red-800"
+                            >
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                    <p v-else class="text-sm text-gray-400">No positions assigned yet.</p>
                 </div>
 
                 <!-- Custom Fields -->

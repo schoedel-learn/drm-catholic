@@ -26,7 +26,9 @@ class Contact extends Model
         'jurisdiction_id',
         'organization_id',
         'email',
+        'secondary_email',
         'phone',
+        'secondary_phone',
         'notes',
         'custom_data',
     ];

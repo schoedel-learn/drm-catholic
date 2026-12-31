@@ -8,9 +8,11 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\EntityTypeController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\JurisdictionController;
 use App\Http\Controllers\LiturgicalCalendarController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PublicFormController;
+use App\Http\Controllers\RoleController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -48,6 +50,17 @@ Route::middleware([
     });
 
     Route::resource('contacts', ContactController::class);
+    Route::post('/contacts/{contact}/positions', [ContactController::class, 'storePosition'])->name('contacts.positions.store');
+    Route::delete('/contacts/{contact}/positions/{position}', [ContactController::class, 'destroyPosition'])->name('contacts.positions.destroy');
+
+    Route::get('/jurisdictions', [JurisdictionController::class, 'index'])->name('jurisdictions.index');
+    Route::put('/jurisdictions/{jurisdiction}', [JurisdictionController::class, 'update'])->name('jurisdictions.update');
+
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
     Route::resource('organizations', OrganizationController::class);
     Route::resource('custom-fields', CustomFieldController::class)->only(['index', 'store', 'destroy']);
 
