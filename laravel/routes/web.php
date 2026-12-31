@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ClergyController;
 use App\Http\Controllers\ContactController;
@@ -8,11 +9,13 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\EntityTypeController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\JurisdictionController;
 use App\Http\Controllers\LiturgicalCalendarController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PublicFormController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\TeamLogoController;
 use App\Http\Controllers\VerificationFlagController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -91,4 +94,21 @@ Route::middleware([
     // Diocesan/Parish Calendar Events (CRUD)
     Route::apiResource('api/calendar/events', CalendarEventController::class)
         ->parameters(['events' => 'event']);
+
+    // Per-tenant Diocesan Logo
+    Route::post('/teams/{team}/logo', [TeamLogoController::class, 'update'])->name('teams.logo.update');
+    Route::delete('/teams/{team}/logo', [TeamLogoController::class, 'destroy'])->name('teams.logo.destroy');
+
+    // Constituent Activity Timeline & Follow-Up Tasks
+    Route::post('/activities', [ActivityController::class, 'store'])->name('activities.store');
+    Route::patch('/activities/{activity}', [ActivityController::class, 'update'])->name('activities.update');
+    Route::delete('/activities/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
+
+    // Staged Diocesan Data Imports (CSV / AI Paste -> Review -> Commit)
+    Route::get('/imports', [ImportController::class, 'index'])->name('imports.index');
+    Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
+    Route::get('/imports/{batch}', [ImportController::class, 'show'])->name('imports.show');
+    Route::patch('/imports/{batch}/rows/{row}', [ImportController::class, 'updateRow'])->name('imports.rows.update');
+    Route::post('/imports/{batch}/commit', [ImportController::class, 'commit'])->name('imports.commit');
+    Route::delete('/imports/{batch}', [ImportController::class, 'destroy'])->name('imports.destroy');
 });

@@ -16,6 +16,7 @@ class LiturgicalCalendarSeeder extends Seeder
         $files = [
             'liturgical_2026.json',
             'liturgical_2027.json',
+            'liturgical_2028.json',
         ];
 
         // Clear existing data safely (compatible with transactional test runs)

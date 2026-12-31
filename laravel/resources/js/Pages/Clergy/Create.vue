@@ -55,10 +55,10 @@ const submit = () => {
     <AppLayout title="Add Clergy">
         <template #header>
             <div>
-                <Link :href="route('clergy.index')" class="text-sm text-indigo-600 hover:text-indigo-800">
+                <Link :href="route('clergy.index')" class="text-sm text-indigo-700 hover:text-indigo-800">
                     ← Clergy Directory
                 </Link>
-                <h2 class="mt-1 text-xl leading-tight font-semibold text-gray-800">Add Clergy Record</h2>
+                <h2 class="mt-1 text-xl leading-tight font-semibold text-slate-800">Add Clergy Record</h2>
             </div>
         </template>
 
@@ -73,8 +73,8 @@ const submit = () => {
                             :class="[
                                 'rounded-lg border px-4 py-2 text-sm font-medium',
                                 form.mode === 'new'
-                                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                                    : 'border-gray-200 text-gray-600 hover:bg-gray-50',
+                                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                                    : 'border-slate-300/80 text-slate-700 hover:bg-slate-100/80',
                             ]"
                         >
                             Create New Contact
@@ -86,8 +86,8 @@ const submit = () => {
                             :class="[
                                 'rounded-lg border px-4 py-2 text-sm font-medium',
                                 form.mode === 'existing'
-                                    ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                                    : 'border-gray-200 text-gray-600 hover:bg-gray-50',
+                                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                                    : 'border-slate-300/80 text-slate-700 hover:bg-slate-100/80',
                             ]"
                         >
                             Link Existing Contact
@@ -99,7 +99,7 @@ const submit = () => {
                         <select
                             id="contact_id"
                             v-model="form.contact_id"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             required
                         >
                             <option value="">Choose a contact...</option>
@@ -146,15 +146,15 @@ const submit = () => {
                     </div>
 
                     <!-- Canonical & Ordination Details -->
-                    <div class="border-t border-gray-100 pt-6">
-                        <h3 class="mb-4 text-base font-semibold text-gray-900">Ordination &amp; Canonical Status</h3>
+                    <div class="border-t border-slate-200 pt-6">
+                        <h3 class="mb-4 text-base font-semibold text-slate-900">Ordination &amp; Canonical Status</h3>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <InputLabel for="ordination_type" value="Ordination Type *" />
                                 <select
                                     id="ordination_type"
                                     v-model="form.ordination_type"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                    class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 >
                                     <option v-for="opt in ordinationTypeOptions" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
@@ -166,7 +166,7 @@ const submit = () => {
                                 <select
                                     id="status"
                                     v-model="form.status"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                    class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 >
                                     <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                                         {{ opt.label }}
@@ -214,27 +214,27 @@ const submit = () => {
                         <div class="mt-4">
                             <InputLabel value="Faculties" />
                             <div class="mt-2 flex flex-wrap gap-6">
-                                <label class="flex items-center gap-2 text-sm text-gray-700">
+                                <label class="flex items-center gap-2 text-sm text-slate-700">
                                     <input
                                         v-model="form.faculties.confession"
                                         type="checkbox"
-                                        class="rounded border-gray-300 text-indigo-600"
+                                        class="rounded border-slate-300 text-indigo-700"
                                     />
                                     Confession
                                 </label>
-                                <label class="flex items-center gap-2 text-sm text-gray-700">
+                                <label class="flex items-center gap-2 text-sm text-slate-700">
                                     <input
                                         v-model="form.faculties.marriage"
                                         type="checkbox"
-                                        class="rounded border-gray-300 text-indigo-600"
+                                        class="rounded border-slate-300 text-indigo-700"
                                     />
                                     Marriage
                                 </label>
-                                <label class="flex items-center gap-2 text-sm text-gray-700">
+                                <label class="flex items-center gap-2 text-sm text-slate-700">
                                     <input
                                         v-model="form.faculties.preaching"
                                         type="checkbox"
-                                        class="rounded border-gray-300 text-indigo-600"
+                                        class="rounded border-slate-300 text-indigo-700"
                                     />
                                     Preaching
                                 </label>
@@ -243,15 +243,15 @@ const submit = () => {
                     </div>
 
                     <!-- Optional Initial Assignment -->
-                    <div class="border-t border-gray-100 pt-6">
-                        <h3 class="mb-4 text-base font-semibold text-gray-900">Initial Assignment (Optional)</h3>
+                    <div class="border-t border-slate-200 pt-6">
+                        <h3 class="mb-4 text-base font-semibold text-slate-900">Initial Assignment (Optional)</h3>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <InputLabel for="initial_organization_id" value="Parish / Organization" />
                                 <select
                                     id="initial_organization_id"
                                     v-model="form.initial_organization_id"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                    class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 >
                                     <option value="">None yet</option>
                                     <option v-for="org in organizations" :key="org.id" :value="org.id">
@@ -277,14 +277,14 @@ const submit = () => {
                             id="bio"
                             v-model="form.bio"
                             rows="3"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                         />
                     </div>
 
-                    <div class="flex justify-end gap-3 border-t border-gray-100 pt-4">
+                    <div class="flex justify-end gap-3 border-t border-slate-200 pt-4">
                         <Link
                             :href="route('clergy.index')"
-                            class="rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 uppercase hover:bg-gray-50"
+                            class="rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 uppercase hover:bg-slate-100/80"
                         >
                             Cancel
                         </Link>

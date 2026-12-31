@@ -36,8 +36,8 @@ const createTeam = () => {
                     />
 
                     <div class="ms-4 leading-tight">
-                        <div class="text-gray-900">{{ $page.props.auth.user.name }}</div>
-                        <div class="text-sm text-gray-700">
+                        <div class="text-slate-900">{{ $page.props.auth.user.name }}</div>
+                        <div class="text-sm text-slate-700">
                             {{ $page.props.auth.user.email }}
                         </div>
                     </div>

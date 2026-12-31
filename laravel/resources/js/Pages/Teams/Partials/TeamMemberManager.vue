@@ -107,7 +107,7 @@ const displayableRole = (role) => {
 
                 <template #form>
                     <div class="col-span-6">
-                        <div class="max-w-xl text-sm text-gray-600">
+                        <div class="max-w-xl text-sm text-slate-700">
                             Please provide the email address of the person you would like to add to this team.
                         </div>
                     </div>
@@ -129,14 +129,14 @@ const displayableRole = (role) => {
                         <InputLabel for="roles" value="Role" />
                         <InputError :message="addTeamMemberForm.errors.role" class="mt-2" />
 
-                        <div class="relative z-0 mt-1 cursor-pointer rounded-lg border border-gray-200">
+                        <div class="relative z-0 mt-1 cursor-pointer rounded-lg border border-slate-300/80">
                             <button
                                 v-for="(role, i) in availableRoles"
                                 :key="role.key"
                                 type="button"
-                                class="relative inline-flex w-full rounded-lg px-4 py-3 focus:z-10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                                class="relative inline-flex w-full rounded-lg px-4 py-3 focus:z-10 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600 focus:outline-none"
                                 :class="{
-                                    'rounded-t-none border-t border-gray-200 focus:border-none': i > 0,
+                                    'rounded-t-none border-t border-slate-300/80 focus:border-none': i > 0,
                                     'rounded-b-none': i != Object.keys(availableRoles).length - 1,
                                 }"
                                 @click="addTeamMemberForm.role = role.key"
@@ -149,7 +149,7 @@ const displayableRole = (role) => {
                                     <!-- Role Name -->
                                     <div class="flex items-center">
                                         <div
-                                            class="text-sm text-gray-600"
+                                            class="text-sm text-slate-700"
                                             :class="{ 'font-semibold': addTeamMemberForm.role == role.key }"
                                         >
                                             {{ role.name }}
@@ -173,7 +173,7 @@ const displayableRole = (role) => {
                                     </div>
 
                                     <!-- Role Description -->
-                                    <div class="mt-2 text-start text-xs text-gray-600">
+                                    <div class="mt-2 text-start text-xs text-slate-700">
                                         {{ role.description }}
                                     </div>
                                 </div>
@@ -215,7 +215,7 @@ const displayableRole = (role) => {
                             :key="invitation.id"
                             class="flex items-center justify-between"
                         >
-                            <div class="text-gray-600">
+                            <div class="text-slate-700">
                                 {{ invitation.email }}
                             </div>
 
@@ -263,13 +263,13 @@ const displayableRole = (role) => {
                                 <!-- Manage Team Member Role -->
                                 <button
                                     v-if="userPermissions.canUpdateTeamMembers && availableRoles.length"
-                                    class="ms-2 text-sm text-gray-400 underline"
+                                    class="ms-2 text-sm text-slate-500 underline"
                                     @click="manageRole(user)"
                                 >
                                     {{ displayableRole(user.membership.role) }}
                                 </button>
 
-                                <div v-else-if="availableRoles.length" class="ms-2 text-sm text-gray-400">
+                                <div v-else-if="availableRoles.length" class="ms-2 text-sm text-slate-500">
                                     {{ displayableRole(user.membership.role) }}
                                 </div>
 
@@ -303,14 +303,14 @@ const displayableRole = (role) => {
 
             <template #content>
                 <div v-if="managingRoleFor">
-                    <div class="relative z-0 mt-1 cursor-pointer rounded-lg border border-gray-200">
+                    <div class="relative z-0 mt-1 cursor-pointer rounded-lg border border-slate-300/80">
                         <button
                             v-for="(role, i) in availableRoles"
                             :key="role.key"
                             type="button"
-                            class="relative inline-flex w-full rounded-lg px-4 py-3 focus:z-10 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+                            class="relative inline-flex w-full rounded-lg px-4 py-3 focus:z-10 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600 focus:outline-none"
                             :class="{
-                                'rounded-t-none border-t border-gray-200 focus:border-none': i > 0,
+                                'rounded-t-none border-t border-slate-300/80 focus:border-none': i > 0,
                                 'rounded-b-none': i !== Object.keys(availableRoles).length - 1,
                             }"
                             @click="updateRoleForm.role = role.key"
@@ -319,7 +319,7 @@ const displayableRole = (role) => {
                                 <!-- Role Name -->
                                 <div class="flex items-center">
                                     <div
-                                        class="text-sm text-gray-600"
+                                        class="text-sm text-slate-700"
                                         :class="{ 'font-semibold': updateRoleForm.role === role.key }"
                                     >
                                         {{ role.name }}
@@ -343,7 +343,7 @@ const displayableRole = (role) => {
                                 </div>
 
                                 <!-- Role Description -->
-                                <div class="mt-2 text-xs text-gray-600">
+                                <div class="mt-2 text-xs text-slate-700">
                                     {{ role.description }}
                                 </div>
                             </div>

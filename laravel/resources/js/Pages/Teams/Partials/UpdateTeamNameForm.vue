@@ -43,8 +43,8 @@ const updateTeamName = () => {
                     />
 
                     <div class="ms-4 leading-tight">
-                        <div class="text-gray-900">{{ team.owner.name }}</div>
-                        <div class="text-sm text-gray-700">
+                        <div class="text-slate-900">{{ team.owner.name }}</div>
+                        <div class="text-sm text-slate-700">
                             {{ team.owner.email }}
                         </div>
                     </div>

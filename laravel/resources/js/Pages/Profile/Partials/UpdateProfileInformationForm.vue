@@ -148,7 +148,7 @@ const clearPhotoFileInput = () => {
                             :href="route('verification.send')"
                             method="post"
                             as="button"
-                            class="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:outline-none"
+                            class="rounded-md text-sm text-slate-700 underline hover:text-gray-900 focus:ring-2 focus:ring-indigo-600 focus:ring-offset-2 focus:outline-none"
                             @click.prevent="sendEmailVerification"
                         >
                             Click here to re-send the verification email.

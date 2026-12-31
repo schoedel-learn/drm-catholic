@@ -62,8 +62,8 @@ const confidenceClass = (score) => {
     <AppLayout title="Data Verification Queue">
         <template #header>
             <div>
-                <h2 class="text-xl leading-tight font-semibold text-gray-800">Website Verification Queue</h2>
-                <p class="mt-0.5 text-sm text-gray-500">
+                <h2 class="text-xl leading-tight font-semibold text-slate-800">Website Verification Queue</h2>
+                <p class="mt-0.5 text-sm text-slate-600">
                     Review AI-detected mismatches between live diocese/organization websites and your database before
                     updating records.
                 </p>
@@ -87,8 +87,8 @@ const confidenceClass = (score) => {
                             :class="[
                                 'rounded-md px-3 py-1.5 text-xs font-semibold transition',
                                 status === tab.key
-                                    ? 'bg-indigo-600 text-white'
-                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
+                                    ? 'bg-indigo-700 text-white'
+                                    : 'bg-slate-100 text-slate-700 hover:bg-gray-200',
                             ]"
                         >
                             {{ tab.label }} ({{ tab.count }})
@@ -111,12 +111,12 @@ const confidenceClass = (score) => {
                     <div
                         v-for="flag in flags.data"
                         :key="flag.id"
-                        class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+                        class="rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm"
                     >
                         <div class="flex flex-wrap items-start justify-between gap-4">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="font-semibold text-gray-900">
+                                    <span class="font-semibold text-slate-900">
                                         {{ flag.subject_label || flag.subject_id }}
                                     </span>
                                     <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium capitalize text-slate-700">
@@ -139,7 +139,7 @@ const confidenceClass = (score) => {
                                         :href="flag.source_url"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        class="text-indigo-600 hover:underline"
+                                        class="text-indigo-700 hover:underline"
                                     >
                                         Source: {{ flag.source_url }} ↗
                                     </a>
@@ -157,22 +157,22 @@ const confidenceClass = (score) => {
                                 <button
                                     type="button"
                                     @click="dismiss(flag)"
-                                    class="rounded-md bg-gray-100 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-200"
+                                    class="rounded-md bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-gray-200"
                                 >
                                     Dismiss
                                 </button>
                             </div>
-                            <div v-else-if="flag.reviewer" class="text-xs text-gray-500">
+                            <div v-else-if="flag.reviewer" class="text-xs text-slate-600">
                                 {{ flag.status === 'approved' ? 'Approved' : 'Dismissed' }} by {{ flag.reviewer.name }}
                             </div>
                         </div>
 
                         <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <div class="rounded-lg border border-gray-100 bg-gray-50 p-3">
-                                <div class="text-[11px] font-semibold tracking-wider text-gray-500 uppercase">
+                            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                <div class="text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
                                     Current Value
                                 </div>
-                                <div class="mt-1 break-words text-sm text-gray-800">
+                                <div class="mt-1 break-words text-sm text-slate-800">
                                     {{ flag.current_value || '—' }}
                                 </div>
                             </div>
@@ -193,10 +193,10 @@ const confidenceClass = (score) => {
 
                     <div
                         v-if="!flags.data.length"
-                        class="rounded-xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center"
+                        class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"
                     >
-                        <p class="text-sm font-medium text-gray-700">No {{ status }} verification flags.</p>
-                        <p class="mt-1 text-xs text-gray-500">
+                        <p class="text-sm font-medium text-slate-700">No {{ status }} verification flags.</p>
+                        <p class="mt-1 text-xs text-slate-600">
                             When the website checker finds differences from your database, they will appear here for
                             review.
                         </p>
@@ -214,8 +214,8 @@ const confidenceClass = (score) => {
                             :class="[
                                 'rounded px-2.5 py-1 text-xs',
                                 link.active
-                                    ? 'bg-indigo-600 font-semibold text-white'
-                                    : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50',
+                                    ? 'bg-indigo-700 font-semibold text-white'
+                                    : 'border border-slate-300/80 bg-white text-slate-700 hover:bg-slate-100/80',
                             ]"
                         />
                     </template>

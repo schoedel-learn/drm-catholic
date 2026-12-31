@@ -1,0 +1,3438 @@
+[
+  {
+    "date": "2027-11-28",
+    "title": "FIRST SUNDAY OF ADVENT",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2027-11-29",
+    "title": "Advent Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2027-11-30",
+    "title": "Saint Andrew, Apostle",
+    "rank": "feast",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2027-12-01",
+    "title": "Advent Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2027-12-02",
+    "title": "Advent Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2027-12-03",
+    "title": "Saint Francis Xavier, Priest",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2027-12-04",
+    "title": "Advent Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1,
+      "optional_memorial": "Saint John Damascene, Priest and Doctor of the Church"
+    }
+  },
+  {
+    "date": "2027-12-05",
+    "title": "SECOND SUNDAY OF ADVENT",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2027-12-06",
+    "title": "Advent Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2,
+      "optional_memorial": "Saint Nicholas, Bishop"
+    }
+  },
+  {
+    "date": "2027-12-07",
+    "title": "Saint Ambrose, Bishop and Doctor of the Church",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2027-12-08",
+    "title": "THE IMMACULATE CONCEPTION OF THE BLESSED VIRGIN MARY",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Holy Day of Obligation",
+      "Patronal Feastday of the United States of America"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": true,
+      "us_proper_calendar": true,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2027-12-09",
+    "title": "Advent Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "USA Proper Calendar"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": true,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2,
+      "optional_memorial": "Saint Juan Diego Cuauhtlatoatzin"
+    }
+  },
+  {
+    "date": "2027-12-10",
+    "title": "Advent Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2,
+      "optional_memorial": "Our Lady of Loreto"
+    }
+  },
+  {
+    "date": "2027-12-11",
+    "title": "Advent Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2,
+      "optional_memorial": "Saint Damasus I, Pope"
+    }
+  },
+  {
+    "date": "2027-12-12",
+    "title": "THIRD SUNDAY OF ADVENT",
+    "rank": "solemnity",
+    "color": "rose",
+    "color_hex": "#e83e8c",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Gaudete Sunday (violet may also be used)",
+      "USA: Our Lady of Guadalupe (Feast) superseded by Third Sunday of Advent"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2027-12-13",
+    "title": "Saint Lucy, Virgin and Martyr",
+    "rank": "memorial",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2027-12-14",
+    "title": "Saint John of the Cross, Priest and Doctor of the Church",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2027-12-15",
+    "title": "Advent Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2027-12-16",
+    "title": "Advent Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2027-12-17",
+    "title": "Advent Weekday (December 17)",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2027-12-18",
+    "title": "Advent Weekday (December 18)",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2027-12-19",
+    "title": "FOURTH SUNDAY OF ADVENT",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2027-12-20",
+    "title": "Advent Weekday (December 20)",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2027-12-21",
+    "title": "Advent Weekday (December 21)",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2027-12-22",
+    "title": "Advent Weekday (December 22)",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2027-12-23",
+    "title": "Advent Weekday (December 23)",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2027-12-24",
+    "title": "Advent Weekday (December 24)",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "advent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2027-12-25",
+    "title": "THE NATIVITY OF THE LORD (Christmas)",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Holy Day of Obligation"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": true,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2027-12-26",
+    "title": "THE HOLY FAMILY OF JESUS, MARY AND JOSEPH",
+    "rank": "feast",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2027-12-27",
+    "title": "Saint John, Apostle and Evangelist",
+    "rank": "feast",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2027-12-28",
+    "title": "The Holy Innocents, Martyrs",
+    "rank": "feast",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2027-12-29",
+    "title": "Fifth Day within the Octave of the Nativity of the Lord",
+    "rank": "weekday",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2027-12-30",
+    "title": "Sixth Day within the Octave of the Nativity of the Lord",
+    "rank": "weekday",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2027-12-31",
+    "title": "Seventh Day within the Octave of the Nativity of the Lord",
+    "rank": "weekday",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-01-01",
+    "title": "SOLEMNITY OF MARY, THE HOLY MOTHER OF GOD",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Obligation to attend Mass abrogated in the United States"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-01-02",
+    "title": "THE EPIPHANY OF THE LORD",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "USA Proper Calendar"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": true,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-01-03",
+    "title": "Christmas Weekday",
+    "rank": "optional_memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "optional_memorial": "The Most Holy Name of Jesus"
+    }
+  },
+  {
+    "date": "2028-01-04",
+    "title": "Saint Elizabeth Ann Seton, Religious",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "USA Proper Calendar"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": true,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-01-05",
+    "title": "Saint John Neumann, Bishop",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "USA Proper Calendar"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": true,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-01-06",
+    "title": "Christmas Weekday",
+    "rank": "optional_memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "USA Proper Calendar"
+    ],
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": true,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "optional_memorial": "Saint André Bessette, Religious"
+    }
+  },
+  {
+    "date": "2028-01-07",
+    "title": "Christmas Weekday",
+    "rank": "optional_memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "optional_memorial": "Saint Raymond of Penyafort, Priest"
+    }
+  },
+  {
+    "date": "2028-01-08",
+    "title": "Christmas Weekday",
+    "rank": "weekday",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-01-09",
+    "title": "THE BAPTISM OF THE LORD",
+    "rank": "feast",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-01-10",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-01-11",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-01-12",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-01-13",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1,
+      "optional_memorial": "Saint Hilary, Bishop and Doctor of the Church"
+    }
+  },
+  {
+    "date": "2028-01-14",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-01-15",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-01-16",
+    "title": "FIRST SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-01-17",
+    "title": "Saint Anthony, Abbot",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-01-18",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-01-19",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-01-20",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2,
+      "optional_memorial": "Saint Fabian, Pope and Martyr; Saint Sebastian, Martyr"
+    }
+  },
+  {
+    "date": "2028-01-21",
+    "title": "Saint Agnes, Virgin and Martyr",
+    "rank": "memorial",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-01-22",
+    "title": "Day of Prayer for the Legal Protection of Unborn Children",
+    "rank": "weekday",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "USA Proper Calendar",
+      "Violet may also be used"
+    ],
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": true,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-01-23",
+    "title": "SECOND SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-01-24",
+    "title": "Saint Francis de Sales, Bishop and Doctor of the Church",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-01-25",
+    "title": "The Conversion of Saint Paul the Apostle",
+    "rank": "feast",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-01-26",
+    "title": "Saints Timothy and Titus, Bishops",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-01-27",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3,
+      "optional_memorial": "Saint Angela Merici, Virgin"
+    }
+  },
+  {
+    "date": "2028-01-28",
+    "title": "Saint Thomas Aquinas, Priest and Doctor of the Church",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-01-29",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-01-30",
+    "title": "THIRD SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-01-31",
+    "title": "Saint John Bosco, Priest",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-02-01",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-02-02",
+    "title": "The Presentation of the Lord",
+    "rank": "feast",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-02-03",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4,
+      "optional_memorial": "Saint Blaise, Bishop and Martyr; Saint Ansgar, Bishop"
+    }
+  },
+  {
+    "date": "2028-02-04",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-02-05",
+    "title": "Saint Agatha, Virgin and Martyr",
+    "rank": "memorial",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-02-06",
+    "title": "FOURTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-02-07",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-02-08",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5,
+      "optional_memorial": "Saint Jerome Emiliani; Saint Josephine Bakhita, Virgin"
+    }
+  },
+  {
+    "date": "2028-02-09",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-02-10",
+    "title": "Saint Scholastica, Virgin",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-02-11",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5,
+      "optional_memorial": "Our Lady of Lourdes"
+    }
+  },
+  {
+    "date": "2028-02-12",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-02-13",
+    "title": "FIFTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-02-14",
+    "title": "Saints Cyril, Monk, and Methodius, Bishop",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 6
+    }
+  },
+  {
+    "date": "2028-02-15",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 6
+    }
+  },
+  {
+    "date": "2028-02-16",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 6
+    }
+  },
+  {
+    "date": "2028-02-17",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 6,
+      "optional_memorial": "The Seven Holy Founders of the Servite Order"
+    }
+  },
+  {
+    "date": "2028-02-18",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 6
+    }
+  },
+  {
+    "date": "2028-02-19",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 6
+    }
+  },
+  {
+    "date": "2028-02-20",
+    "title": "SIXTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 6
+    }
+  },
+  {
+    "date": "2028-02-21",
+    "title": "Weekday",
+    "rank": "optional_memorial",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 7,
+      "optional_memorial": "Saint Peter Damian, Bishop and Doctor of the Church"
+    }
+  },
+  {
+    "date": "2028-02-22",
+    "title": "The Chair of Saint Peter the Apostle",
+    "rank": "feast",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 7
+    }
+  },
+  {
+    "date": "2028-02-23",
+    "title": "Saint Polycarp, Bishop and Martyr",
+    "rank": "memorial",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 7
+    }
+  },
+  {
+    "date": "2028-02-24",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 7
+    }
+  },
+  {
+    "date": "2028-02-25",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 7
+    }
+  },
+  {
+    "date": "2028-02-26",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 7
+    }
+  },
+  {
+    "date": "2028-02-27",
+    "title": "SEVENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 2,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 7
+    }
+  },
+  {
+    "date": "2028-02-28",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 8
+    }
+  },
+  {
+    "date": "2028-02-29",
+    "title": "Weekday",
+    "rank": "weekday",
+    "color": "green",
+    "color_hex": "#198754",
+    "season": "ordinary_time",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "III",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 8
+    }
+  },
+  {
+    "date": "2028-03-01",
+    "title": "Ash Wednesday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Day of Fast and Abstinence"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-03-02",
+    "title": "Thursday after Ash Wednesday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-03-03",
+    "title": "Friday after Ash Wednesday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "USA Proper Calendar"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": true,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "optional_memorial": "Saint Katharine Drexel, Virgin"
+    }
+  },
+  {
+    "date": "2028-03-04",
+    "title": "Saturday after Ash Wednesday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "optional_memorial": "Saint Casimir"
+    }
+  },
+  {
+    "date": "2028-03-05",
+    "title": "FIRST SUNDAY OF LENT",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-03-06",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-03-07",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1,
+      "optional_memorial": "Saints Perpetua and Felicity, Martyrs"
+    }
+  },
+  {
+    "date": "2028-03-08",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1,
+      "optional_memorial": "Saint John of God, Religious"
+    }
+  },
+  {
+    "date": "2028-03-09",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1,
+      "optional_memorial": "Saint Frances of Rome, Religious"
+    }
+  },
+  {
+    "date": "2028-03-10",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-03-11",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 1
+    }
+  },
+  {
+    "date": "2028-03-12",
+    "title": "SECOND SUNDAY OF LENT",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-03-13",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-03-14",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-03-15",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-03-16",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  },
+  {
+    "date": "2028-03-17",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2,
+      "optional_memorial": "Saint Patrick, Bishop"
+    }
+  },
+  {
+    "date": "2028-03-18",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2,
+      "optional_memorial": "Saint Cyril of Jerusalem, Bishop and Doctor of the Church"
+    }
+  },
+  {
+    "date": "2028-03-19",
+    "title": "THIRD SUNDAY OF LENT",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-03-20",
+    "title": "SAINT JOSEPH, SPOUSE OF THE BLESSED VIRGIN MARY",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Transferred from March 19"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-03-21",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-03-22",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-03-23",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3,
+      "optional_memorial": "Saint Turibius of Mogrovejo, Bishop"
+    }
+  },
+  {
+    "date": "2028-03-24",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-03-25",
+    "title": "THE ANNUNCIATION OF THE LORD",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 3
+    }
+  },
+  {
+    "date": "2028-03-26",
+    "title": "FOURTH SUNDAY OF LENT",
+    "rank": "solemnity",
+    "color": "rose",
+    "color_hex": "#e83e8c",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Laetare Sunday (violet may also be used)"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-03-27",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-03-28",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-03-29",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-03-30",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-03-31",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-04-01",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 4
+    }
+  },
+  {
+    "date": "2028-04-02",
+    "title": "FIFTH SUNDAY OF LENT",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-04-03",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-04-04",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5,
+      "optional_memorial": "Saint Isidore, Bishop and Doctor of the Church"
+    }
+  },
+  {
+    "date": "2028-04-05",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5,
+      "optional_memorial": "Saint Vincent Ferrer, Priest"
+    }
+  },
+  {
+    "date": "2028-04-06",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-04-07",
+    "title": "Lenten Weekday",
+    "rank": "optional_memorial",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 4,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5,
+      "optional_memorial": "Saint John Baptist de la Salle, Priest"
+    }
+  },
+  {
+    "date": "2028-04-08",
+    "title": "Lenten Weekday",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 5
+    }
+  },
+  {
+    "date": "2028-04-09",
+    "title": "PALM SUNDAY OF THE PASSION OF THE LORD",
+    "rank": "solemnity",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Beginning of Holy Week"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-10",
+    "title": "Monday of Holy Week",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-11",
+    "title": "Tuesday of Holy Week",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-12",
+    "title": "Wednesday of Holy Week",
+    "rank": "weekday",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "lent",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-13",
+    "title": "Thursday of the Lord’s Supper (Holy Thursday)",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "triduum",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Paschal Triduum begins with the Evening Mass of the Lord’s Supper"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-14",
+    "title": "Friday of the Passion of the Lord (Good Friday)",
+    "rank": "solemnity",
+    "color": "red",
+    "color_hex": "#dc3545",
+    "season": "triduum",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Day of Fast and Abstinence"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-15",
+    "title": "Holy Saturday",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "triduum",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "No Mass during the day; Easter Vigil in the Holy Night (white)"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-16",
+    "title": "EASTER SUNDAY OF THE RESURRECTION OF THE LORD",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "triduum",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-17",
+    "title": "Monday within the Octave of Easter",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "easter",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-18",
+    "title": "Tuesday within the Octave of Easter",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "easter",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-19",
+    "title": "Wednesday within the Octave of Easter",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "easter",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-20",
+    "title": "Thursday within the Octave of Easter",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "easter",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-21",
+    "title": "Friday within the Octave of Easter",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "easter",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-22",
+    "title": "Saturday within the Octave of Easter",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "easter",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II"
+    }
+  },
+  {
+    "date": "2028-04-23",
+    "title": "SECOND SUNDAY OF EASTER (Divine Mercy Sunday)",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "easter",
+    "year": 2028,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "C",
+      "weekday_cycle": "II",
+      "season_week": 2
+    }
+  }
+]

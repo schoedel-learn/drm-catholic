@@ -2,10 +2,9 @@
 
 namespace App\Observers;
 
-use App\Models\Contact;
+use App\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
 
 class TenantObserver
 {
@@ -14,20 +13,18 @@ class TenantObserver
      */
     public function creating(Model $model): void
     {
-        if (Auth::hasUser() && Auth::user()->currentTeam) {
-            $jurisdictionId = Auth::user()->currentTeam->jurisdiction_id;
+        if (! Auth::hasUser()) {
+            return;
+        }
 
-            if ($jurisdictionId) {
-                if ($model instanceof Contact) {
-                    if (! $model->owner_jurisdiction_id) {
-                        $model->owner_jurisdiction_id = $jurisdictionId;
-                    }
-                } elseif (Schema::hasColumn($model->getTable(), 'jurisdiction_id')) {
-                    if (! $model->jurisdiction_id) {
-                        $model->jurisdiction_id = $jurisdictionId;
-                    }
-                }
-            }
+        $jurisdictionId = Auth::user()->currentTeam?->jurisdiction_id;
+        if (! $jurisdictionId) {
+            return;
+        }
+
+        $column = TenantScope::TENANT_COLUMNS[$model::class] ?? null;
+        if ($column && ! $model->{$column}) {
+            $model->{$column} = $jurisdictionId;
         }
     }
 }

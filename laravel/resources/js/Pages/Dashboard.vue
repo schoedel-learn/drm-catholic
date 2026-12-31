@@ -22,7 +22,15 @@ defineProps({
         type: Object,
         default: null,
     },
+    upcomingLiturgy: {
+        type: Array,
+        default: () => [],
+    },
     upcomingEvents: {
+        type: Array,
+        default: () => [],
+    },
+    openTasks: {
         type: Array,
         default: () => [],
     },
@@ -41,257 +49,480 @@ const formatEventDate = (isoString, allDay) => {
     });
 };
 
+const liturgicalAccentClass = (color) => {
+    const map = {
+        violet: 'border-t-purple-400',
+        red: 'border-t-red-400',
+        green: 'border-t-emerald-400',
+        rose: 'border-t-pink-400',
+        white: 'border-t-amber-300',
+    };
+    return map[color] || 'border-t-indigo-400';
+};
+
 const liturgicalBadgeClass = (color) => {
     const map = {
-        violet: 'bg-purple-100 text-purple-800 border-purple-200',
-        red: 'bg-red-100 text-red-800 border-red-200',
-        green: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        rose: 'bg-pink-100 text-pink-800 border-pink-200',
-        white: 'bg-amber-50 text-amber-900 border-amber-200',
+        violet: 'bg-purple-500/25 text-purple-100 border-purple-300/40',
+        red: 'bg-red-500/25 text-red-100 border-red-300/40',
+        green: 'bg-emerald-500/25 text-emerald-100 border-emerald-300/40',
+        rose: 'bg-pink-500/25 text-pink-100 border-pink-300/40',
+        white: 'bg-amber-400/20 text-amber-100 border-amber-300/40',
     };
-    return map[color] || 'bg-gray-100 text-gray-800 border-gray-200';
+    return map[color] || 'bg-slate-700 text-slate-100 border-slate-500';
+};
+
+const liturgicalDotClass = (color) => {
+    const map = {
+        violet: 'bg-purple-300',
+        red: 'bg-red-300',
+        green: 'bg-emerald-300',
+        rose: 'bg-pink-300',
+        white: 'bg-amber-200',
+    };
+    return map[color] || 'bg-slate-300';
+};
+
+const formatLiturgyDate = (isoDate) => {
+    if (!isoDate) return '';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+    });
 };
 </script>
 
 <template>
     <AppLayout title="Dashboard">
         <template #header>
-            <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                <div>
-                    <h2 class="text-xl leading-tight font-semibold text-gray-800">
+            <div class="flex flex-col justify-between gap-4 py-1 sm:flex-row sm:items-center">
+                <div class="min-w-0">
+                    <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">
                         {{ diocese?.name || 'Diocesan Dashboard' }}
                     </h2>
-                    <p v-if="diocese" class="mt-0.5 text-sm text-gray-500">
+                    <p v-if="diocese" class="mt-1 text-sm font-medium text-slate-600">
                         <span v-if="diocese.bishop">{{ diocese.bishop }} · </span>
                         {{ diocese.city }}, {{ diocese.state }}
                     </p>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex shrink-0 flex-wrap items-center gap-3 sm:ml-auto sm:justify-end">
                     <Link
                         :href="route('contacts.create')"
-                        class="inline-flex items-center rounded-md bg-indigo-600 px-3 py-2 text-xs font-semibold tracking-wider text-white uppercase transition hover:bg-indigo-700"
+                        class="inline-flex items-center rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-semibold tracking-wider whitespace-nowrap text-white uppercase shadow-sm transition hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
                     >
-                        + Contact
+                        + Add Contact
                     </Link>
                     <Link
                         :href="route('organizations.create')"
-                        class="inline-flex items-center rounded-md border border-gray-300 bg-white px-3 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase transition hover:bg-gray-50"
+                        class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold tracking-wider whitespace-nowrap text-slate-800 uppercase shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
                     >
-                        + Organization
+                        + Add Organization
                     </Link>
                 </div>
             </div>
         </template>
 
-        <div class="py-10">
-            <div class="mx-auto max-w-7xl space-y-8 sm:px-6 lg:px-8">
+        <div class="py-10 sm:py-12">
+            <div class="mx-auto max-w-7xl space-y-10 px-4 sm:px-6 lg:px-8">
                 <!-- Live KPI Metrics Grid -->
-                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                    <Link
-                        :href="route('contacts.index')"
-                        class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-indigo-300 hover:shadow-md"
-                    >
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium text-gray-500">Contacts</span>
-                            <span class="rounded-lg bg-blue-50 p-2 text-blue-600">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-                                    />
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="mt-3 text-3xl font-bold text-gray-900">{{ metrics.contacts }}</p>
-                        <p class="mt-1 text-xs text-gray-500 group-hover:text-indigo-600">View directory →</p>
-                    </Link>
+                <section aria-label="Key metrics">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        <Link
+                            :href="route('contacts.index')"
+                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-blue-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                        >
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-slate-700">Contacts</span>
+                                <span class="rounded-lg bg-blue-100 p-2.5 text-blue-700">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                                        />
+                                    </svg>
+                                </span>
+                            </div>
+                            <p class="mt-4 text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
+                                {{ metrics.contacts }}
+                            </p>
+                            <p class="mt-2 text-xs font-semibold text-blue-700 group-hover:underline">
+                                View directory →
+                            </p>
+                        </Link>
 
-                    <Link
-                        :href="route('organizations.index')"
-                        class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-purple-300 hover:shadow-md"
-                    >
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium text-gray-500">Organizations</span>
-                            <span class="rounded-lg bg-purple-50 p-2 text-purple-600">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-                                    />
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="mt-3 text-3xl font-bold text-gray-900">{{ metrics.organizations }}</p>
-                        <p class="mt-1 text-xs text-gray-500 group-hover:text-purple-600">
-                            {{ metrics.parishes }} parishes · View all →
-                        </p>
-                    </Link>
+                        <Link
+                            :href="route('organizations.index')"
+                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-purple-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+                        >
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-slate-700">Organizations</span>
+                                <span class="rounded-lg bg-purple-100 p-2.5 text-purple-700">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                                        />
+                                    </svg>
+                                </span>
+                            </div>
+                            <p class="mt-4 text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
+                                {{ metrics.organizations }}
+                            </p>
+                            <p class="mt-2 text-xs font-medium text-slate-600">
+                                {{ metrics.parishes }} parishes ·
+                                <span class="font-semibold text-purple-700 group-hover:underline">View all →</span>
+                            </p>
+                        </Link>
 
-                    <Link
-                        :href="route('clergy.index')"
-                        class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-amber-300 hover:shadow-md"
-                    >
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium text-gray-500">Active Clergy</span>
-                            <span class="rounded-lg bg-amber-50 p-2 text-amber-700">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M12 3v18m-6-12h12"
-                                    />
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="mt-3 text-3xl font-bold text-gray-900">{{ metrics.clergy }}</p>
-                        <p class="mt-1 text-xs text-gray-500 group-hover:text-amber-700">Manage assignments →</p>
-                    </Link>
+                        <Link
+                            :href="route('clergy.index')"
+                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-amber-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                        >
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-slate-700">Active Clergy</span>
+                                <span class="rounded-lg bg-amber-100 p-2.5 text-amber-800">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M12 3v18m-6-12h12"
+                                        />
+                                    </svg>
+                                </span>
+                            </div>
+                            <p class="mt-4 text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
+                                {{ metrics.clergy }}
+                            </p>
+                            <p class="mt-2 text-xs font-semibold text-amber-800 group-hover:underline">
+                                Manage assignments →
+                            </p>
+                        </Link>
 
-                    <Link
-                        :href="route('form-builder.index')"
-                        class="group rounded-xl border border-gray-200 bg-white p-6 shadow-sm transition hover:border-emerald-300 hover:shadow-md"
-                    >
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium text-gray-500">Active Forms</span>
-                            <span class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                    />
-                                </svg>
-                            </span>
-                        </div>
-                        <p class="mt-3 text-3xl font-bold text-gray-900">{{ metrics.forms }}</p>
-                        <p class="mt-1 text-xs text-gray-500 group-hover:text-emerald-600">
-                            {{ metrics.submissions }} total submissions →
-                        </p>
-                    </Link>
-                </div>
+                        <Link
+                            :href="route('form-builder.index')"
+                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-emerald-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                        >
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-semibold text-slate-700">Active Forms</span>
+                                <span class="rounded-lg bg-emerald-100 p-2.5 text-emerald-700">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                        />
+                                    </svg>
+                                </span>
+                            </div>
+                            <p class="mt-4 text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
+                                {{ metrics.forms }}
+                            </p>
+                            <p class="mt-2 text-xs font-medium text-slate-600">
+                                {{ metrics.submissions }} submissions ·
+                                <span class="font-semibold text-emerald-700 group-hover:underline">Open →</span>
+                            </p>
+                        </Link>
+                    </div>
+                </section>
 
                 <!-- Today's Liturgy & Upcoming Events -->
-                <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                    <!-- Today's Liturgy -->
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                        <div class="mb-4 flex items-center justify-between">
-                            <h3 class="text-base font-semibold text-gray-900">Today's Liturgy</h3>
-                            <Link
-                                :href="route('calendar')"
-                                class="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                <section aria-label="Liturgical and diocesan schedule">
+                    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
+                        <!-- Today's Liturgy (High-Contrast Feature Card) -->
+                        <div
+                            :class="[
+                                'flex flex-col justify-between rounded-xl border border-slate-700 border-t-4 bg-slate-900 p-6 text-white shadow-md sm:p-8',
+                                liturgicalAccentClass(todayLiturgy?.color),
+                            ]"
+                        >
+                            <div>
+                                <div class="mb-5 flex items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+                                    <h3 class="text-sm font-semibold tracking-wider text-slate-200 uppercase">
+                                        Today's Liturgy
+                                    </h3>
+                                    <Link
+                                        :href="route('calendar')"
+                                        class="text-sm font-semibold text-indigo-300 transition hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300"
+                                    >
+                                        Open Calendar →
+                                    </Link>
+                                </div>
+
+                                <div v-if="todayLiturgy" class="space-y-4">
+                                    <div class="flex flex-wrap items-center gap-2.5">
+                                        <span
+                                            :class="[
+                                                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize',
+                                                liturgicalBadgeClass(todayLiturgy.color),
+                                            ]"
+                                        >
+                                            <span
+                                                :class="['h-2 w-2 rounded-full', liturgicalDotClass(todayLiturgy.color)]"
+                                                aria-hidden="true"
+                                            />
+                                            {{ todayLiturgy.color }} · {{ todayLiturgy.rank.replace('_', ' ') }}
+                                        </span>
+                                        <span class="rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-200 capitalize">
+                                            {{ todayLiturgy.season?.replace('_', ' ') }}
+                                        </span>
+                                        <span
+                                            v-if="todayLiturgy.loth_volume"
+                                            class="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-100"
+                                        >
+                                            LOTH Vol. {{ todayLiturgy.loth_volume }}
+                                        </span>
+                                    </div>
+
+                                    <p class="text-2xl leading-snug font-bold text-white">
+                                        {{ todayLiturgy.title }}
+                                    </p>
+
+                                    <div
+                                        v-if="todayLiturgy.readings?.citations?.length"
+                                        class="rounded-lg border border-slate-700/80 bg-slate-800/80 px-4 py-3 text-sm text-slate-100"
+                                    >
+                                        <span class="font-semibold text-indigo-200">Readings:</span>
+                                        {{ todayLiturgy.readings.citations.join(' · ') }}
+                                    </div>
+                                </div>
+
+                                <p v-else class="text-sm leading-relaxed text-slate-300">
+                                    No liturgical calendar entry is seeded for today's date. Open the Calendar to browse
+                                    the 2026–2028 USCCB liturgical calendar.
+                                </p>
+                            </div>
+
+                            <!-- Next 3 Days Preview -->
+                            <div
+                                v-if="upcomingLiturgy.length"
+                                class="mt-6 border-t border-slate-700/80 pt-5"
                             >
-                                Open Calendar →
-                            </Link>
+                                <h4 class="mb-3 text-xs font-semibold tracking-wider text-slate-300 uppercase">
+                                    Next 3 Days
+                                </h4>
+                                <ul class="space-y-2.5">
+                                    <li
+                                        v-for="item in upcomingLiturgy"
+                                        :key="item.date"
+                                        class="flex items-start justify-between gap-3 rounded-lg border border-slate-700/70 bg-slate-800/70 px-3.5 py-2.5"
+                                    >
+                                        <div class="flex min-w-0 items-start gap-2.5">
+                                            <span
+                                                :class="[
+                                                    'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full',
+                                                    liturgicalDotClass(item.color),
+                                                ]"
+                                                aria-hidden="true"
+                                            />
+                                            <div class="min-w-0">
+                                                <p class="truncate text-sm font-semibold text-white">
+                                                    {{ item.title }}
+                                                </p>
+                                                <p class="mt-0.5 text-xs font-medium text-slate-300 capitalize">
+                                                    {{ formatLiturgyDate(item.date) }} ·
+                                                    {{ item.color }} · {{ item.rank.replace('_', ' ') }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
 
-                        <div v-if="todayLiturgy" class="space-y-3">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span
-                                    :class="[
-                                        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize',
-                                        liturgicalBadgeClass(todayLiturgy.color),
-                                    ]"
+                        <!-- Upcoming Diocesan Events -->
+                        <div class="flex flex-col rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm sm:p-8">
+                            <div class="mb-5 flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                                <h3 class="text-sm font-semibold tracking-wider text-slate-800 uppercase">
+                                    Upcoming Diocesan Events
+                                </h3>
+                                <Link
+                                    :href="route('calendar')"
+                                    class="text-sm font-semibold text-indigo-700 transition hover:text-indigo-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
                                 >
-                                    {{ todayLiturgy.color }} · {{ todayLiturgy.rank.replace('_', ' ') }}
-                                </span>
-                                <span class="text-xs text-gray-500 capitalize">
-                                    {{ todayLiturgy.season?.replace('_', ' ') }}
-                                </span>
-                                <span v-if="todayLiturgy.loth_volume" class="text-xs font-medium text-gray-600">
-                                    · LOTH Vol. {{ todayLiturgy.loth_volume }}
-                                </span>
+                                    Manage Events →
+                                </Link>
                             </div>
 
-                            <p class="text-lg font-semibold text-gray-900">{{ todayLiturgy.title }}</p>
+                            <ul v-if="upcomingEvents.length" class="divide-y divide-slate-200">
+                                <li
+                                    v-for="event in upcomingEvents"
+                                    :key="event.id"
+                                    class="flex items-start gap-3.5 py-4 first:pt-1 last:pb-1"
+                                >
+                                    <span
+                                        class="mt-1.5 h-3 w-3 shrink-0 rounded-full ring-2 ring-white"
+                                        :style="{ backgroundColor: event.color }"
+                                        aria-hidden="true"
+                                    />
+                                    <div class="min-w-0 flex-1">
+                                        <p class="truncate text-sm font-semibold text-slate-900">{{ event.title }}</p>
+                                        <p class="mt-0.5 text-xs font-medium text-slate-600">
+                                            {{ formatEventDate(event.start_at, event.all_day) }}
+                                            <span v-if="event.location"> · {{ event.location }}</span>
+                                        </p>
+                                    </div>
+                                    <span
+                                        class="shrink-0 rounded-md border border-slate-300 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-800 capitalize"
+                                    >
+                                        {{ event.category }}
+                                    </span>
+                                </li>
+                            </ul>
 
-                            <div v-if="todayLiturgy.readings?.citations?.length" class="text-sm text-gray-600">
-                                <span class="font-medium text-gray-700">Readings:</span>
-                                {{ todayLiturgy.readings.citations.join(' · ') }}
+                            <div
+                                v-else
+                                class="flex flex-1 flex-col items-start justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6"
+                            >
+                                <p class="text-sm font-medium text-slate-700">No upcoming events scheduled yet.</p>
+                                <p class="mt-1 text-xs text-slate-600">
+                                    Add diocesan, parish, or formation events on the Calendar page.
+                                </p>
+                                <Link
+                                    :href="route('calendar')"
+                                    class="mt-4 inline-flex items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+                                >
+                                    Open Calendar →
+                                </Link>
                             </div>
                         </div>
-
-                        <p v-else class="text-sm text-gray-500">
-                            No liturgical calendar entry is seeded for today's date. Open the Calendar to browse the
-                            2026–2027 USCCB liturgical calendar.
-                        </p>
                     </div>
+                </section>
 
-                    <!-- Upcoming Diocesan Events -->
-                    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                        <div class="mb-4 flex items-center justify-between">
-                            <h3 class="text-base font-semibold text-gray-900">Upcoming Diocesan Events</h3>
-                            <Link
-                                :href="route('calendar')"
-                                class="text-sm font-medium text-indigo-600 hover:text-indigo-800"
+                <!-- Open Follow-Up Tasks -->
+                <section aria-label="Open follow-up tasks">
+                    <div class="rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm sm:p-8">
+                        <div class="mb-4 flex items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                            <div>
+                                <h3 class="text-sm font-semibold tracking-wider text-slate-800 uppercase">
+                                    Open Follow-Up Tasks
+                                </h3>
+                                <p class="mt-0.5 text-xs font-medium text-slate-600">
+                                    Action items logged on contacts, organizations, and clergy.
+                                </p>
+                            </div>
+                            <span
+                                class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 tabular-nums"
                             >
-                                Manage Events →
-                            </Link>
+                                {{ openTasks.length }} open
+                            </span>
                         </div>
 
-                        <ul v-if="upcomingEvents.length" class="divide-y divide-gray-100">
+                        <ul v-if="openTasks.length" class="divide-y divide-slate-200">
                             <li
-                                v-for="event in upcomingEvents"
-                                :key="event.id"
-                                class="flex items-start gap-3 py-3 first:pt-0 last:pb-0"
+                                v-for="task in openTasks"
+                                :key="task.id"
+                                class="flex flex-wrap items-center justify-between gap-3 py-3.5 first:pt-1 last:pb-1"
                             >
-                                <span
-                                    class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                                    :style="{ backgroundColor: event.color }"
-                                />
                                 <div class="min-w-0 flex-1">
-                                    <p class="truncate text-sm font-medium text-gray-900">{{ event.title }}</p>
-                                    <p class="text-xs text-gray-500">
-                                        {{ formatEventDate(event.start_at, event.all_day) }}
-                                        <span v-if="event.location"> · {{ event.location }}</span>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="truncate text-sm font-semibold text-slate-900">
+                                            {{ task.title }}
+                                        </span>
+                                        <span
+                                            v-if="task.is_overdue"
+                                            class="rounded-full border border-red-200 bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800 uppercase"
+                                        >
+                                            Overdue
+                                        </span>
+                                    </div>
+                                    <p class="mt-0.5 text-xs font-medium text-slate-600">
+                                        {{ task.subject_label }}
+                                        <span v-if="task.due_at">
+                                            · Due
+                                            {{
+                                                new Date(task.due_at).toLocaleDateString(undefined, {
+                                                    month: 'short',
+                                                    day: 'numeric',
+                                                    year: 'numeric',
+                                                })
+                                            }}
+                                        </span>
                                     </p>
                                 </div>
-                                <span
-                                    class="rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 capitalize"
+                                <Link
+                                    v-if="task.subject_url"
+                                    :href="task.subject_url"
+                                    class="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50"
                                 >
-                                    {{ event.category }}
-                                </span>
+                                    Open Timeline →
+                                </Link>
                             </li>
                         </ul>
 
-                        <p v-else class="text-sm text-gray-500">
-                            No upcoming events scheduled yet. Add diocesan or parish events on the Calendar page.
+                        <p v-else class="text-sm text-slate-600">
+                            All caught up — log follow-up tasks from any Contact, Organization, or Clergy profile.
                         </p>
                     </div>
-                </div>
+                </section>
 
                 <!-- Configuration Shortcuts -->
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Link
-                        :href="route('entity-types.index')"
-                        class="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-indigo-300"
-                    >
-                        <div>
-                            <h4 class="font-semibold text-gray-900">Entity Types</h4>
-                            <p class="text-sm text-gray-500">
-                                Configure parish, school, office, and custom classifications.
-                            </p>
-                        </div>
-                        <span class="text-sm font-medium text-indigo-600">Configure →</span>
-                    </Link>
-                    <Link
-                        :href="route('custom-fields.index')"
-                        class="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-indigo-300"
-                    >
-                        <div>
-                            <h4 class="font-semibold text-gray-900">Custom Fields</h4>
-                            <p class="text-sm text-gray-500">
-                                Extend contact and organization schemas for your chancery.
-                            </p>
-                        </div>
-                        <span class="text-sm font-medium text-indigo-600">Configure →</span>
-                    </Link>
-                </div>
+                <section aria-label="Chancery configuration">
+                    <h3 class="mb-4 text-xs font-bold tracking-wider text-slate-600 uppercase">
+                        Chancery Configuration
+                    </h3>
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <Link
+                            :href="route('entity-types.index')"
+                            class="group flex items-center justify-between gap-4 rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+                        >
+                            <div class="flex items-start gap-4">
+                                <span class="rounded-lg bg-indigo-100 p-2.5 text-indigo-700">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"
+                                        />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h4 class="font-semibold text-slate-900">Entity Types</h4>
+                                    <p class="mt-1 text-sm text-slate-600">
+                                        Configure parish, school, office, and custom classifications.
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-sm font-semibold text-indigo-700 group-hover:underline">
+                                Configure →
+                            </span>
+                        </Link>
+
+                        <Link
+                            :href="route('custom-fields.index')"
+                            class="group flex items-center justify-between gap-4 rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+                        >
+                            <div class="flex items-start gap-4">
+                                <span class="rounded-lg bg-indigo-100 p-2.5 text-indigo-700">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                                        />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h4 class="font-semibold text-slate-900">Custom Fields</h4>
+                                    <p class="mt-1 text-sm text-slate-600">
+                                        Extend contact and organization schemas for your chancery.
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-sm font-semibold text-indigo-700 group-hover:underline">
+                                Configure →
+                            </span>
+                        </Link>
+                    </div>
+                </section>
             </div>
         </div>
     </AppLayout>

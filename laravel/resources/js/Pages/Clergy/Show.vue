@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
+import ActivityTimeline from '@/Components/ActivityTimeline.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
@@ -11,6 +12,10 @@ const props = defineProps({
     clergy: Object,
     organizations: Array,
     roleOptions: Array,
+    activities: {
+        type: Array,
+        default: () => [],
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
@@ -64,14 +69,14 @@ const deleteClergy = () => {
         <template #header>
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <Link :href="route('clergy.index')" class="text-sm text-indigo-600 hover:text-indigo-800">
+                    <Link :href="route('clergy.index')" class="text-sm text-indigo-700 hover:text-indigo-800">
                         ← Clergy Directory
                     </Link>
-                    <h2 class="mt-1 text-xl leading-tight font-semibold text-gray-800">
+                    <h2 class="mt-1 text-xl leading-tight font-semibold text-slate-800">
                         {{ clergy.contact?.title ? `${clergy.contact.title} ` : '' }}
                         {{ clergy.contact?.first_name }} {{ clergy.contact?.last_name }}
                     </h2>
-                    <p class="text-sm text-gray-500 capitalize">
+                    <p class="text-sm text-slate-600 capitalize">
                         {{ clergy.ordination_type?.replace('_', ' ') }} · {{ clergy.status }}
                     </p>
                 </div>
@@ -79,14 +84,14 @@ const deleteClergy = () => {
                     <Link
                         v-if="clergy.contact"
                         :href="route('contacts.show', clergy.contact.id)"
-                        class="rounded-md border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-700 uppercase hover:bg-gray-50"
+                        class="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 uppercase hover:bg-slate-100/80"
                     >
                         Contact Record
                     </Link>
                     <Link
                         v-if="userPermissions.canUpdate"
                         :href="route('clergy.edit', clergy.id)"
-                        class="rounded-md bg-indigo-600 px-4 py-2 text-xs font-semibold text-white uppercase hover:bg-indigo-700"
+                        class="rounded-md bg-indigo-700 px-4 py-2 text-xs font-semibold text-white uppercase hover:bg-indigo-800"
                     >
                         Edit
                     </Link>
@@ -105,38 +110,38 @@ const deleteClergy = () => {
             <div class="mx-auto max-w-5xl space-y-6 sm:px-6 lg:px-8">
                 <!-- Profile Card -->
                 <div class="rounded-xl bg-white p-6 shadow-sm">
-                    <h3 class="mb-4 text-base font-semibold text-gray-900">Canonical &amp; Contact Details</h3>
+                    <h3 class="mb-4 text-base font-semibold text-slate-900">Canonical &amp; Contact Details</h3>
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Email</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ clergy.contact?.email || '—' }}</dd>
+                            <dt class="text-xs font-medium tracking-wider text-slate-600 uppercase">Email</dt>
+                            <dd class="mt-1 text-sm text-slate-900">{{ clergy.contact?.email || '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Phone</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ clergy.contact?.phone || '—' }}</dd>
+                            <dt class="text-xs font-medium tracking-wider text-slate-600 uppercase">Phone</dt>
+                            <dd class="mt-1 text-sm text-slate-900">{{ clergy.contact?.phone || '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Ordination Date</dt>
-                            <dd class="mt-1 text-sm text-gray-900">
+                            <dt class="text-xs font-medium tracking-wider text-slate-600 uppercase">Ordination Date</dt>
+                            <dd class="mt-1 text-sm text-slate-900">
                                 {{ clergy.ordination_date ? clergy.ordination_date.substring(0, 10) : '—' }}
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">
+                            <dt class="text-xs font-medium tracking-wider text-slate-600 uppercase">
                                 Ordination Diocese
                             </dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ clergy.ordination_diocese || '—' }}</dd>
+                            <dd class="mt-1 text-sm text-slate-900">{{ clergy.ordination_diocese || '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Incardination</dt>
-                            <dd class="mt-1 text-sm text-gray-900">
+                            <dt class="text-xs font-medium tracking-wider text-slate-600 uppercase">Incardination</dt>
+                            <dd class="mt-1 text-sm text-slate-900">
                                 {{ clergy.incardination_status || '—' }}
                                 <span v-if="clergy.incardination_diocese">({{ clergy.incardination_diocese }})</span>
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-xs font-medium tracking-wider text-gray-500 uppercase">Languages</dt>
-                            <dd class="mt-1 text-sm text-gray-900">
+                            <dt class="text-xs font-medium tracking-wider text-slate-600 uppercase">Languages</dt>
+                            <dd class="mt-1 text-sm text-slate-900">
                                 {{ clergy.languages?.length ? clergy.languages.join(', ') : '—' }}
                             </dd>
                         </div>
@@ -144,16 +149,16 @@ const deleteClergy = () => {
 
                     <div
                         v-if="clergy.faculties && Object.keys(clergy.faculties).length"
-                        class="mt-5 border-t border-gray-100 pt-4"
+                        class="mt-5 border-t border-slate-200 pt-4"
                     >
-                        <div class="text-xs font-medium tracking-wider text-gray-500 uppercase">Faculties</div>
+                        <div class="text-xs font-medium tracking-wider text-slate-600 uppercase">Faculties</div>
                         <div class="mt-2 flex flex-wrap gap-2">
                             <span
                                 v-for="(enabled, name) in clergy.faculties"
                                 :key="name"
                                 :class="[
                                     'rounded-full px-2.5 py-0.5 text-xs font-medium capitalize',
-                                    enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500',
+                                    enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600',
                                 ]"
                             >
                                 {{ name }}: {{ enabled ? 'Granted' : 'No' }}
@@ -161,23 +166,23 @@ const deleteClergy = () => {
                         </div>
                     </div>
 
-                    <div v-if="clergy.bio" class="mt-5 border-t border-gray-100 pt-4">
-                        <div class="text-xs font-medium tracking-wider text-gray-500 uppercase">Biography</div>
-                        <p class="mt-1 text-sm whitespace-pre-line text-gray-700">{{ clergy.bio }}</p>
+                    <div v-if="clergy.bio" class="mt-5 border-t border-slate-200 pt-4">
+                        <div class="text-xs font-medium tracking-wider text-slate-600 uppercase">Biography</div>
+                        <p class="mt-1 text-sm whitespace-pre-line text-slate-700">{{ clergy.bio }}</p>
                     </div>
                 </div>
 
                 <!-- Assignments -->
                 <div class="rounded-xl bg-white p-6 shadow-sm">
                     <div class="mb-4 flex items-center justify-between">
-                        <h3 class="text-base font-semibold text-gray-900">
+                        <h3 class="text-base font-semibold text-slate-900">
                             Assignments ({{ clergy.assignments?.length || 0 }})
                         </h3>
                         <button
                             v-if="userPermissions.canUpdate"
                             type="button"
                             @click="showAssignmentForm = !showAssignmentForm"
-                            class="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white uppercase hover:bg-indigo-700"
+                            class="rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white uppercase hover:bg-indigo-800"
                         >
                             {{ showAssignmentForm ? 'Cancel' : '+ Add Assignment' }}
                         </button>
@@ -196,7 +201,7 @@ const deleteClergy = () => {
                                     id="assign_org"
                                     v-model="assignmentForm.organization_id"
                                     required
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                    class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 >
                                     <option value="">Select parish or office...</option>
                                     <option v-for="org in organizations" :key="org.id" :value="org.id">
@@ -210,7 +215,7 @@ const deleteClergy = () => {
                                 <select
                                     id="assign_role"
                                     v-model="assignmentForm.role"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                    class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 >
                                     <option v-for="r in roleOptions" :key="r" :value="r">{{ r }}</option>
                                 </select>
@@ -230,7 +235,7 @@ const deleteClergy = () => {
                                 <select
                                     id="assign_status"
                                     v-model="assignmentForm.status"
-                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                    class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 >
                                     <option value="active">Active</option>
                                     <option value="pending">Pending</option>
@@ -248,11 +253,11 @@ const deleteClergy = () => {
                                 />
                             </div>
                             <div class="flex items-end pb-2">
-                                <label class="flex items-center gap-2 text-sm text-gray-700">
+                                <label class="flex items-center gap-2 text-sm text-slate-700">
                                     <input
                                         v-model="assignmentForm.is_primary"
                                         type="checkbox"
-                                        class="rounded border-gray-300 text-indigo-600"
+                                        class="rounded border-slate-300 text-indigo-700"
                                     />
                                     Primary assignment
                                 </label>
@@ -263,7 +268,7 @@ const deleteClergy = () => {
                         </div>
                     </form>
 
-                    <ul v-if="clergy.assignments?.length" class="divide-y divide-gray-100">
+                    <ul v-if="clergy.assignments?.length" class="divide-y divide-slate-200">
                         <li
                             v-for="assignment in clergy.assignments"
                             :key="assignment.id"
@@ -271,7 +276,7 @@ const deleteClergy = () => {
                         >
                             <div>
                                 <div class="flex items-center gap-2">
-                                    <span class="text-sm font-semibold text-gray-900">{{ assignment.role }}</span>
+                                    <span class="text-sm font-semibold text-slate-900">{{ assignment.role }}</span>
                                     <span
                                         v-if="assignment.is_primary"
                                         class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-700"
@@ -283,21 +288,21 @@ const deleteClergy = () => {
                                         :class="
                                             assignment.status === 'active'
                                                 ? 'bg-emerald-100 text-emerald-800'
-                                                : 'bg-gray-100 text-gray-600'
+                                                : 'bg-slate-100 text-slate-700'
                                         "
                                     >
                                         {{ assignment.status }}
                                     </span>
                                 </div>
-                                <p class="mt-0.5 text-sm text-gray-600">
+                                <p class="mt-0.5 text-sm text-slate-700">
                                     <Link
                                         v-if="assignment.organization"
                                         :href="route('organizations.show', assignment.organization.id)"
-                                        class="text-indigo-600 hover:underline"
+                                        class="text-indigo-700 hover:underline"
                                     >
                                         {{ assignment.organization.name }}
                                     </Link>
-                                    <span class="text-xs text-gray-500">
+                                    <span class="text-xs text-slate-600">
                                         · Started {{ assignment.start_date?.substring(0, 10) }}
                                         <span v-if="assignment.decree_number">
                                             · Decree {{ assignment.decree_number }}</span
@@ -314,8 +319,18 @@ const deleteClergy = () => {
                             </button>
                         </li>
                     </ul>
-                    <p v-else class="text-sm text-gray-500">No assignments recorded yet.</p>
+                    <p v-else class="text-sm text-slate-600">No assignments recorded yet.</p>
                 </div>
+
+                <!-- Constituent Activity Timeline -->
+                <ActivityTimeline
+                    subject-type="clergy"
+                    :subject-id="clergy.id"
+                    :activities="activities"
+                    :can-create="userPermissions.canCreate"
+                    :can-update="userPermissions.canUpdate"
+                    :can-delete="userPermissions.canDelete"
+                />
             </div>
         </div>
     </AppLayout>

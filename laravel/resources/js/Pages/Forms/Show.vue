@@ -43,10 +43,10 @@ const deleteForm = () => {
         <template #header>
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <Link :href="route('form-builder.index')" class="text-sm text-indigo-600 hover:text-indigo-800">
+                    <Link :href="route('form-builder.index')" class="text-sm text-indigo-700 hover:text-indigo-800">
                         ← Form Builder
                     </Link>
-                    <h2 class="mt-1 text-xl leading-tight font-semibold text-gray-800">
+                    <h2 class="mt-1 text-xl leading-tight font-semibold text-slate-800">
                         {{ form.name }}
                     </h2>
                 </div>
@@ -78,14 +78,14 @@ const deleteForm = () => {
             <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
                 <!-- Form Link Card -->
                 <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
-                    <h3 class="mb-4 text-lg font-medium text-gray-900">Public Form Link</h3>
+                    <h3 class="mb-4 text-lg font-medium text-slate-900">Public Form Link</h3>
                     <div class="flex flex-wrap items-center gap-3">
-                        <code class="flex-1 rounded-lg bg-gray-100 px-4 py-3 text-sm break-all text-gray-800">
+                        <code class="flex-1 rounded-lg bg-slate-100 px-4 py-3 text-sm break-all text-slate-800">
                             {{ publicUrl }}
                         </code>
                         <button
                             @click="copyLink"
-                            class="rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition hover:bg-indigo-700"
+                            class="rounded-md bg-indigo-700 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition hover:bg-indigo-800"
                         >
                             {{ copied ? 'Copied!' : 'Copy Link' }}
                         </button>
@@ -93,63 +93,63 @@ const deleteForm = () => {
                             :href="publicUrl"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="rounded-md border border-gray-300 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-gray-700 hover:bg-gray-50"
+                            class="rounded-md border border-slate-300 px-4 py-2.5 text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-slate-100/80"
                         >
                             Open Form ↗
                         </a>
                     </div>
-                    <p class="mt-3 text-sm text-gray-500">
+                    <p class="mt-3 text-sm text-slate-600">
                         Share this link with people who need to fill out the form. No login required.
                     </p>
                 </div>
 
                 <!-- Submissions -->
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                    <div class="border-b border-gray-200 p-6">
-                        <h3 class="text-lg font-medium text-gray-900">
+                    <div class="border-b border-slate-300/80 p-6">
+                        <h3 class="text-lg font-medium text-slate-900">
                             Submissions ({{ form.submissions?.length || 0 }})
                         </h3>
                     </div>
 
                     <div
                         v-if="!form.submissions || form.submissions.length === 0"
-                        class="p-6 text-center text-gray-500"
+                        class="p-6 text-center text-slate-600"
                     >
                         No submissions yet. Share the link above to start collecting responses.
                     </div>
 
                     <div v-else class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
                                 <tr>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Submitted By
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Date
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Data
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-200 bg-white">
+                            <tbody class="divide-y divide-slate-200 bg-white">
                                 <tr v-for="submission in form.submissions" :key="submission.id">
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="font-medium text-gray-900">{{ submission.submitter_name }}</div>
-                                        <div class="text-sm text-gray-500">{{ submission.submitter_email }}</div>
+                                        <div class="font-medium text-slate-900">{{ submission.submitter_name }}</div>
+                                        <div class="text-sm text-slate-600">{{ submission.submitter_email }}</div>
                                     </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
                                         {{ new Date(submission.submitted_at).toLocaleString() }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        <div class="space-y-1 text-sm text-gray-900">
+                                        <div class="space-y-1 text-sm text-slate-900">
                                             <div v-for="(value, key) in submission.data" :key="key">
                                                 <span class="font-medium">{{ customFields[key]?.label || key }}:</span>
                                                 {{ Array.isArray(value) ? value.join(', ') : value }}

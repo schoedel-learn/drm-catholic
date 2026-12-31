@@ -12,9 +12,12 @@ class JurisdictionController extends Controller
 {
     public function index(Request $request): Response
     {
-        $jurisdictions = Jurisdiction::query()
+        $sort = $request->input('sort', 'name_asc');
+
+        $query = Jurisdiction::query()
             ->when($request->input('region'), fn ($q, $region) => $q->inRegion($region))
             ->when($request->input('type'), fn ($q, $type) => $q->where('type', $type))
+            ->when($request->input('state'), fn ($q, $state) => $q->where('state', $state))
             ->when($request->input('search'), function ($q, $search) {
                 $pattern = '%'.mb_strtolower($search).'%';
                 $q->where(function ($sub) use ($pattern) {
@@ -24,10 +27,16 @@ class JurisdictionController extends Controller
                         ->orWhereRaw('LOWER(province) LIKE ?', [$pattern])
                         ->orWhereRaw('LOWER(COALESCE(bishop, \'\')) LIKE ?', [$pattern]);
                 });
-            })
-            ->orderBy('name')
-            ->paginate(25)
-            ->withQueryString();
+            });
+
+        match ($sort) {
+            'name_desc' => $query->orderByDesc('name'),
+            'state' => $query->orderBy('state')->orderBy('name'),
+            'region' => $query->orderBy('region')->orderBy('name'),
+            default => $query->orderBy('name'),
+        };
+
+        $jurisdictions = $query->paginate(25)->withQueryString();
 
         $regions = Jurisdiction::query()
             ->whereNotNull('region')
@@ -36,12 +45,20 @@ class JurisdictionController extends Controller
             ->pluck('region')
             ->all();
 
+        $states = Jurisdiction::query()
+            ->whereNotNull('state')
+            ->distinct()
+            ->orderBy('state')
+            ->pluck('state')
+            ->all();
+
         $team = $request->user()->currentTeam;
 
         return Inertia::render('Jurisdictions/Index', [
             'jurisdictions' => $jurisdictions,
             'regions' => $regions,
-            'filters' => $request->only(['search', 'region', 'type']),
+            'states' => $states,
+            'filters' => $request->only(['search', 'region', 'type', 'state', 'sort']),
             'counts' => [
                 'total' => Jurisdiction::count(),
                 'archdiocese' => Jurisdiction::where('type', 'archdiocese')->count(),
@@ -58,7 +75,13 @@ class JurisdictionController extends Controller
     public function update(Request $request, Jurisdiction $jurisdiction): RedirectResponse
     {
         $team = $request->user()->currentTeam;
-        abort_unless($team && $request->user()->hasTeamPermission($team, 'update'), 403);
+        abort_unless(
+            $team
+            && $team->jurisdiction_id
+            && (string) $team->jurisdiction_id === (string) $jurisdiction->id
+            && $request->user()->hasTeamPermission($team, 'update'),
+            403
+        );
 
         $validated = $request->validate([
             'bishop' => ['nullable', 'string', 'max:255'],

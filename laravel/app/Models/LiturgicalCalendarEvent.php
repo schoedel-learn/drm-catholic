@@ -250,7 +250,7 @@ class LiturgicalCalendarEvent extends Model
      */
     public static function getToday(): ?self
     {
-        return static::where('date', today())
+        return static::whereDate('date', today()->toDateString())
             ->orderByRaw("CASE rank
                 WHEN 'solemnity' THEN 1
                 WHEN 'feast' THEN 2
@@ -259,5 +259,30 @@ class LiturgicalCalendarEvent extends Model
                 WHEN 'weekday' THEN 5
                 ELSE 6 END")
             ->first();
+    }
+
+    /**
+     * Get the next upcoming liturgical celebrations after today (one per day, highest rank).
+     *
+     * @return \Illuminate\Support\Collection<int, self>
+     */
+    public static function getUpcoming(int $days = 3)
+    {
+        $today = today()->toDateString();
+
+        return static::whereDate('date', '>', $today)
+            ->orderBy('date')
+            ->orderByRaw("CASE rank
+                WHEN 'solemnity' THEN 1
+                WHEN 'feast' THEN 2
+                WHEN 'memorial' THEN 3
+                WHEN 'optional_memorial' THEN 4
+                WHEN 'weekday' THEN 5
+                ELSE 6 END")
+            ->limit($days * 2)
+            ->get()
+            ->unique(fn (self $event) => $event->date->toDateString())
+            ->take($days)
+            ->values();
     }
 }

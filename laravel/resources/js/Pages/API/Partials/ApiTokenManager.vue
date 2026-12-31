@@ -104,7 +104,7 @@ const deleteApiToken = () => {
                         <div v-for="permission in availablePermissions" :key="permission">
                             <label class="flex items-center">
                                 <Checkbox v-model:checked="createApiTokenForm.permissions" :value="permission" />
-                                <span class="ms-2 text-sm text-gray-600">{{ permission }}</span>
+                                <span class="ms-2 text-sm text-slate-700">{{ permission }}</span>
                             </label>
                         </div>
                     </div>
@@ -144,13 +144,13 @@ const deleteApiToken = () => {
                                 </div>
 
                                 <div class="ms-2 flex items-center">
-                                    <div v-if="token.last_used_ago" class="text-sm text-gray-400">
+                                    <div v-if="token.last_used_ago" class="text-sm text-slate-500">
                                         Last used {{ token.last_used_ago }}
                                     </div>
 
                                     <button
                                         v-if="availablePermissions.length > 0"
-                                        class="ms-6 cursor-pointer text-sm text-gray-400 underline"
+                                        class="ms-6 cursor-pointer text-sm text-slate-500 underline"
                                         @click="manageApiTokenPermissions(token)"
                                     >
                                         Permissions
@@ -179,7 +179,7 @@ const deleteApiToken = () => {
 
                 <div
                     v-if="$page.props.jetstream.flash.token"
-                    class="mt-4 rounded bg-gray-100 px-4 py-2 font-mono text-sm break-all text-gray-500"
+                    class="mt-4 rounded bg-slate-100 px-4 py-2 font-mono text-sm break-all text-slate-600"
                 >
                     {{ $page.props.jetstream.flash.token }}
                 </div>
@@ -199,7 +199,7 @@ const deleteApiToken = () => {
                     <div v-for="permission in availablePermissions" :key="permission">
                         <label class="flex items-center">
                             <Checkbox v-model:checked="updateApiTokenForm.permissions" :value="permission" />
-                            <span class="ms-2 text-sm text-gray-600">{{ permission }}</span>
+                            <span class="ms-2 text-sm text-slate-700">{{ permission }}</span>
                         </label>
                     </div>
                 </div>

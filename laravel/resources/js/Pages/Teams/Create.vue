@@ -6,7 +6,7 @@ import CreateTeamForm from '@/Pages/Teams/Partials/CreateTeamForm.vue';
 <template>
     <AppLayout title="Create Team">
         <template #header>
-            <h2 class="text-xl leading-tight font-semibold text-gray-800">Create Team</h2>
+            <h2 class="text-xl leading-tight font-semibold text-slate-800">Create Team</h2>
         </template>
 
         <div>

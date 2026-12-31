@@ -20,24 +20,53 @@ class OrganizationController extends Controller
         $this->authorize('viewAny', Organization::class);
 
         $entityTypes = $this->organizationEntityTypes($request);
+        $sort = $request->input('sort', 'name_asc');
 
-        $organizations = Organization::query()
+        $query = Organization::query()
             ->with('entityType')
             ->when($request->search, function ($query, $search) {
                 $pattern = '%'.mb_strtolower($search).'%';
-                $query->whereRaw('LOWER(name) LIKE ?', [$pattern]);
+                $query->where(function ($sub) use ($pattern) {
+                    $sub->whereRaw('LOWER(name) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$pattern]);
+                });
             })
             ->when($request->entity_type_id, function ($query, $entityTypeId) {
                 $query->where('entity_type_id', $entityTypeId);
             })
-            ->orderBy('name')
-            ->paginate(10)
-            ->withQueryString();
+            ->when($request->state, function ($query, $state) {
+                $query->where('address->state', $state);
+            })
+            ->when($request->has_contact, function ($query, $hasContact) {
+                if ($hasContact === 'email') {
+                    $query->whereNotNull('email')->where('email', '!=', '');
+                } elseif ($hasContact === 'phone') {
+                    $query->whereNotNull('phone')->where('phone', '!=', '');
+                } elseif ($hasContact === 'website') {
+                    $query->whereNotNull('website')->where('website', '!=', '');
+                }
+            });
+
+        match ($sort) {
+            'name_desc' => $query->orderByDesc('name'),
+            'recent' => $query->orderByDesc('created_at'),
+            default => $query->orderBy('name'),
+        };
+
+        $states = Organization::query()
+            ->whereNotNull('address')
+            ->get(['address'])
+            ->pluck('address.state')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
 
         return Inertia::render('Organizations/Index', [
-            'organizations' => $organizations,
-            'filters' => $request->only(['search', 'entity_type_id']),
+            'organizations' => $query->paginate(15)->withQueryString(),
+            'filters' => $request->only(['search', 'entity_type_id', 'state', 'has_contact', 'sort']),
             'entityTypes' => $entityTypes,
+            'states' => $states,
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }
@@ -143,6 +172,11 @@ class OrganizationController extends Controller
         return Inertia::render('Organizations/Show', [
             'organization' => $organization,
             'customFields' => $customFields,
+            'activities' => $organization->activities()
+                ->with(['creator:id,name', 'assignee:id,name'])
+                ->timelineOrder()
+                ->get()
+                ->map(fn ($a) => $a->toTimelineArray()),
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }

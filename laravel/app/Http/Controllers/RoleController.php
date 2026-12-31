@@ -16,12 +16,15 @@ class RoleController extends Controller
         $team = $request->user()->currentTeam;
         $tenantId = $team?->jurisdiction_id;
 
-        $roles = RoleDefinition::query()
+        $sort = $request->input('sort', 'default');
+
+        $query = RoleDefinition::query()
             ->active()
             ->forJurisdiction($tenantId)
-            ->ordered()
             ->when($request->input('scope'), fn ($q, $scope) => $q->where('scope', $scope))
             ->when($request->input('category'), fn ($q, $category) => $q->where('category', $category))
+            ->when($request->input('origin') === 'system', fn ($q) => $q->where('is_system', true))
+            ->when($request->input('origin') === 'custom', fn ($q) => $q->where('is_system', false))
             ->when($request->input('search'), function ($q, $search) {
                 $pattern = '%'.mb_strtolower($search).'%';
                 $q->where(function ($sub) use ($pattern) {
@@ -30,12 +33,26 @@ class RoleController extends Controller
                         ->orWhereRaw('LOWER(COALESCE(parent_office, \'\')) LIKE ?', [$pattern])
                         ->orWhereRaw('LOWER(COALESCE(canonical_name, \'\')) LIKE ?', [$pattern]);
                 });
-            })
-            ->get();
+            });
+
+        match ($sort) {
+            'name_asc' => $query->orderBy('common_name'),
+            'name_desc' => $query->orderByDesc('common_name'),
+            'category' => $query->orderBy('category')->orderBy('common_name'),
+            default => $query->ordered(),
+        };
+
+        $categories = RoleDefinition::active()
+            ->forJurisdiction($tenantId)
+            ->whereNotNull('category')
+            ->distinct()
+            ->orderBy('category')
+            ->pluck('category');
 
         return Inertia::render('Roles/Index', [
-            'roles' => $roles,
-            'filters' => $request->only(['search', 'scope', 'category']),
+            'roles' => $query->get(),
+            'filters' => $request->only(['search', 'scope', 'category', 'origin', 'sort']),
+            'categories' => $categories,
             'counts' => [
                 'total' => RoleDefinition::active()->forJurisdiction($tenantId)->count(),
                 'diocesan' => RoleDefinition::active()->forJurisdiction($tenantId)->diocesan()->count(),

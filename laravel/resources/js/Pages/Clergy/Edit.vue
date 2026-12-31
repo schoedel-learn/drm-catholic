@@ -49,10 +49,10 @@ const submit = () => {
     <AppLayout title="Edit Clergy">
         <template #header>
             <div>
-                <Link :href="route('clergy.show', clergy.id)" class="text-sm text-indigo-600 hover:text-indigo-800">
+                <Link :href="route('clergy.show', clergy.id)" class="text-sm text-indigo-700 hover:text-indigo-800">
                     ← Back to Profile
                 </Link>
-                <h2 class="mt-1 text-xl leading-tight font-semibold text-gray-800">
+                <h2 class="mt-1 text-xl leading-tight font-semibold text-slate-800">
                     Edit {{ clergy.contact?.first_name }} {{ clergy.contact?.last_name }}
                 </h2>
             </div>
@@ -99,7 +99,7 @@ const submit = () => {
                             <select
                                 id="ordination_type"
                                 v-model="form.ordination_type"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             >
                                 <option v-for="opt in ordinationTypeOptions" :key="opt.value" :value="opt.value">
                                     {{ opt.label }}
@@ -111,7 +111,7 @@ const submit = () => {
                             <select
                                 id="status"
                                 v-model="form.status"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             >
                                 <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
                                     {{ opt.label }}
@@ -159,27 +159,27 @@ const submit = () => {
                     <div>
                         <InputLabel value="Faculties" />
                         <div class="mt-2 flex flex-wrap gap-6">
-                            <label class="flex items-center gap-2 text-sm text-gray-700">
+                            <label class="flex items-center gap-2 text-sm text-slate-700">
                                 <input
                                     v-model="form.faculties.confession"
                                     type="checkbox"
-                                    class="rounded border-gray-300 text-indigo-600"
+                                    class="rounded border-slate-300 text-indigo-700"
                                 />
                                 Confession
                             </label>
-                            <label class="flex items-center gap-2 text-sm text-gray-700">
+                            <label class="flex items-center gap-2 text-sm text-slate-700">
                                 <input
                                     v-model="form.faculties.marriage"
                                     type="checkbox"
-                                    class="rounded border-gray-300 text-indigo-600"
+                                    class="rounded border-slate-300 text-indigo-700"
                                 />
                                 Marriage
                             </label>
-                            <label class="flex items-center gap-2 text-sm text-gray-700">
+                            <label class="flex items-center gap-2 text-sm text-slate-700">
                                 <input
                                     v-model="form.faculties.preaching"
                                     type="checkbox"
-                                    class="rounded border-gray-300 text-indigo-600"
+                                    class="rounded border-slate-300 text-indigo-700"
                                 />
                                 Preaching
                             </label>
@@ -192,14 +192,14 @@ const submit = () => {
                             id="bio"
                             v-model="form.bio"
                             rows="3"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                         />
                     </div>
 
-                    <div class="flex justify-end gap-3 border-t border-gray-100 pt-4">
+                    <div class="flex justify-end gap-3 border-t border-slate-200 pt-4">
                         <Link
                             :href="route('clergy.show', clergy.id)"
-                            class="rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 uppercase hover:bg-gray-50"
+                            class="rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 uppercase hover:bg-slate-100/80"
                         >
                             Cancel
                         </Link>

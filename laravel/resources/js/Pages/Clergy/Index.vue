@@ -1,14 +1,29 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import FilterBar from '@/Components/FilterBar.vue';
+import Pagination from '@/Components/Pagination.vue';
 import debounce from 'lodash/debounce';
 
 const props = defineProps({
     clergy: Object,
-    filters: Object,
-    statusOptions: Array,
-    ordinationTypeOptions: Array,
+    filters: {
+        type: Object,
+        default: () => ({}),
+    },
+    statusOptions: {
+        type: Array,
+        default: () => [],
+    },
+    ordinationTypeOptions: {
+        type: Array,
+        default: () => [],
+    },
+    organizations: {
+        type: Array,
+        default: () => [],
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
@@ -18,21 +33,72 @@ const props = defineProps({
 const search = ref(props.filters.search || '');
 const status = ref(props.filters.status || '');
 const ordinationType = ref(props.filters.ordination_type || '');
+const organizationId = ref(props.filters.organization_id ? String(props.filters.organization_id) : '');
+const sort = ref(props.filters.sort || 'recent');
+
+const sortOptions = [
+    { value: 'recent', label: 'Recently Added' },
+    { value: 'name_asc', label: 'Name (A–Z)' },
+    { value: 'name_desc', label: 'Name (Z–A)' },
+];
+
+const formatOrdinationType = (type) => {
+    const found = props.ordinationTypeOptions?.find((o) => o.value === type);
+    return found ? found.label : type || 'Unspecified';
+};
+
+const activeChips = computed(() => {
+    const chips = [];
+    if (ordinationType.value) {
+        chips.push({
+            key: 'ordination_type',
+            label: 'Order',
+            value: formatOrdinationType(ordinationType.value),
+        });
+    }
+    if (status.value) {
+        const found = props.statusOptions?.find((o) => o.value === status.value);
+        chips.push({ key: 'status', label: 'Status', value: found?.label || status.value });
+    }
+    if (organizationId.value) {
+        const org = props.organizations?.find((o) => String(o.id) === organizationId.value);
+        chips.push({ key: 'organization_id', label: 'Assigned To', value: org?.name || organizationId.value });
+    }
+    return chips;
+});
+
+const applyFilters = () => {
+    router.get(
+        route('clergy.index'),
+        {
+            search: search.value || undefined,
+            status: status.value || undefined,
+            ordination_type: ordinationType.value || undefined,
+            organization_id: organizationId.value || undefined,
+            sort: sort.value && sort.value !== 'recent' ? sort.value : undefined,
+        },
+        { preserveState: true, replace: true },
+    );
+};
 
 watch(
-    [search, status, ordinationType],
-    debounce(([searchVal, statusVal, typeVal]) => {
-        router.get(
-            route('clergy.index'),
-            {
-                search: searchVal || undefined,
-                status: statusVal || undefined,
-                ordination_type: typeVal || undefined,
-            },
-            { preserveState: true, replace: true },
-        );
-    }, 300),
+    [search, status, ordinationType, organizationId, sort],
+    debounce(() => applyFilters(), 250),
 );
+
+const removeFilter = (key) => {
+    if (key === 'ordination_type') ordinationType.value = '';
+    if (key === 'status') status.value = '';
+    if (key === 'organization_id') organizationId.value = '';
+};
+
+const clearAll = () => {
+    search.value = '';
+    status.value = '';
+    ordinationType.value = '';
+    organizationId.value = '';
+    sort.value = 'recent';
+};
 
 const deleteClergy = (id) => {
     if (confirm('Remove this clergy profile? The underlying contact record will remain.')) {
@@ -40,89 +106,117 @@ const deleteClergy = (id) => {
     }
 };
 
-const formatOrdinationType = (type) => {
-    const found = props.ordinationTypeOptions?.find((o) => o.value === type);
-    return found ? found.label : type || 'Unspecified';
-};
-
 const statusBadgeClass = (s) => {
     const map = {
-        active: 'bg-emerald-100 text-emerald-800',
-        retired: 'bg-blue-100 text-blue-800',
-        leave: 'bg-amber-100 text-amber-800',
-        suspended: 'bg-red-100 text-red-800',
-        deceased: 'bg-gray-200 text-gray-700',
+        active: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        retired: 'bg-blue-100 text-blue-800 border-blue-200',
+        leave: 'bg-amber-100 text-amber-800 border-amber-200',
+        suspended: 'bg-red-100 text-red-800 border-red-200',
+        deceased: 'bg-slate-200 text-slate-700 border-slate-300',
     };
-    return map[s] || 'bg-gray-100 text-gray-700';
+    return map[s] || 'bg-slate-100 text-slate-700 border-slate-200';
 };
 </script>
 
 <template>
     <AppLayout title="Clergy">
         <template #header>
-            <div class="flex items-center justify-between">
-                <h2 class="text-xl leading-tight font-semibold text-gray-800">Clergy Directory</h2>
-                <Link
-                    v-if="userPermissions.canCreate"
-                    :href="route('clergy.create')"
-                    class="inline-flex items-center rounded-md bg-gray-800 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase hover:bg-gray-700"
-                >
-                    Add Clergy
-                </Link>
+            <div class="flex flex-wrap items-center justify-between gap-4 py-1">
+                <div>
+                    <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">Clergy Directory</h2>
+                    <p class="mt-1 text-sm font-medium text-slate-600">
+                        Search and filter priests, deacons, bishops, and active assignments.
+                    </p>
+                </div>
             </div>
         </template>
 
-        <div class="py-10">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
-                    <div class="mb-6 flex flex-wrap gap-3">
-                        <input
-                            v-model="search"
-                            type="text"
-                            placeholder="Search clergy by name or email..."
-                            class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:w-64"
-                        />
-                        <select
-                            v-model="ordinationType"
-                            class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                        >
-                            <option value="">All Ordination Types</option>
-                            <option v-for="opt in ordinationTypeOptions" :key="opt.value" :value="opt.value">
-                                {{ opt.label }}
-                            </option>
-                        </select>
-                        <select
-                            v-model="status"
-                            class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                        >
-                            <option value="">All Statuses</option>
-                            <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
-                                {{ opt.label }}
-                            </option>
-                        </select>
-                    </div>
+        <div class="py-10 sm:py-12">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm">
+                    <FilterBar
+                        v-model="search"
+                        v-model:sort="sort"
+                        search-placeholder="Search clergy by name or email..."
+                        :sort-options="sortOptions"
+                        :active-chips="activeChips"
+                        :result-count="clergy.total"
+                        @remove-filter="removeFilter"
+                        @clear-all="clearAll"
+                    >
+                        <template #filters>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Order</label>
+                                <select
+                                    v-model="ordinationType"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All Ordination Types</option>
+                                    <option v-for="opt in ordinationTypeOptions" :key="opt.value" :value="opt.value">
+                                        {{ opt.label }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Status</label>
+                                <select
+                                    v-model="status"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All Statuses</option>
+                                    <option v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
+                                        {{ opt.label }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">
+                                    Assigned Organization
+                                </label>
+                                <select
+                                    v-model="organizationId"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">Any Organization</option>
+                                    <option v-for="org in organizations" :key="org.id" :value="String(org.id)">
+                                        {{ org.name }}
+                                    </option>
+                                </select>
+                            </div>
+                        </template>
+
+                        <template #actions>
+                            <Link
+                                v-if="userPermissions.canCreate"
+                                :href="route('clergy.create')"
+                                class="inline-flex items-center rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold tracking-wider text-white uppercase shadow-sm transition hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+                            >
+                                + Add Clergy
+                            </Link>
+                        </template>
+                    </FilterBar>
 
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
                                 <tr>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-700 uppercase"
                                     >
                                         Name
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-700 uppercase"
                                     >
                                         Order
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-700 uppercase"
                                     >
                                         Current Assignment
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-700 uppercase"
                                     >
                                         Status
                                     </th>
@@ -131,36 +225,38 @@ const statusBadgeClass = (s) => {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-200 bg-white">
-                                <tr v-for="member in clergy.data" :key="member.id" class="hover:bg-gray-50">
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr v-for="member in clergy.data" :key="member.id" class="hover:bg-slate-50">
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <Link
                                             :href="route('clergy.show', member.id)"
-                                            class="text-sm font-medium text-indigo-600 hover:text-indigo-900"
+                                            class="text-sm font-semibold text-indigo-700 hover:text-indigo-900 hover:underline"
                                         >
                                             {{ member.contact?.title ? `${member.contact.title} ` : '' }}
                                             {{ member.contact?.first_name }} {{ member.contact?.last_name }}
                                         </Link>
-                                        <div class="text-xs text-gray-500">{{ member.contact?.email || '—' }}</div>
+                                        <div class="mt-0.5 text-xs text-slate-600">
+                                            {{ member.contact?.email || '—' }}
+                                        </div>
                                     </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-600">
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-700">
                                         {{ formatOrdinationType(member.ordination_type) }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm text-gray-600">
+                                    <td class="px-6 py-4 text-sm text-slate-700">
                                         <div v-if="member.current_assignments?.length">
                                             <div v-for="assignment in member.current_assignments" :key="assignment.id">
-                                                <span class="font-medium text-gray-900">{{ assignment.role }}</span>
+                                                <span class="font-semibold text-slate-900">{{ assignment.role }}</span>
                                                 <span v-if="assignment.organization">
                                                     · {{ assignment.organization.name }}
                                                 </span>
                                             </div>
                                         </div>
-                                        <span v-else class="text-gray-400">No active assignment</span>
+                                        <span v-else class="text-slate-500">No active assignment</span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span
                                             :class="[
-                                                'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize',
+                                                'inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize',
                                                 statusBadgeClass(member.status),
                                             ]"
                                         >
@@ -170,34 +266,36 @@ const statusBadgeClass = (s) => {
                                     <td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
                                         <Link
                                             :href="route('clergy.show', member.id)"
-                                            class="mr-4 text-gray-600 hover:text-gray-900"
+                                            class="mr-4 text-slate-700 hover:text-slate-900 hover:underline"
                                         >
                                             View
                                         </Link>
                                         <Link
                                             v-if="userPermissions.canUpdate"
                                             :href="route('clergy.edit', member.id)"
-                                            class="mr-4 text-indigo-600 hover:text-indigo-900"
+                                            class="mr-4 text-indigo-700 hover:text-indigo-900 hover:underline"
                                         >
                                             Edit
                                         </Link>
                                         <button
                                             v-if="userPermissions.canDelete"
                                             @click="deleteClergy(member.id)"
-                                            class="text-red-600 hover:text-red-900"
+                                            class="text-red-700 hover:text-red-900 hover:underline"
                                         >
                                             Delete
                                         </button>
                                     </td>
                                 </tr>
                                 <tr v-if="clergy.data.length === 0">
-                                    <td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">
-                                        No clergy records found.
+                                    <td colspan="5" class="px-6 py-10 text-center text-sm text-slate-600">
+                                        No clergy records match your current filters.
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
+
+                    <Pagination :paginator="clergy" />
                 </div>
             </div>
         </div>

@@ -68,10 +68,10 @@ const submit = () => {
         <template #header>
             <div class="flex items-center justify-between">
                 <div>
-                    <Link :href="route('form-builder.index')" class="text-sm text-indigo-600 hover:text-indigo-800">
+                    <Link :href="route('form-builder.index')" class="text-sm text-indigo-700 hover:text-indigo-800">
                         ← Form Builder
                     </Link>
-                    <h2 class="mt-1 text-xl leading-tight font-semibold text-gray-800">Create Public Form</h2>
+                    <h2 class="mt-1 text-xl leading-tight font-semibold text-slate-800">Create Public Form</h2>
                 </div>
             </div>
         </template>
@@ -98,7 +98,7 @@ const submit = () => {
                             id="description"
                             v-model="form.description"
                             rows="3"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             placeholder="Instructions displayed at the top of the public form..."
                         />
                         <InputError :message="form.errors.description" class="mt-2" />
@@ -113,12 +113,12 @@ const submit = () => {
                                 :class="[
                                     'rounded-lg border p-4 text-left transition',
                                     form.entity_type === 'contact'
-                                        ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
-                                        : 'border-gray-200 hover:border-gray-300',
+                                        ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600'
+                                        : 'border-slate-300/80 hover:border-gray-300',
                                 ]"
                             >
-                                <div class="font-semibold text-gray-900">Contact</div>
-                                <div class="mt-0.5 text-xs text-gray-500">
+                                <div class="font-semibold text-slate-900">Contact</div>
+                                <div class="mt-0.5 text-xs text-slate-600">
                                     Clergy, staff, ministry leaders, or parishioners
                                 </div>
                             </button>
@@ -128,73 +128,73 @@ const submit = () => {
                                 :class="[
                                     'rounded-lg border p-4 text-left transition',
                                     form.entity_type === 'organization'
-                                        ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
-                                        : 'border-gray-200 hover:border-gray-300',
+                                        ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600'
+                                        : 'border-slate-300/80 hover:border-gray-300',
                                 ]"
                             >
-                                <div class="font-semibold text-gray-900">Organization</div>
-                                <div class="mt-0.5 text-xs text-gray-500">Parishes, schools, and diocesan offices</div>
+                                <div class="font-semibold text-slate-900">Organization</div>
+                                <div class="mt-0.5 text-xs text-slate-600">Parishes, schools, and diocesan offices</div>
                             </button>
                         </div>
                     </div>
 
                     <div>
                         <InputLabel value="Fields to Collect *" />
-                        <p class="mt-1 text-xs text-gray-500">
+                        <p class="mt-1 text-xs text-slate-600">
                             Respondents always provide their name and email. Select additional fields to include:
                         </p>
 
                         <div class="mt-3 space-y-4">
                             <div>
-                                <div class="mb-2 text-xs font-semibold tracking-wider text-gray-500 uppercase">
+                                <div class="mb-2 text-xs font-semibold tracking-wider text-slate-600 uppercase">
                                     Standard Fields
                                 </div>
                                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     <label
                                         v-for="field in standardFieldOptions"
                                         :key="field.key"
-                                        class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
+                                        class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300/80 p-3 hover:bg-slate-100/80"
                                     >
                                         <input
                                             type="checkbox"
                                             :checked="form.fields.includes(field.key)"
                                             @change="toggleField(field.key)"
-                                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                            class="rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
                                         />
-                                        <span class="text-sm font-medium text-gray-800">{{ field.label }}</span>
+                                        <span class="text-sm font-medium text-slate-800">{{ field.label }}</span>
                                     </label>
                                 </div>
                             </div>
 
                             <div v-if="availableCustomFields.length > 0">
-                                <div class="mb-2 text-xs font-semibold tracking-wider text-gray-500 uppercase">
+                                <div class="mb-2 text-xs font-semibold tracking-wider text-slate-600 uppercase">
                                     Custom Fields
                                 </div>
                                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                     <label
                                         v-for="field in availableCustomFields"
                                         :key="field.key"
-                                        class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 p-3 hover:bg-gray-50"
+                                        class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300/80 p-3 hover:bg-slate-100/80"
                                     >
                                         <input
                                             type="checkbox"
                                             :checked="form.fields.includes(field.key)"
                                             @change="toggleField(field.key)"
-                                            class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                            class="rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
                                         />
                                         <div class="min-w-0">
-                                            <div class="truncate text-sm font-medium text-gray-800">
+                                            <div class="truncate text-sm font-medium text-slate-800">
                                                 {{ field.label }}
                                             </div>
-                                            <div class="text-xs text-gray-500 capitalize">{{ field.type }}</div>
+                                            <div class="text-xs text-slate-600 capitalize">{{ field.type }}</div>
                                         </div>
                                     </label>
                                 </div>
                             </div>
 
-                            <p v-else class="text-xs text-gray-500">
+                            <p v-else class="text-xs text-slate-600">
                                 No custom fields defined for {{ form.entity_type }}s yet. You can add them under
-                                <Link :href="route('custom-fields.index')" class="text-indigo-600 hover:underline">
+                                <Link :href="route('custom-fields.index')" class="text-indigo-700 hover:underline">
                                     Custom Fields</Link
                                 >.
                             </p>
@@ -214,10 +214,10 @@ const submit = () => {
                         <InputError :message="form.errors.expires_at" class="mt-2" />
                     </div>
 
-                    <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-4">
+                    <div class="flex items-center justify-end gap-3 border-t border-slate-200 pt-4">
                         <Link
                             :href="route('form-builder.index')"
-                            class="rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold tracking-wider text-gray-700 uppercase hover:bg-gray-50"
+                            class="rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold tracking-wider text-slate-700 uppercase hover:bg-slate-100/80"
                         >
                             Cancel
                         </Link>

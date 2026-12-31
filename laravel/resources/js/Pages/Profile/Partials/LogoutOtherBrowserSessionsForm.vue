@@ -49,7 +49,7 @@ const closeModal = () => {
         <template #description> Manage and log out your active sessions on other browsers and devices. </template>
 
         <template #content>
-            <div class="max-w-xl text-sm text-gray-600">
+            <div class="max-w-xl text-sm text-slate-700">
                 If necessary, you may log out of all of your other browser sessions across all of your devices. Some of
                 your recent sessions are listed below; however, this list may not be exhaustive. If you feel your
                 account has been compromised, you should also update your password.
@@ -61,7 +61,7 @@ const closeModal = () => {
                     <div>
                         <svg
                             v-if="session.agent.is_desktop"
-                            class="size-8 text-gray-500"
+                            class="size-8 text-slate-600"
                             xmlns="http://www.w3.org/2000/svg"
                             fill="none"
                             viewBox="0 0 24 24"
@@ -77,7 +77,7 @@ const closeModal = () => {
 
                         <svg
                             v-else
-                            class="size-8 text-gray-500"
+                            class="size-8 text-slate-600"
                             xmlns="http://www.w3.org/2000/svg"
                             fill="none"
                             viewBox="0 0 24 24"
@@ -93,13 +93,13 @@ const closeModal = () => {
                     </div>
 
                     <div class="ms-3">
-                        <div class="text-sm text-gray-600">
+                        <div class="text-sm text-slate-700">
                             {{ session.agent.platform ? session.agent.platform : 'Unknown' }} -
                             {{ session.agent.browser ? session.agent.browser : 'Unknown' }}
                         </div>
 
                         <div>
-                            <div class="text-xs text-gray-500">
+                            <div class="text-xs text-slate-600">
                                 {{ session.ip_address }},
 
                                 <span v-if="session.is_current_device" class="font-semibold text-green-500"

@@ -1,0 +1,145 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\ImportBatch;
+use App\Models\ImportRow;
+use App\Services\DataImportService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use RuntimeException;
+
+class ImportController extends Controller
+{
+    public function __construct(private readonly DataImportService $importService) {}
+
+    public function index(Request $request): Response
+    {
+        $team = $request->user()->currentTeam;
+
+        return Inertia::render('Imports/Index', [
+            'batches' => ImportBatch::query()
+                ->with('creator:id,name')
+                ->latest()
+                ->limit(25)
+                ->get(),
+            'aiEnabled' => ! empty(config('services.gemini.api_key')),
+            'userPermissions' => [
+                'canCreate' => $team ? $request->user()->hasTeamPermission($team, 'create') : false,
+                'canDelete' => $team ? $request->user()->hasTeamPermission($team, 'delete') : false,
+            ],
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $team = $request->user()->currentTeam;
+        abort_unless($team && $request->user()->hasTeamPermission($team, 'create'), 403);
+
+        $validated = $request->validate([
+            'entity_type' => ['required', Rule::in(ImportBatch::ENTITY_TYPES)],
+            'source_type' => ['required', Rule::in(['csv', 'paste'])],
+            'file' => ['required_if:source_type,csv', 'nullable', 'file', 'mimes:csv,txt,xlsx', 'max:10240'],
+            'text' => ['required_if:source_type,paste', 'nullable', 'string', 'max:50000'],
+        ]);
+
+        try {
+            $batch = $validated['source_type'] === 'csv'
+                ? $this->importService->stageCsvUpload(
+                    $request->file('file'),
+                    $validated['entity_type'],
+                    $request->user()->id,
+                    $team->jurisdiction_id,
+                )
+                : $this->importService->stageTextImport(
+                    (string) $validated['text'],
+                    $validated['entity_type'],
+                    $request->user()->id,
+                    $team->jurisdiction_id,
+                    'paste',
+                );
+        } catch (RuntimeException $e) {
+            return redirect()->back()->withErrors(['file' => $e->getMessage()]);
+        }
+
+        return redirect()->route('imports.show', $batch)
+            ->with('success', "Staged {$batch->total_rows} rows for review.");
+    }
+
+    public function show(Request $request, ImportBatch $batch): Response
+    {
+        $team = $request->user()->currentTeam;
+        $batch->load(['creator:id,name', 'rows']);
+
+        return Inertia::render('Imports/Show', [
+            'batch' => $batch,
+            'userPermissions' => [
+                'canUpdate' => $team ? $request->user()->hasTeamPermission($team, 'update') : false,
+                'canDelete' => $team ? $request->user()->hasTeamPermission($team, 'delete') : false,
+            ],
+        ]);
+    }
+
+    public function updateRow(Request $request, ImportBatch $batch, ImportRow $row): RedirectResponse
+    {
+        $team = $request->user()->currentTeam;
+        abort_unless($team && $request->user()->hasTeamPermission($team, 'update'), 403);
+        abort_unless($row->import_batch_id === $batch->id, 404);
+        abort_if($batch->status === ImportBatch::STATUS_COMMITTED, 422, 'Committed batches cannot be edited.');
+
+        $validated = $request->validate([
+            'status' => ['sometimes', Rule::in([ImportRow::STATUS_READY, ImportRow::STATUS_SKIPPED])],
+            'mapped_data' => ['sometimes', 'array'],
+        ]);
+
+        if (isset($validated['mapped_data'])) {
+            $row->mapped_data = $validated['mapped_data'];
+            if (! isset($validated['status'])) {
+                [$status, $duplicateId, $issues] = $this->importService->evaluateRow(
+                    $validated['mapped_data'],
+                    $batch->entity_type,
+                    $team->jurisdiction_id,
+                );
+                $row->status = $status;
+                $row->duplicate_match_id = $duplicateId;
+                $row->issues = $issues ?: null;
+            }
+        }
+
+        if (isset($validated['status'])) {
+            $row->status = $validated['status'];
+        }
+
+        $row->save();
+        $batch->refreshCounts();
+
+        return redirect()->back()->with('success', 'Row updated.');
+    }
+
+    public function commit(Request $request, ImportBatch $batch): RedirectResponse
+    {
+        $team = $request->user()->currentTeam;
+        abort_unless($team && $request->user()->hasTeamPermission($team, 'create'), 403);
+        abort_if($batch->status === ImportBatch::STATUS_COMMITTED, 422, 'Batch already committed.');
+
+        $imported = $this->importService->commitBatch($batch, $team->jurisdiction_id);
+
+        return redirect()->route('imports.show', $batch)
+            ->with('success', "Imported {$imported} records into your diocese directory.");
+    }
+
+    public function destroy(Request $request, ImportBatch $batch): RedirectResponse
+    {
+        $team = $request->user()->currentTeam;
+        abort_unless($team && $request->user()->hasTeamPermission($team, 'delete'), 403);
+        abort_if($batch->status === ImportBatch::STATUS_COMMITTED, 422, 'Committed batches cannot be deleted.');
+
+        $batch->delete();
+
+        return redirect()->route('imports.index')
+            ->with('success', 'Draft import batch discarded.');
+    }
+}

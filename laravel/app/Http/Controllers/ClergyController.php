@@ -20,7 +20,9 @@ class ClergyController extends Controller
     {
         $this->authorize('viewAny', Clergy::class);
 
-        $clergy = Clergy::query()
+        $sort = $request->input('sort', 'recent');
+
+        $query = Clergy::query()
             ->whereHas('contact')
             ->with([
                 'contact:id,first_name,last_name,title,email,phone,role',
@@ -32,21 +34,32 @@ class ClergyController extends Controller
                     $contactQuery->where(function ($sub) use ($pattern) {
                         $sub->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
                             ->orWhereRaw('LOWER(last_name) LIKE ?', [$pattern])
-                            ->orWhereRaw('LOWER(email) LIKE ?', [$pattern]);
+                            ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$pattern]);
                     });
                 });
             })
             ->when($request->input('status'), fn ($query, $status) => $query->where('status', $status))
             ->when($request->input('ordination_type'), fn ($query, $type) => $query->where('ordination_type', $type))
-            ->orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+            ->when($request->input('organization_id'), function ($query, $orgId) {
+                $query->whereHas('currentAssignments', fn ($aq) => $aq->where('organization_id', $orgId));
+            });
+
+        if ($sort === 'name_asc' || $sort === 'name_desc') {
+            $direction = $sort === 'name_desc' ? 'desc' : 'asc';
+            $query->join('contacts', 'clergy.contact_id', '=', 'contacts.id')
+                ->select('clergy.*')
+                ->orderBy('contacts.last_name', $direction)
+                ->orderBy('contacts.first_name', $direction);
+        } else {
+            $query->orderByDesc('clergy.created_at');
+        }
 
         return Inertia::render('Clergy/Index', [
-            'clergy' => $clergy,
-            'filters' => $request->only(['search', 'status', 'ordination_type']),
+            'clergy' => $query->paginate(15)->withQueryString(),
+            'filters' => $request->only(['search', 'status', 'ordination_type', 'organization_id', 'sort']),
             'statusOptions' => $this->statusOptions(),
             'ordinationTypeOptions' => $this->ordinationTypeOptions(),
+            'organizations' => Organization::query()->orderBy('name')->get(['id', 'name']),
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }
@@ -190,6 +203,11 @@ class ClergyController extends Controller
                 ClergyAssignment::ROLE_CHAPLAIN,
                 ClergyAssignment::ROLE_RECTOR,
             ],
+            'activities' => $clergy->activities()
+                ->with(['creator:id,name', 'assignee:id,name'])
+                ->timelineOrder()
+                ->get()
+                ->map(fn ($a) => $a->toTimelineArray()),
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }

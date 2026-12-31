@@ -37,33 +37,33 @@ const logout = () => {
 
         <Banner />
 
-        <div class="min-h-screen bg-gray-100">
+        <div class="min-h-screen bg-slate-100">
             <!-- Demo mode banner -->
             <div
                 v-if="$page.props.demoMode"
-                class="bg-indigo-700 px-4 py-1.5 text-center text-xs font-medium text-white"
+                class="bg-indigo-800 px-4 py-1.5 text-center text-xs font-medium text-white"
             >
                 Public Demo Environment — Sample data for the fictional Diocese of St. Jude resets automatically on each
                 deployment.
             </div>
 
-            <nav class="border-b border-gray-200 bg-white">
+            <nav class="border-b border-slate-300/80 bg-white shadow-sm">
                 <!-- Primary Navigation Menu -->
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between">
                         <div class="flex">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
-                                <Link :href="route('dashboard')" class="flex items-center gap-2">
+                                <Link :href="route('dashboard')" class="flex items-center gap-2.5">
                                     <ApplicationMark class="block h-8 w-auto" />
-                                    <span class="hidden text-sm font-bold tracking-tight text-gray-900 md:inline">
+                                    <span class="hidden text-sm font-bold tracking-tight text-slate-900 md:inline">
                                         DRM Catholic
                                     </span>
                                 </Link>
                             </div>
 
                             <!-- Navigation Links -->
-                            <div class="hidden space-x-5 sm:-my-px sm:ms-8 sm:flex">
+                            <div class="hidden items-center space-x-6 sm:-my-px sm:ms-8 sm:flex">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
                                     Dashboard
                                 </NavLink>
@@ -79,21 +79,6 @@ const logout = () => {
                                 <NavLink :href="route('clergy.index')" :active="route().current('clergy.*')">
                                     Clergy
                                 </NavLink>
-                                <NavLink
-                                    :href="route('jurisdictions.index')"
-                                    :active="route().current('jurisdictions.*')"
-                                >
-                                    Dioceses
-                                </NavLink>
-                                <NavLink :href="route('roles.index')" :active="route().current('roles.*')">
-                                    Roles
-                                </NavLink>
-                                <NavLink
-                                    :href="route('verifications.index')"
-                                    :active="route().current('verifications.*')"
-                                >
-                                    Verify
-                                </NavLink>
                                 <NavLink :href="route('calendar')" :active="route().current('calendar')">
                                     Calendar
                                 </NavLink>
@@ -103,18 +88,65 @@ const logout = () => {
                                 >
                                     Forms
                                 </NavLink>
-                                <NavLink
-                                    :href="route('entity-types.index')"
-                                    :active="route().current('entity-types.*')"
-                                >
-                                    Types
-                                </NavLink>
-                                <NavLink
-                                    :href="route('custom-fields.index')"
-                                    :active="route().current('custom-fields.*')"
-                                >
-                                    Fields
-                                </NavLink>
+
+                                <!-- Grouped Administration Menu -->
+                                <div class="relative flex h-full items-center">
+                                    <Dropdown align="left" width="48">
+                                        <template #trigger>
+                                            <button
+                                                type="button"
+                                                :class="[
+                                                    'inline-flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
+                                                    route().current('jurisdictions.*') ||
+                                                    route().current('roles.*') ||
+                                                    route().current('verifications.*') ||
+                                                    route().current('imports.*') ||
+                                                    route().current('entity-types.*') ||
+                                                    route().current('custom-fields.*')
+                                                        ? 'bg-indigo-50 text-indigo-800'
+                                                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
+                                                ]"
+                                            >
+                                                Admin
+                                                <svg
+                                                    class="ms-1 size-4"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    fill="none"
+                                                    viewBox="0 0 24 24"
+                                                    stroke-width="1.75"
+                                                    stroke="currentColor"
+                                                >
+                                                    <path
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        d="M19.5 8.25l-7.5 7.5-7.5-7.5"
+                                                    />
+                                                </svg>
+                                            </button>
+                                        </template>
+
+                                        <template #content>
+                                            <div class="block px-4 py-2 text-xs font-semibold text-slate-500">
+                                                Directory &amp; Schema
+                                            </div>
+                                            <DropdownLink :href="route('jurisdictions.index')">Dioceses</DropdownLink>
+                                            <DropdownLink :href="route('roles.index')">Roles</DropdownLink>
+                                            <DropdownLink :href="route('verifications.index')">
+                                                Verify Websites
+                                            </DropdownLink>
+                                            <DropdownLink :href="route('imports.index')">
+                                                Import Data
+                                            </DropdownLink>
+                                            <div class="border-t border-slate-200" />
+                                            <DropdownLink :href="route('entity-types.index')">
+                                                Entity Types
+                                            </DropdownLink>
+                                            <DropdownLink :href="route('custom-fields.index')">
+                                                Custom Fields
+                                            </DropdownLink>
+                                        </template>
+                                    </Dropdown>
+                                </div>
                             </div>
                         </div>
 
@@ -126,7 +158,7 @@ const logout = () => {
                                         <span class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm leading-4 font-medium text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:bg-gray-50 focus:outline-none active:bg-gray-50"
+                                                class="inline-flex items-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm leading-4 font-medium text-slate-700 transition duration-150 ease-in-out hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:bg-slate-50 focus:outline-none"
                                             >
                                                 {{ $page.props.auth.user.current_team.name }}
 
@@ -223,7 +255,7 @@ const logout = () => {
                                         <span v-else class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm leading-4 font-medium text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:bg-gray-50 focus:outline-none active:bg-gray-50"
+                                                class="inline-flex items-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm leading-4 font-medium text-slate-700 transition duration-150 ease-in-out hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:bg-slate-50 focus:outline-none"
                                             >
                                                 {{ $page.props.auth.user.name }}
 
@@ -330,18 +362,44 @@ const logout = () => {
                         >
                             Forms
                         </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            :href="route('entity-types.index')"
-                            :active="route().current('entity-types.*')"
-                        >
-                            Entity Types
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            :href="route('custom-fields.index')"
-                            :active="route().current('custom-fields.*')"
-                        >
-                            Custom Fields
-                        </ResponsiveNavLink>
+                        <div class="border-t border-slate-200 pt-2 pb-1">
+                            <div class="px-4 py-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                Admin
+                            </div>
+                            <ResponsiveNavLink
+                                :href="route('jurisdictions.index')"
+                                :active="route().current('jurisdictions.*')"
+                            >
+                                Dioceses
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('roles.index')" :active="route().current('roles.*')">
+                                Roles
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink
+                                :href="route('verifications.index')"
+                                :active="route().current('verifications.*')"
+                            >
+                                Verify Websites
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink
+                                :href="route('imports.index')"
+                                :active="route().current('imports.*')"
+                            >
+                                Import Data
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink
+                                :href="route('entity-types.index')"
+                                :active="route().current('entity-types.*')"
+                            >
+                                Entity Types
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink
+                                :href="route('custom-fields.index')"
+                                :active="route().current('custom-fields.*')"
+                            >
+                                Custom Fields
+                            </ResponsiveNavLink>
+                        </div>
                     </div>
 
                     <!-- Responsive Settings Options -->
@@ -439,7 +497,7 @@ const logout = () => {
             </nav>
 
             <!-- Page Heading -->
-            <header v-if="$slots.header" class="bg-white shadow">
+            <header v-if="$slots.header" class="border-b border-slate-300/80 bg-white shadow-sm">
                 <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
                     <slot name="header" />
                 </div>

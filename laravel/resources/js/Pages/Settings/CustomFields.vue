@@ -53,7 +53,7 @@ const deleteField = (id) => {
 <template>
     <AppLayout title="Custom Fields">
         <template #header>
-            <h2 class="text-xl leading-tight font-semibold text-gray-800">Custom Fields</h2>
+            <h2 class="text-xl leading-tight font-semibold text-slate-800">Custom Fields</h2>
         </template>
 
         <div class="py-12">
@@ -85,7 +85,7 @@ const deleteField = (id) => {
                             <select
                                 id="entity_type"
                                 v-model="form.entity_type"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             >
                                 <option value="contact">Contact</option>
                                 <option value="organization">Organization</option>
@@ -99,7 +99,7 @@ const deleteField = (id) => {
                             <select
                                 id="type"
                                 v-model="form.type"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             >
                                 <option value="text">Text</option>
                                 <option value="textarea">Textarea (Long Text)</option>
@@ -133,7 +133,7 @@ const deleteField = (id) => {
                         <div class="col-span-6">
                             <label class="flex items-center">
                                 <Checkbox v-model:checked="form.required" name="required" />
-                                <span class="ml-2 text-sm text-gray-600">Required field</span>
+                                <span class="ml-2 text-sm text-slate-700">Required field</span>
                             </label>
                         </div>
                     </template>
@@ -149,34 +149,34 @@ const deleteField = (id) => {
 
                 <!-- List Existing Fields -->
                 <div class="overflow-hidden bg-white p-6 shadow-xl sm:rounded-lg">
-                    <h3 class="mb-4 text-lg font-medium text-gray-900">Existing Fields</h3>
+                    <h3 class="mb-4 text-lg font-medium text-slate-900">Existing Fields</h3>
 
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
                                 <tr>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Label
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Key
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Entity
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Type
                                     </th>
                                     <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
                                         Required
                                     </th>
@@ -185,26 +185,26 @@ const deleteField = (id) => {
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-200 bg-white">
+                            <tbody class="divide-y divide-slate-200 bg-white">
                                 <tr v-for="field in customFields" :key="field.id">
-                                    <td class="px-6 py-4 text-sm font-medium whitespace-nowrap text-gray-900">
+                                    <td class="px-6 py-4 text-sm font-medium whitespace-nowrap text-slate-900">
                                         {{ field.label }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">{{ field.key }}</td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500 capitalize">
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">{{ field.key }}</td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600 capitalize">
                                         {{ field.entity_type }}
                                     </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">{{ field.type }}</td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">{{ field.type }}</td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
                                         <span v-if="field.required" class="font-bold text-green-600">Yes</span>
-                                        <span v-else class="text-gray-400">No</span>
+                                        <span v-else class="text-slate-500">No</span>
                                     </td>
                                     <td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
                                         <DangerButton @click="deleteField(field.id)"> Delete </DangerButton>
                                     </td>
                                 </tr>
                                 <tr v-if="customFields.length === 0">
-                                    <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">
+                                    <td colspan="5" class="px-6 py-4 text-center text-sm text-slate-600">
                                         No custom fields defined.
                                     </td>
                                 </tr>

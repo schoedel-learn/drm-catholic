@@ -38,6 +38,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'demoMode' => (bool) config('demo.enabled'),
+            'tenantLogoUrl' => fn () => $request->user()?->currentTeam?->logo_url,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

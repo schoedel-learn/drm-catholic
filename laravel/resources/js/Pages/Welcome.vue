@@ -67,7 +67,13 @@ onMounted(() => {
                 <div class="flex h-20 items-center justify-between">
                     <!-- Logo -->
                     <a href="/" class="group flex items-center gap-3" aria-label="Catholic.Work Home">
-                        <img src="/images/logo.png" alt="Catholic.Work" class="h-8 w-8" />
+                        <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+                            <img
+                                src="/images/drm-catholic-logo.png"
+                                alt="Catholic.Work"
+                                class="h-full w-full object-contain"
+                            />
+                        </span>
                         <span class="text-lg font-bold tracking-tight text-white">Catholic.Work</span>
                     </a>
 

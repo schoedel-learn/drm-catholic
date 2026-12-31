@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class Clergy extends Model
 {
@@ -95,6 +96,14 @@ class Clergy extends Model
     public function assignmentHistory(): HasMany
     {
         return $this->assignments()->orderByDesc('start_date');
+    }
+
+    /**
+     * Activity timeline entries (notes, calls, emails, meetings, visits, tasks)
+     */
+    public function activities(): MorphMany
+    {
+        return $this->morphMany(Activity::class, 'subject');
     }
 
     /**

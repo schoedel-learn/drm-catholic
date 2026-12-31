@@ -11,10 +11,10 @@ defineProps({
     <AppLayout title="Form Builder">
         <template #header>
             <div class="flex items-center justify-between">
-                <h2 class="text-xl leading-tight font-semibold text-gray-800">Form Builder</h2>
+                <h2 class="text-xl leading-tight font-semibold text-slate-800">Form Builder</h2>
                 <Link
                     :href="route('form-builder.create')"
-                    class="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-indigo-700"
+                    class="inline-flex items-center rounded-md border border-transparent bg-indigo-700 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-indigo-800"
                 >
                     Create Form
                 </Link>
@@ -27,7 +27,7 @@ defineProps({
                     v-if="forms.length === 0"
                     class="overflow-hidden bg-white p-12 text-center shadow-sm sm:rounded-lg"
                 >
-                    <div class="mb-4 text-gray-400">
+                    <div class="mb-4 text-slate-500">
                         <svg class="mx-auto h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path
                                 stroke-linecap="round"
@@ -37,54 +37,54 @@ defineProps({
                             />
                         </svg>
                     </div>
-                    <h3 class="mb-2 text-lg font-medium text-gray-900">No forms yet</h3>
-                    <p class="mb-6 text-gray-500">
+                    <h3 class="mb-2 text-lg font-medium text-slate-900">No forms yet</h3>
+                    <p class="mb-6 text-slate-600">
                         Create your first public form to collect data from contacts or parishes.
                     </p>
                     <Link
                         :href="route('form-builder.create')"
-                        class="inline-flex items-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase hover:bg-indigo-700"
+                        class="inline-flex items-center rounded-md border border-transparent bg-indigo-700 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase hover:bg-indigo-800"
                     >
                         Create Your First Form
                     </Link>
                 </div>
 
                 <div v-else class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
+                    <table class="min-w-full divide-y divide-slate-200">
+                        <thead class="bg-slate-50">
                             <tr>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                 >
                                     Form
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                 >
                                     Type
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                 >
                                     Responses
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                 >
                                     Status
                                 </th>
                                 <th
-                                    class="px-6 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase"
+                                    class="px-6 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase"
                                 >
                                     Actions
                                 </th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-200 bg-white">
+                        <tbody class="divide-y divide-slate-200 bg-white">
                             <tr v-for="form in forms" :key="form.id">
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="font-medium text-gray-900">{{ form.name }}</div>
-                                    <div class="text-sm text-gray-500">
+                                    <div class="font-medium text-slate-900">{{ form.name }}</div>
+                                    <div class="text-sm text-slate-600">
                                         {{ form.description?.substring(0, 50)
                                         }}{{ form.description?.length > 50 ? '...' : '' }}
                                     </div>
@@ -101,7 +101,7 @@ defineProps({
                                         {{ form.entity_type }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500">
+                                <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
                                     {{ form.submissions_count }} responses
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
@@ -113,7 +113,7 @@ defineProps({
                                     </span>
                                     <span
                                         v-else
-                                        class="inline-flex rounded-full bg-gray-100 px-2 text-xs leading-5 font-semibold text-gray-800"
+                                        class="inline-flex rounded-full bg-slate-100 px-2 text-xs leading-5 font-semibold text-slate-800"
                                     >
                                         Inactive
                                     </span>
@@ -121,7 +121,7 @@ defineProps({
                                 <td class="space-x-3 px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
                                     <Link
                                         :href="route('form-builder.show', form.id)"
-                                        class="text-indigo-600 hover:text-indigo-900"
+                                        class="text-indigo-700 hover:text-indigo-900"
                                         >View</Link
                                     >
                                     <button
@@ -130,7 +130,7 @@ defineProps({
                                                 `${window.location.origin}/forms/${form.token}`,
                                             )
                                         "
-                                        class="text-gray-600 hover:text-gray-900"
+                                        class="text-slate-700 hover:text-gray-900"
                                     >
                                         Copy Link
                                     </button>

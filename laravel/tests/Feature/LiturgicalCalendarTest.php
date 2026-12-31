@@ -123,6 +123,30 @@ class LiturgicalCalendarTest extends TestCase
         $response->assertUnauthorized();
     }
 
+    public function test_seeded_2027_and_2028_through_easter_octave_data_files_are_complete(): void
+    {
+        $dataDir = database_path('seeders/data');
+        $events2027 = json_decode(file_get_contents($dataDir.'/liturgical_2027.json'), true);
+        $events2028 = json_decode(file_get_contents($dataDir.'/liturgical_2028.json'), true);
+
+        $this->assertCount(364, $events2027);
+        $this->assertSame('2026-11-29', $events2027[0]['date']);
+        $this->assertSame('2027-11-27', $events2027[count($events2027) - 1]['date']);
+
+        $this->assertCount(148, $events2028);
+        $this->assertSame('2027-11-28', $events2028[0]['date']);
+        $this->assertSame('2028-04-23', $events2028[count($events2028) - 1]['date']);
+
+        $byDate2028 = collect($events2028)->keyBy('date');
+        $this->assertSame('2028-02-29', $byDate2028['2028-02-29']['date']);
+        $this->assertSame('Ash Wednesday', $byDate2028['2028-03-01']['title']);
+        $this->assertStringContainsString('SAINT JOSEPH', $byDate2028['2028-03-20']['title']);
+        $this->assertStringContainsString('EASTER SUNDAY', $byDate2028['2028-04-16']['title']);
+        $this->assertStringContainsString('Divine Mercy Sunday', $byDate2028['2028-04-23']['title']);
+        $this->assertFalse($byDate2028['2028-01-01']['metadata']['holy_day_of_obligation']);
+        $this->assertTrue($byDate2028['2027-12-08']['metadata']['us_proper_calendar']);
+    }
+
     /**
      * Create a test user.
      */

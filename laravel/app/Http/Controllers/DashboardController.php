@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\CalendarEvent;
 use App\Models\Clergy;
 use App\Models\Contact;
@@ -37,6 +38,9 @@ class DashboardController extends Controller
         ];
 
         $todayEvent = LiturgicalCalendarEvent::getToday();
+        $upcomingLiturgy = LiturgicalCalendarEvent::getUpcoming(3)
+            ->map(fn (LiturgicalCalendarEvent $event) => $event->toTodayCard())
+            ->values();
 
         $upcomingEvents = CalendarEvent::query()
             ->upcoming(5)
@@ -51,6 +55,38 @@ class DashboardController extends Controller
                 'color' => $event->color ?? (CalendarEvent::CATEGORY_COLORS[$event->category] ?? '#4F46E5'),
             ]);
 
+        $openTasks = Activity::query()
+            ->with(['subject', 'assignee:id,name'])
+            ->openTasks()
+            ->limit(6)
+            ->get()
+            ->map(function (Activity $task) {
+                $subject = $task->subject;
+                $subjectLabel = 'Constituent';
+                $subjectUrl = null;
+
+                if ($subject instanceof Contact) {
+                    $subjectLabel = trim(($subject->title ? "{$subject->title} " : '')."{$subject->first_name} {$subject->last_name}");
+                    $subjectUrl = route('contacts.show', $subject->id);
+                } elseif ($subject instanceof Organization) {
+                    $subjectLabel = $subject->name;
+                    $subjectUrl = route('organizations.show', $subject->id);
+                } elseif ($subject instanceof Clergy) {
+                    $subject->loadMissing('contact:id,title,first_name,last_name');
+                    $subjectLabel = trim(($subject->contact?->title ? "{$subject->contact->title} " : '')."{$subject->contact?->first_name} {$subject->contact?->last_name}");
+                    $subjectUrl = route('clergy.show', $subject->id);
+                }
+
+                return [
+                    'id' => $task->id,
+                    'title' => $task->title ?: $task->body,
+                    'due_at' => $task->due_at?->toIso8601String(),
+                    'is_overdue' => $task->due_at !== null && $task->due_at->isPast(),
+                    'subject_label' => $subjectLabel,
+                    'subject_url' => $subjectUrl,
+                ];
+            });
+
         return Inertia::render('Dashboard', [
             'diocese' => $jurisdiction ? [
                 'name' => $jurisdiction->name,
@@ -60,7 +96,9 @@ class DashboardController extends Controller
             ] : null,
             'metrics' => $metrics,
             'todayLiturgy' => $todayEvent ? $todayEvent->toTodayCard() : null,
+            'upcomingLiturgy' => $upcomingLiturgy,
             'upcomingEvents' => $upcomingEvents,
+            'openTasks' => $openTasks,
         ]);
     }
 }

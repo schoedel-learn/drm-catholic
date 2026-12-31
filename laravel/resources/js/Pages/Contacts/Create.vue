@@ -41,7 +41,7 @@ const submit = () => {
 <template>
     <AppLayout title="Add Contact">
         <template #header>
-            <h2 class="text-xl leading-tight font-semibold text-gray-800">Add New Contact</h2>
+            <h2 class="text-xl leading-tight font-semibold text-slate-800">Add New Contact</h2>
         </template>
 
         <div class="py-12">
@@ -137,7 +137,7 @@ const submit = () => {
                             <select
                                 id="organization_id"
                                 v-model="form.organization_id"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             >
                                 <option value="">Unassigned</option>
                                 <option v-for="org in organizations" :key="org.id" :value="org.id">
@@ -154,7 +154,7 @@ const submit = () => {
                                 id="notes"
                                 v-model="form.notes"
                                 rows="3"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             />
                             <InputError :message="form.errors.notes" class="mt-2" />
                         </div>
@@ -178,7 +178,7 @@ const submit = () => {
                                 v-else-if="field.type === 'textarea'"
                                 :id="field.key"
                                 v-model="form.custom_data[field.key]"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 rows="3"
                                 :required="field.required"
                             ></textarea>
@@ -237,14 +237,14 @@ const submit = () => {
                             <!-- Currency Input -->
                             <div v-else-if="field.type === 'currency'" class="relative mt-1 rounded-md shadow-sm">
                                 <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                                    <span class="text-gray-500 sm:text-sm">$</span>
+                                    <span class="text-slate-600 sm:text-sm">$</span>
                                 </div>
                                 <input
                                     :id="field.key"
                                     v-model="form.custom_data[field.key]"
                                     type="number"
                                     step="0.01"
-                                    class="block w-full rounded-md border-gray-300 pl-7 focus:border-indigo-500 focus:ring-indigo-500"
+                                    class="block w-full rounded-md border-slate-300 pl-7 focus:border-indigo-600 focus:ring-indigo-600"
                                     :required="field.required"
                                 />
                             </div>
@@ -256,9 +256,9 @@ const submit = () => {
                                         type="checkbox"
                                         :id="field.key"
                                         v-model="form.custom_data[field.key]"
-                                        class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                                        class="rounded border-slate-300 text-indigo-700 shadow-sm focus:ring-indigo-600"
                                     />
-                                    <span class="ml-2 text-sm text-gray-600">Yes</span>
+                                    <span class="ml-2 text-sm text-slate-700">Yes</span>
                                 </label>
                             </div>
 
@@ -267,7 +267,7 @@ const submit = () => {
                                 v-else-if="field.type === 'select'"
                                 :id="field.key"
                                 v-model="form.custom_data[field.key]"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 :required="field.required"
                             >
                                 <option value="">Select option</option>
@@ -281,7 +281,7 @@ const submit = () => {
                                 v-else-if="field.type === 'multiselect'"
                                 :id="field.key"
                                 v-model="form.custom_data[field.key]"
-                                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                                class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 multiple
                                 :required="field.required"
                             >

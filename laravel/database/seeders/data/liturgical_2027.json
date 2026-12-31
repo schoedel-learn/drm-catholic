@@ -20,7 +20,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -44,7 +47,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -68,7 +74,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -93,7 +102,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -117,7 +129,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -142,6 +157,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1,
       "optional_memorial": "Saint John Damascene, Priest and Doctor of the Church"
     }
   },
@@ -166,7 +184,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -190,7 +211,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -214,12 +238,15 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
     "date": "2026-12-08",
-    "title": "THE IMMACULATE CONCEPTION OF THE BLESSED VIRGIN MARY (Patronal Feastday of the United States of America)",
+    "title": "THE IMMACULATE CONCEPTION OF THE BLESSED VIRGIN MARY",
     "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -234,13 +261,17 @@
       ]
     },
     "notes": [
-      "Holy Day of Obligation"
+      "Holy Day of Obligation",
+      "Patronal Feastday of the United States of America"
     ],
     "metadata": {
       "loth_volume": "I",
       "holy_day_of_obligation": true,
-      "us_proper_calendar": false,
-      "rank_priority": 1
+      "us_proper_calendar": true,
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -259,12 +290,17 @@
         183
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "I",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
       "optional_memorial": "Saint Juan Diego Cuauhtlatoatzin"
     }
   },
@@ -290,6 +326,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
       "optional_memorial": "Our Lady of Loreto"
     }
   },
@@ -315,6 +354,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
       "optional_memorial": "Saint Damasus I, Pope"
     }
   },
@@ -342,7 +384,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -361,12 +406,17 @@
         8
       ]
     },
-    "notes": null,
+    "notes": [
+      "Gaudete Sunday (violet may also be used)"
+    ],
     "metadata": {
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -391,7 +441,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -415,7 +468,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -439,12 +495,15 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
     "date": "2026-12-17",
-    "title": "Advent Weekday",
+    "title": "Advent Weekday (December 17)",
     "rank": "weekday",
     "color": "violet",
     "color_hex": "#6f42c1",
@@ -463,12 +522,15 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
     "date": "2026-12-18",
-    "title": "Advent Weekday",
+    "title": "Advent Weekday (December 18)",
     "rank": "weekday",
     "color": "violet",
     "color_hex": "#6f42c1",
@@ -487,12 +549,15 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
     "date": "2026-12-19",
-    "title": "Advent Weekday",
+    "title": "Advent Weekday (December 19)",
     "rank": "weekday",
     "color": "violet",
     "color_hex": "#6f42c1",
@@ -512,7 +577,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -532,13 +600,16 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
     "date": "2026-12-21",
-    "title": "Advent Weekday",
-    "rank": "optional_memorial",
+    "title": "Advent Weekday (December 21)",
+    "rank": "weekday",
     "color": "violet",
     "color_hex": "#6f42c1",
     "season": "advent",
@@ -557,13 +628,15 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "Saint Peter Canisius, Priest and Doctor of the Church"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
     "date": "2026-12-22",
-    "title": "Advent Weekday",
+    "title": "Advent Weekday (December 22)",
     "rank": "weekday",
     "color": "violet",
     "color_hex": "#6f42c1",
@@ -582,13 +655,16 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
     "date": "2026-12-23",
-    "title": "Advent Weekday",
-    "rank": "optional_memorial",
+    "title": "Advent Weekday (December 23)",
+    "rank": "weekday",
     "color": "violet",
     "color_hex": "#6f42c1",
     "season": "advent",
@@ -606,13 +682,15 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "Saint John of Kanty, Priest"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
     "date": "2026-12-24",
-    "title": "Advent Weekday",
+    "title": "Advent Weekday (December 24)",
     "rank": "weekday",
     "color": "violet",
     "color_hex": "#6f42c1",
@@ -631,7 +709,10 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -660,7 +741,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": true,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -684,7 +767,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -708,7 +793,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -732,7 +819,31 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
+    }
+  },
+  {
+    "date": "2026-12-29",
+    "title": "Fifth Day within the Octave of the Nativity of the Lord",
+    "rank": "weekday",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2027,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -756,12 +867,36 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
+    }
+  },
+  {
+    "date": "2026-12-31",
+    "title": "Seventh Day within the Octave of the Nativity of the Lord",
+    "rank": "weekday",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "christmas",
+    "year": 2027,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "I",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-01-01",
-    "title": "SOLEMNITY OF MARY, THE HOLY MOTHER OF GOD The Octave Day of the Nativity of the Lord",
+    "title": "SOLEMNITY OF MARY, THE HOLY MOTHER OF GOD",
     "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -782,7 +917,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": true,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -806,7 +943,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -832,7 +971,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -858,7 +999,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -884,7 +1027,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -903,13 +1048,17 @@
         214
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "I",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "USA: Saint André Bessette, Religious"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "optional_memorial": "Saint André Bessette, Religious"
     }
   },
   {
@@ -934,6 +1083,8 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
       "optional_memorial": "Saint Raymond of Penyafort, Priest"
     }
   },
@@ -958,7 +1109,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -982,7 +1135,9 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -1006,12 +1161,14 @@
       "loth_volume": "I",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-01-11",
-    "title": "Weekday (First Week in Ordinary Time)",
+    "title": "Weekday",
     "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
@@ -1030,7 +1187,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1054,7 +1214,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1079,6 +1242,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1,
       "optional_memorial": "Saint Hilary, Bishop and Doctor of the Church"
     }
   },
@@ -1103,7 +1269,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1127,13 +1296,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
     "date": "2027-01-16",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -1151,14 +1323,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
     "date": "2027-01-17",
-    "title": "SECOND SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "FIRST SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -1172,7 +1346,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1196,7 +1373,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -1220,7 +1400,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -1245,6 +1428,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
       "optional_memorial": "Saint Fabian, Pope and Martyr; Saint Sebastian, Martyr"
     }
   },
@@ -1269,15 +1455,18 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
     "date": "2027-01-22",
     "title": "Day of Prayer for the Legal Protection of Unborn Children",
     "rank": "weekday",
-    "color": "green",
-    "color_hex": "#198754",
+    "color": "white",
+    "color_hex": "#f8f9fa",
     "season": "ordinary_time",
     "year": 2027,
     "readings": {
@@ -1289,18 +1478,22 @@
       ]
     },
     "notes": [
-      "USA Proper Calendar"
+      "USA Proper Calendar",
+      "Violet may also be used"
     ],
     "metadata": {
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
     "date": "2027-01-23",
-    "title": "Weekday USA: Saint Marianne Cope, Virgin; BVM]",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -1322,13 +1515,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "USA: Saint Vincent, Deacon and Martyr;"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
+      "optional_memorial": "Saint Vincent, Deacon and Martyr; Saint Marianne Cope, Virgin"
     }
   },
   {
     "date": "2027-01-24",
-    "title": "THIRD SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "SECOND SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -1346,7 +1542,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -1370,7 +1569,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -1396,7 +1598,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -1421,6 +1626,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3,
       "optional_memorial": "Saint Angela Merici, Virgin"
     }
   },
@@ -1445,7 +1653,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -1469,13 +1680,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
     "date": "2027-01-30",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -1493,14 +1707,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
     "date": "2027-01-31",
-    "title": "FOURTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "THIRD SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -1518,7 +1734,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -1542,7 +1761,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -1566,7 +1788,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -1591,6 +1816,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4,
       "optional_memorial": "Saint Blaise, Bishop and Martyr; Saint Ansgar, Bishop"
     }
   },
@@ -1615,7 +1843,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -1639,7 +1870,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -1663,13 +1897,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
     "date": "2027-02-07",
-    "title": "FIFTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "FOURTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -1687,7 +1924,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -1712,6 +1952,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5,
       "optional_memorial": "Saint Jerome Emiliani; Saint Josephine Bakhita, Virgin"
     }
   },
@@ -1737,7 +1980,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -1756,12 +2002,16 @@
         219
       ]
     },
-    "notes": null,
+    "notes": [
+      "Day of Fast and Abstinence"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -1786,6 +2036,8 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
       "optional_memorial": "Our Lady of Lourdes"
     }
   },
@@ -1811,7 +2063,9 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -1835,7 +2089,9 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -1859,7 +2115,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1883,7 +2142,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1907,7 +2169,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1932,6 +2197,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1,
       "optional_memorial": "The Seven Holy Founders of the Servite Order"
     }
   },
@@ -1956,7 +2224,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -1980,7 +2251,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -2004,7 +2278,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 1
     }
   },
   {
@@ -2028,7 +2305,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -2052,7 +2332,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -2077,6 +2360,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
       "optional_memorial": "Saint Polycarp, Bishop and Martyr"
     }
   },
@@ -2101,7 +2387,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -2125,7 +2414,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -2150,7 +2442,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -2175,6 +2470,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
       "optional_memorial": "Saint Gregory of Narek, Abbot and Doctor of the Church"
     }
   },
@@ -2200,7 +2498,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -2225,7 +2526,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -2249,7 +2553,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -2269,13 +2576,18 @@
         236
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "USA: Saint Katharine Drexel, Virgin"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3,
+      "optional_memorial": "Saint Katharine Drexel, Virgin"
     }
   },
   {
@@ -2300,6 +2612,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3,
       "optional_memorial": "Saint Casimir"
     }
   },
@@ -2324,7 +2639,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -2348,7 +2666,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -2369,12 +2690,17 @@
         31
       ]
     },
-    "notes": null,
+    "notes": [
+      "Laetare Sunday (violet may also be used)"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -2399,6 +2725,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4,
       "optional_memorial": "Saint John of God, Religious"
     }
   },
@@ -2424,6 +2753,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4,
       "optional_memorial": "Saint Frances of Rome, Religious"
     }
   },
@@ -2448,7 +2780,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -2472,7 +2807,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -2496,7 +2834,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -2520,7 +2861,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -2546,7 +2890,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -2570,7 +2917,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -2594,7 +2944,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -2619,6 +2972,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5,
       "optional_memorial": "Saint Patrick, Bishop"
     }
   },
@@ -2644,6 +3000,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5,
       "optional_memorial": "Saint Cyril of Jerusalem, Bishop and Doctor of the Church"
     }
   },
@@ -2664,7 +3023,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -2688,7 +3050,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -2709,12 +3074,16 @@
         38
       ]
     },
-    "notes": null,
+    "notes": [
+      "Beginning of Holy Week"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -2738,7 +3107,9 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -2762,7 +3133,9 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -2787,13 +3160,39 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
+    }
+  },
+  {
+    "date": "2027-03-25",
+    "title": "Thursday of the Lord’s Supper (Holy Thursday)",
+    "rank": "solemnity",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "triduum",
+    "year": 2027,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "Paschal Triduum begins with the Evening Mass of the Lord’s Supper"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-03-26",
     "title": "Friday of the Passion of the Lord (Good Friday)",
-    "rank": "weekday",
+    "rank": "solemnity",
     "color": "red",
     "color_hex": "#dc3545",
     "season": "triduum",
@@ -2806,12 +3205,40 @@
         40
       ]
     },
-    "notes": null,
+    "notes": [
+      "Day of Fast and Abstinence"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
+    }
+  },
+  {
+    "date": "2027-03-27",
+    "title": "Holy Saturday",
+    "rank": "solemnity",
+    "color": "violet",
+    "color_hex": "#6f42c1",
+    "season": "triduum",
+    "year": 2027,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": [
+      "No Mass during the day; Easter Vigil in the Holy Night (white)"
+    ],
+    "metadata": {
+      "loth_volume": "II",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
@@ -2837,13 +3264,15 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-03-29",
     "title": "Monday within the Octave of Easter",
-    "rank": "weekday",
+    "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -2861,13 +3290,15 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-03-30",
     "title": "Tuesday within the Octave of Easter",
-    "rank": "weekday",
+    "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -2885,13 +3316,15 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-03-31",
     "title": "Wednesday within the Octave of Easter",
-    "rank": "weekday",
+    "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -2909,13 +3342,15 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-04-01",
     "title": "Thursday within the Octave of Easter",
-    "rank": "weekday",
+    "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -2933,13 +3368,15 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-04-02",
-    "title": "Friday in the Octave of Easter",
-    "rank": "weekday",
+    "title": "Friday within the Octave of Easter",
+    "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -2957,13 +3394,15 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-04-03",
-    "title": "Saturday in the Octave of Easter",
-    "rank": "weekday",
+    "title": "Saturday within the Octave of Easter",
+    "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -2981,12 +3420,14 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-04-04",
-    "title": "SECOND SUNDAY OF EASTER (OR SUNDAY OF DIVINE MERCY)",
+    "title": "SECOND SUNDAY OF EASTER (Divine Mercy Sunday)",
     "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -3005,13 +3446,16 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
     "date": "2027-04-05",
     "title": "THE ANNUNCIATION OF THE LORD",
-    "rank": "solemnity",
+    "rank": "optional_memorial",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -3024,12 +3468,18 @@
         545
       ]
     },
-    "notes": null,
+    "notes": [
+      "Transferred from March 25"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2,
+      "optional_memorial": "Saint Vincent Ferrer, Priest"
     }
   },
   {
@@ -3053,7 +3503,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -3077,7 +3530,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -3101,7 +3557,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -3125,7 +3584,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -3149,7 +3611,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 2
     }
   },
   {
@@ -3174,7 +3639,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -3198,7 +3666,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -3224,6 +3695,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3,
       "optional_memorial": "Saint Martin I, Pope and Martyr"
     }
   },
@@ -3248,7 +3722,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -3272,7 +3749,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -3296,7 +3776,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -3320,7 +3803,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 3
     }
   },
   {
@@ -3344,7 +3830,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -3368,7 +3857,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -3392,7 +3884,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -3418,6 +3913,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4,
       "optional_memorial": "Saint Anselm, Bishop and Doctor of the Church"
     }
   },
@@ -3442,7 +3940,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4
     }
   },
   {
@@ -3467,6 +3968,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4,
       "optional_memorial": "Saint George, Martyr; Saint Adalbert, Bishop and Martyr"
     }
   },
@@ -3492,6 +3996,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 4,
       "optional_memorial": "Saint Fidelis of Sigmaringen, Priest and Martyr"
     }
   },
@@ -3516,7 +4023,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -3540,7 +4050,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -3564,7 +4077,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -3589,6 +4105,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5,
       "optional_memorial": "Saint Peter Chanel, Priest and Martyr; Saint Louis Grignion de Montfort, Priest"
     }
   },
@@ -3613,7 +4132,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5
     }
   },
   {
@@ -3638,6 +4160,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5,
       "optional_memorial": "Saint Pius V, Pope"
     }
   },
@@ -3664,6 +4189,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 5,
       "optional_memorial": "Saint Joseph the Worker"
     }
   },
@@ -3688,7 +4216,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 6
     }
   },
   {
@@ -3712,7 +4243,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 6
     }
   },
   {
@@ -3736,7 +4270,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 6
     }
   },
   {
@@ -3760,33 +4297,16 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
-    }
-  },
-  {
-    "date": "2027-05-26",
-    "title": "Ecclesiastical Provinces of Boston, Hartford, New York, Omaha, Philadelphia:",
-    "rank": "weekday",
-    "color": "green",
-    "color_hex": "#198754",
-    "season": "ordinary_time",
-    "year": 2027,
-    "readings": {
-      "citations": null,
-      "lectionary_numbers": null
-    },
-    "notes": null,
-    "metadata": {
-      "loth_volume": "III",
-      "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 6
     }
   },
   {
     "date": "2027-05-06",
-    "title": "THE ASCENSION OF THE LORD All Other U.S. Ecclesiastical Provinces:",
-    "rank": "solemnity",
+    "title": "Easter Weekday",
+    "rank": "weekday",
     "color": "white",
     "color_hex": "#f8f9fa",
     "season": "easter",
@@ -3800,37 +4320,16 @@
       ]
     },
     "notes": [
-      "Holy Day of Obligation"
+      "Ascension observed on Thursday in Boston, Hartford, New York, Omaha, and Philadelphia provinces (Holy Day of Obligation there)"
     ],
-    "metadata": {
-      "loth_volume": "II",
-      "holy_day_of_obligation": true,
-      "us_proper_calendar": false,
-      "rank_priority": 1
-    }
-  },
-  {
-    "date": "2027-05-06",
-    "title": "Easter Weekday",
-    "rank": "weekday",
-    "color": "white",
-    "color_hex": "#f8f9fa",
-    "season": "easter",
-    "year": 2027,
-    "readings": {
-      "citations": [
-        "Acts 18:1-8/Jn 16:16-20"
-      ],
-      "lectionary_numbers": [
-        294
-      ]
-    },
-    "notes": null,
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 6
     }
   },
   {
@@ -3854,12 +4353,15 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 6
     }
   },
   {
     "date": "2027-05-08",
-    "title": "Easter Weekday Ecclesiastical Provinces of Boston, Hartford, New York, Omaha, Philadelphia:",
+    "title": "Easter Weekday",
     "rank": "weekday",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -3878,31 +4380,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
-    }
-  },
-  {
-    "date": "2027-05-09",
-    "title": "SEVENTH SUNDAY OF EASTER All Other U.S. Ecclesiastical Provinces:",
-    "rank": "weekday",
-    "color": "white",
-    "color_hex": "#f8f9fa",
-    "season": "easter",
-    "year": 2027,
-    "readings": {
-      "citations": [
-        "Acts 1:15-17, 20a, 20c-26/1 Jn 4:11-16/Jn 17:11b-19"
-      ],
-      "lectionary_numbers": [
-        60
-      ]
-    },
-    "notes": null,
-    "metadata": {
-      "loth_volume": "II",
-      "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 6
     }
   },
   {
@@ -3915,23 +4396,27 @@
     "year": 2027,
     "readings": {
       "citations": [
-        "Acts 1:1-11/Eph 1:17-23 or Eph 4:1-13 or 4:1-7, 11-13/Mk 16:15-20"
+        "Acts 1:15-17, 20a, 20c-26/1 Jn 4:11-16/Jn 17:11b-19"
       ],
       "lectionary_numbers": [
-        58
+        60
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA: Transferred to Sunday in most US ecclesiastical provinces"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
-      "rank_priority": 1
+      "us_proper_calendar": true,
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-05-10",
-    "title": "Easter Weekday USA: Saint Damien de Veuster, Priest]",
+    "title": "Easter Weekday",
     "rank": "optional_memorial",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -3953,7 +4438,10 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "Saint John De Avila, Priest and Doctor of the Church;"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
+      "optional_memorial": "Saint John of Ávila, Priest and Doctor of the Church; USA: Saint Damien de Veuster, Priest"
     }
   },
   {
@@ -3977,7 +4465,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7
     }
   },
   {
@@ -4002,6 +4493,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
       "optional_memorial": "Saints Nereus and Achilleus, Martyrs; Saint Pancras, Martyr"
     }
   },
@@ -4027,6 +4521,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
       "optional_memorial": "Our Lady of Fatima"
     }
   },
@@ -4051,7 +4548,10 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7
     }
   },
   {
@@ -4070,13 +4570,18 @@
         302
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "II",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "USA: Saint Isidore"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
+      "optional_memorial": "Saint Isidore, Farmer"
     }
   },
   {
@@ -4102,12 +4607,14 @@
       "loth_volume": "II",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I"
     }
   },
   {
     "date": "2027-05-17",
-    "title": "The Blessed Virgin Mary, Mother of the Church (Seventh Week in Ordinary Time)",
+    "title": "The Blessed Virgin Mary, Mother of the Church",
     "rank": "memorial",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -4125,7 +4632,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7
     }
   },
   {
@@ -4150,6 +4660,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
       "optional_memorial": "Saint John I, Pope and Martyr"
     }
   },
@@ -4174,7 +4687,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7
     }
   },
   {
@@ -4199,6 +4715,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
       "optional_memorial": "Saint Bernardine of Siena, Priest"
     }
   },
@@ -4224,6 +4743,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
       "optional_memorial": "Saint Christopher Magallanes, Priest, and Companions, Martyrs"
     }
   },
@@ -4249,7 +4771,10 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Rita of Cascia, Religious; BVM"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7,
+      "optional_memorial": "Saint Rita of Cascia, Religious"
     }
   },
   {
@@ -4273,12 +4798,15 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 7
     }
   },
   {
     "date": "2027-05-24",
-    "title": "Weekday (Eighth Week in Ordinary Time)",
+    "title": "Weekday",
     "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
@@ -4297,12 +4825,15 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 8
     }
   },
   {
     "date": "2027-05-25",
-    "title": "Weekday green/white/white/white Saint Gregory VII, Pope; Saint Mary Magdalene de’ Pazzi, Virgin]",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -4322,7 +4853,10 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Bede the Venerable, Priest and Doctor of the Church;"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 8,
+      "optional_memorial": "Saint Bede the Venerable, Priest and Doctor of the Church; Saint Gregory VII, Pope; Saint Mary Magdalene de’ Pazzi, Virgin"
     }
   },
   {
@@ -4346,7 +4880,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 8
     }
   },
   {
@@ -4371,6 +4908,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 8,
       "optional_memorial": "Saint Augustine of Canterbury, Bishop"
     }
   },
@@ -4395,7 +4935,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 8
     }
   },
   {
@@ -4420,7 +4963,10 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Paul VI, Pope; BVM"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 8,
+      "optional_memorial": "Saint Paul VI, Pope"
     }
   },
   {
@@ -4440,18 +4986,21 @@
       ]
     },
     "notes": [
-      "USA Proper Calendar"
+      "USA: Transferred to the Sunday after Trinity Sunday"
     ],
     "metadata": {
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 8
     }
   },
   {
     "date": "2027-05-31",
-    "title": "The Visitation of the Blessed Virgin Mary (Ninth Week in Ordinary Time)",
+    "title": "The Visitation of the Blessed Virgin Mary",
     "rank": "feast",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -4470,7 +5019,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 9
     }
   },
   {
@@ -4494,7 +5046,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 9
     }
   },
   {
@@ -4520,6 +5075,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 9,
       "optional_memorial": "Saints Marcellinus and Peter, Martyrs"
     }
   },
@@ -4545,7 +5103,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 9
     }
   },
   {
@@ -4569,15 +5130,18 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 9
     }
   },
   {
     "date": "2027-06-05",
-    "title": "Weekday green/white/red/white Saint Boniface, Bishop and Martyr; BVM]",
-    "rank": "optional_memorial",
-    "color": "green",
-    "color_hex": "#198754",
+    "title": "Saint Boniface, Bishop and Martyr",
+    "rank": "memorial",
+    "color": "red",
+    "color_hex": "#dc3545",
     "season": "ordinary_time",
     "year": 2027,
     "readings": {
@@ -4596,14 +5160,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "The Immaculate Heart of the Blessed Virgin Mary;"
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 9
     }
   },
   {
     "date": "2027-06-06",
-    "title": "TENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "NINTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -4621,7 +5187,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 9
     }
   },
   {
@@ -4645,7 +5214,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 10
     }
   },
   {
@@ -4669,7 +5241,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 10
     }
   },
   {
@@ -4694,6 +5269,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 10,
       "optional_memorial": "Saint Ephrem, Deacon and Doctor of the Church"
     }
   },
@@ -4718,7 +5296,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 10
     }
   },
   {
@@ -4744,13 +5325,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 10
     }
   },
   {
     "date": "2027-06-12",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -4768,14 +5352,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 10
     }
   },
   {
     "date": "2027-06-13",
-    "title": "ELEVENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -4793,7 +5379,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 10
     }
   },
   {
@@ -4817,7 +5406,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 11
     }
   },
   {
@@ -4841,7 +5433,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 11
     }
   },
   {
@@ -4865,7 +5460,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 11
     }
   },
   {
@@ -4889,7 +5487,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 11
     }
   },
   {
@@ -4913,7 +5514,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 11
     }
   },
   {
@@ -4938,13 +5542,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Romuald, Abbot; BVM"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 11,
+      "optional_memorial": "Saint Romuald, Abbot"
     }
   },
   {
     "date": "2027-06-20",
-    "title": "TWELFTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "ELEVENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -4962,7 +5569,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 11
     }
   },
   {
@@ -4986,12 +5596,15 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 12
     }
   },
   {
     "date": "2027-06-22",
-    "title": "Weekday green/white/red and Thomas More, Martyrs]",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -5011,7 +5624,10 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Paulinus of Nola, Bishop; Saints John Fisher, Bishop,"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 12,
+      "optional_memorial": "Saint Paulinus of Nola, Bishop; Saints John Fisher, Bishop, and Thomas More, Martyrs"
     }
   },
   {
@@ -5035,7 +5651,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 12
     }
   },
   {
@@ -5060,7 +5679,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 12
     }
   },
   {
@@ -5084,13 +5706,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 12
     }
   },
   {
     "date": "2027-06-26",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5108,14 +5733,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 12
     }
   },
   {
     "date": "2027-06-27",
-    "title": "THIRTEENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWELFTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5133,7 +5760,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 12
     }
   },
   {
@@ -5157,7 +5787,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 13
     }
   },
   {
@@ -5182,7 +5815,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 13
     }
   },
   {
@@ -5208,6 +5844,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 13,
       "optional_memorial": "The First Martyrs of the Holy Roman Church"
     }
   },
@@ -5227,13 +5866,18 @@
         380
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "III",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "USA: Saint Junípero Serra, Priest"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 13,
+      "optional_memorial": "Saint Junípero Serra, Priest"
     }
   },
   {
@@ -5257,7 +5901,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 13
     }
   },
   {
@@ -5281,13 +5928,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 13
     }
   },
   {
     "date": "2027-07-04",
-    "title": "FOURTEENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "THIRTEENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5305,7 +5955,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 13
     }
   },
   {
@@ -5331,7 +5984,10 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Anthony Zaccaria, Priest; USA: Saint Elizabeth of Portugal"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 14,
+      "optional_memorial": "Saint Anthony Zaccaria, Priest; Saint Elizabeth of Portugal"
     }
   },
   {
@@ -5356,6 +6012,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 14,
       "optional_memorial": "Saint Maria Goretti, Virgin and Martyr"
     }
   },
@@ -5381,7 +6040,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 14
     }
   },
   {
@@ -5405,7 +6067,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 14
     }
   },
   {
@@ -5430,13 +6095,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 14,
       "optional_memorial": "Saint Augustine Zhao Rong, Priest, and Companions, Martyrs"
     }
   },
   {
     "date": "2027-07-10",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5455,14 +6123,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 14
     }
   },
   {
     "date": "2027-07-11",
-    "title": "FIFTEENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "FOURTEENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5480,7 +6150,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 14
     }
   },
   {
@@ -5504,7 +6177,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 15
     }
   },
   {
@@ -5530,6 +6206,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 15,
       "optional_memorial": "Saint Henry"
     }
   },
@@ -5556,7 +6235,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 15
     }
   },
   {
@@ -5580,7 +6262,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 15
     }
   },
   {
@@ -5605,13 +6290,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 15,
       "optional_memorial": "Our Lady of Mount Carmel"
     }
   },
   {
     "date": "2027-07-17",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5629,14 +6317,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 15
     }
   },
   {
     "date": "2027-07-18",
-    "title": "SIXTEENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "FIFTEENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5654,7 +6344,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 15
     }
   },
   {
@@ -5678,7 +6371,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 16
     }
   },
   {
@@ -5703,6 +6399,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 16,
       "optional_memorial": "Saint Apollinaris, Bishop and Martyr"
     }
   },
@@ -5728,6 +6427,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 16,
       "optional_memorial": "Saint Lawrence of Brindisi, Priest and Doctor of the Church"
     }
   },
@@ -5752,7 +6454,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 16
     }
   },
   {
@@ -5777,6 +6482,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 16,
       "optional_memorial": "Saint Bridget, Religious"
     }
   },
@@ -5802,13 +6510,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Sharbel Makhlūf, Priest; BVM"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 16,
+      "optional_memorial": "Saint Sharbel Makhlūf, Priest"
     }
   },
   {
     "date": "2027-07-25",
-    "title": "SEVENTEENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "SIXTEENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5826,7 +6537,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 16
     }
   },
   {
@@ -5850,7 +6564,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 17
     }
   },
   {
@@ -5874,7 +6591,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 17
     }
   },
   {
@@ -5898,12 +6618,15 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 17
     }
   },
   {
     "date": "2027-07-29",
-    "title": "Saints Martha, Mary, and Lazarus",
+    "title": "Saints Martha, Mary and Lazarus",
     "rank": "memorial",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -5924,7 +6647,10 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 17
     }
   },
   {
@@ -5949,6 +6675,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 17,
       "optional_memorial": "Saint Peter Chrysologus, Bishop and Doctor of the Church"
     }
   },
@@ -5973,13 +6702,16 @@
       "loth_volume": "III",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 17
     }
   },
   {
     "date": "2027-08-01",
-    "title": "EIGHTEENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "SEVENTEENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -5997,7 +6729,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 17
     }
   },
   {
@@ -6022,6 +6757,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 18,
       "optional_memorial": "Saint Eusebius of Vercelli, Bishop; Saint Peter Julian Eymard, Priest"
     }
   },
@@ -6046,7 +6784,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 18
     }
   },
   {
@@ -6070,7 +6811,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 18
     }
   },
   {
@@ -6095,6 +6839,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 18,
       "optional_memorial": "The Dedication of the Basilica of Saint Mary Major"
     }
   },
@@ -6119,7 +6866,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 18
     }
   },
   {
@@ -6144,13 +6894,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Sixtus II, Pope, and Companions, Martyrs; Saint Cajetan, Priest; BVM"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 18,
+      "optional_memorial": "Saint Sixtus II, Pope, and Companions, Martyrs; Saint Cajetan, Priest"
     }
   },
   {
     "date": "2027-08-08",
-    "title": "NINETEENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "EIGHTEENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -6168,7 +6921,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 18
     }
   },
   {
@@ -6193,6 +6949,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 19,
       "optional_memorial": "Saint Teresa Benedicta of the Cross, Virgin and Martyr"
     }
   },
@@ -6217,7 +6976,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 19
     }
   },
   {
@@ -6241,7 +7003,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 19
     }
   },
   {
@@ -6266,6 +7031,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 19,
       "optional_memorial": "Saint Jane Frances de Chantal, Religious"
     }
   },
@@ -6291,6 +7059,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 19,
       "optional_memorial": "Saints Pontian, Pope, and Hippolytus, Priest, Martyrs"
     }
   },
@@ -6315,7 +7086,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 19
     }
   },
   {
@@ -6335,17 +7109,22 @@
         622
       ]
     },
-    "notes": null,
+    "notes": [
+      "Holy Day of Obligation"
+    ],
     "metadata": {
       "loth_volume": "IV",
-      "holy_day_of_obligation": false,
+      "holy_day_of_obligation": true,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 19
     }
   },
   {
     "date": "2027-08-16",
-    "title": "Weekday (Twentieth Week in Ordinary Time)",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -6365,6 +7144,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 20,
       "optional_memorial": "Saint Stephen of Hungary"
     }
   },
@@ -6390,7 +7172,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 20
     }
   },
   {
@@ -6414,7 +7199,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 20
     }
   },
   {
@@ -6440,6 +7228,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 20,
       "optional_memorial": "Saint John Eudes, Priest"
     }
   },
@@ -6464,7 +7255,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 20
     }
   },
   {
@@ -6488,13 +7282,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 20
     }
   },
   {
     "date": "2027-08-22",
-    "title": "TWENTY-FIRST SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTIETH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -6513,7 +7310,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 20
     }
   },
   {
@@ -6538,6 +7338,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 21,
       "optional_memorial": "Saint Rose of Lima, Virgin"
     }
   },
@@ -6562,7 +7365,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 21
     }
   },
   {
@@ -6587,6 +7393,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 21,
       "optional_memorial": "Saint Louis; Saint Joseph Calasanz, Priest"
     }
   },
@@ -6611,7 +7420,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 21
     }
   },
   {
@@ -6635,7 +7447,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 21
     }
   },
   {
@@ -6659,13 +7474,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 21
     }
   },
   {
     "date": "2027-08-29",
-    "title": "TWENTY-SECOND SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-FIRST SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -6683,7 +7501,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 21
     }
   },
   {
@@ -6707,7 +7528,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 22
     }
   },
   {
@@ -6731,7 +7555,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 22
     }
   },
   {
@@ -6755,7 +7582,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 22
     }
   },
   {
@@ -6779,7 +7609,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 22
     }
   },
   {
@@ -6803,13 +7636,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 22
     }
   },
   {
     "date": "2027-09-04",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -6827,14 +7663,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 22
     }
   },
   {
     "date": "2027-09-05",
-    "title": "TWENTY-THIRD SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-SECOND SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -6853,7 +7691,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 22
     }
   },
   {
@@ -6877,7 +7718,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 23
     }
   },
   {
@@ -6901,7 +7745,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 23
     }
   },
   {
@@ -6925,7 +7772,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 23
     }
   },
   {
@@ -6951,7 +7801,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 23
     }
   },
   {
@@ -6975,13 +7828,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 23
     }
   },
   {
     "date": "2027-09-11",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -6999,14 +7855,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 23
     }
   },
   {
     "date": "2027-09-12",
-    "title": "TWENTY-FOURTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-THIRD SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7025,7 +7883,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 23
     }
   },
   {
@@ -7049,7 +7910,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 24
     }
   },
   {
@@ -7073,7 +7937,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 24
     }
   },
   {
@@ -7093,7 +7960,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 24
     }
   },
   {
@@ -7117,12 +7987,15 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 24
     }
   },
   {
     "date": "2027-09-17",
-    "title": "Weekday green/white/white Saint Hildegard of Bingen, Virgin and Doctor of the Church]",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -7142,13 +8015,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Robert Bellarmine, Bishop and Doctor of the Church;"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 24,
+      "optional_memorial": "Saint Robert Bellarmine, Bishop and Doctor of the Church; Saint Hildegard of Bingen, Virgin and Doctor of the Church"
     }
   },
   {
     "date": "2027-09-18",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7166,14 +8042,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 24
     }
   },
   {
     "date": "2027-09-19",
-    "title": "TWENTY-FIFTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-FOURTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7191,7 +8069,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 24
     }
   },
   {
@@ -7215,7 +8096,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 25
     }
   },
   {
@@ -7239,7 +8123,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 25
     }
   },
   {
@@ -7263,7 +8150,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 25
     }
   },
   {
@@ -7287,7 +8177,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 25
     }
   },
   {
@@ -7311,13 +8204,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 25
     }
   },
   {
     "date": "2027-09-25",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7336,14 +8232,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 25
     }
   },
   {
     "date": "2027-09-26",
-    "title": "TWENTY-SIXTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-FIFTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7361,7 +8259,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 25
     }
   },
   {
@@ -7385,7 +8286,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 26
     }
   },
   {
@@ -7410,6 +8314,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 26,
       "optional_memorial": "Saint Wenceslaus, Martyr; Saint Lawrence Ruiz and Companions, Martyrs"
     }
   },
@@ -7435,7 +8342,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 26
     }
   },
   {
@@ -7459,7 +8369,33 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 26
+    }
+  },
+  {
+    "date": "2027-10-01",
+    "title": "Saint Thérèse of the Child Jesus, Virgin and Doctor of the Church",
+    "rank": "memorial",
+    "color": "white",
+    "color_hex": "#f8f9fa",
+    "season": "ordinary_time",
+    "year": 2027,
+    "readings": {
+      "citations": null,
+      "lectionary_numbers": null
+    },
+    "notes": null,
+    "metadata": {
+      "loth_volume": "IV",
+      "holy_day_of_obligation": false,
+      "us_proper_calendar": false,
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 26
     }
   },
   {
@@ -7485,13 +8421,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 26
     }
   },
   {
     "date": "2027-10-03",
-    "title": "TWENTY-SEVENTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-SIXTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7509,7 +8448,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 26
     }
   },
   {
@@ -7533,7 +8475,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 27
     }
   },
   {
@@ -7552,12 +8497,17 @@
         462
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 27,
       "optional_memorial": "Saint Faustina Kowalska, Virgin; USA: Blessed Francis Xavier Seelos, Priest"
     }
   },
@@ -7577,12 +8527,17 @@
         463
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 27,
       "optional_memorial": "Saint Bruno, Priest; USA: Blessed Marie Rose Durocher, Virgin"
     }
   },
@@ -7608,7 +8563,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 27
     }
   },
   {
@@ -7632,12 +8590,15 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 27
     }
   },
   {
     "date": "2027-10-09",
-    "title": "Weekday green/red/white/white BVM]",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -7657,13 +8618,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Denis, Bishop, and Companions, Martyrs; Saint John Leonardi, Priest;"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 27,
+      "optional_memorial": "Saint Denis, Bishop, and Companions, Martyrs; Saint John Leonardi, Priest"
     }
   },
   {
     "date": "2027-10-10",
-    "title": "TWENTY-EIGHTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-SEVENTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7681,7 +8645,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 27
     }
   },
   {
@@ -7706,6 +8673,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 28,
       "optional_memorial": "Saint John XXIII, Pope"
     }
   },
@@ -7730,7 +8700,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 28
     }
   },
   {
@@ -7754,7 +8727,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 28
     }
   },
   {
@@ -7779,6 +8755,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 28,
       "optional_memorial": "Saint Callistus I, Pope and Martyr"
     }
   },
@@ -7803,7 +8782,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 28
     }
   },
   {
@@ -7828,13 +8810,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Hedwig, Religious; Saint Margaret Mary Alacoque, Virgin; BVM"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 28,
+      "optional_memorial": "Saint Hedwig, Religious; Saint Margaret Mary Alacoque, Virgin"
     }
   },
   {
     "date": "2027-10-17",
-    "title": "TWENTY-NINTH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-EIGHTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -7852,7 +8837,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 28
     }
   },
   {
@@ -7877,7 +8865,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 29
     }
   },
   {
@@ -7903,7 +8894,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 29
     }
   },
   {
@@ -7922,13 +8916,18 @@
         475
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA Proper Calendar"
+    ],
     "metadata": {
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
-      "us_proper_calendar": false,
+      "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "USA: Saint Paul of the Cross, Priest"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 29,
+      "optional_memorial": "Saint Paul of the Cross, Priest"
     }
   },
   {
@@ -7952,7 +8951,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 29
     }
   },
   {
@@ -7978,6 +8980,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 29,
       "optional_memorial": "Saint John Paul II, Pope"
     }
   },
@@ -8003,13 +9008,16 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint John of Capistrano, Priest; BVM"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 29,
+      "optional_memorial": "Saint John of Capistrano, Priest"
     }
   },
   {
     "date": "2027-10-24",
-    "title": "THIRTIETH SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "TWENTY-NINTH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8027,7 +9035,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 29
     }
   },
   {
@@ -8051,7 +9062,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 30
     }
   },
   {
@@ -8075,7 +9089,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 30
     }
   },
   {
@@ -8099,7 +9116,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 30
     }
   },
   {
@@ -8123,7 +9143,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 30
     }
   },
   {
@@ -8147,13 +9170,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 30
     }
   },
   {
     "date": "2027-10-30",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8171,14 +9197,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 30
     }
   },
   {
     "date": "2027-10-31",
-    "title": "THIRTY-FIRST SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "THIRTIETH SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8196,12 +9224,15 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 30
     }
   },
   {
     "date": "2027-11-01",
-    "title": "ALL SAINTS (not a Holyday of Obligation this year)",
+    "title": "ALL SAINTS",
     "rank": "solemnity",
     "color": "white",
     "color_hex": "#f8f9fa",
@@ -8215,20 +9246,25 @@
         667
       ]
     },
-    "notes": null,
+    "notes": [
+      "Holy Day of Obligation"
+    ],
     "metadata": {
       "loth_volume": "IV",
-      "holy_day_of_obligation": false,
+      "holy_day_of_obligation": true,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 31
     }
   },
   {
     "date": "2027-11-02",
-    "title": "The Commemoration of All the Faithful Departed violet or white or black (All Souls’ Day)",
-    "rank": "weekday",
-    "color": "green",
-    "color_hex": "#198754",
+    "title": "The Commemoration of All the Faithful Departed (All Souls’ Day)",
+    "rank": "feast",
+    "color": "violet",
+    "color_hex": "#6f42c1",
     "season": "ordinary_time",
     "year": 2027,
     "readings": {
@@ -8237,12 +9273,17 @@
       ],
       "lectionary_numbers": null
     },
-    "notes": null,
+    "notes": [
+      "Violet, black, or white may be used"
+    ],
     "metadata": {
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 31
     }
   },
   {
@@ -8267,6 +9308,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 31,
       "optional_memorial": "Saint Martin de Porres, Religious"
     }
   },
@@ -8291,7 +9335,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 31
     }
   },
   {
@@ -8315,13 +9362,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 31
     }
   },
   {
     "date": "2027-11-06",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8339,14 +9389,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 31
     }
   },
   {
     "date": "2027-11-07",
-    "title": "THIRTY-SECOND SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "THIRTY-FIRST SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8360,7 +9412,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 31
     }
   },
   {
@@ -8384,7 +9439,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 32
     }
   },
   {
@@ -8408,7 +9466,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 2
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 32
     }
   },
   {
@@ -8432,7 +9493,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 32
     }
   },
   {
@@ -8456,7 +9520,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 32
     }
   },
   {
@@ -8480,7 +9547,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 32
     }
   },
   {
@@ -8506,13 +9576,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 32
     }
   },
   {
     "date": "2027-11-14",
-    "title": "THIRTY-THIRD SUNDAY IN ORDINARY TIME",
-    "rank": "solemnity",
+    "title": "THIRTY-SECOND SUNDAY IN ORDINARY TIME",
+    "rank": "feast",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8530,7 +9603,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 2,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 32
     }
   },
   {
@@ -8555,6 +9631,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 33,
       "optional_memorial": "Saint Albert the Great, Bishop and Doctor of the Church"
     }
   },
@@ -8580,6 +9659,9 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 33,
       "optional_memorial": "Saint Margaret of Scotland; Saint Gertrude, Virgin"
     }
   },
@@ -8604,12 +9686,15 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 33
     }
   },
   {
     "date": "2027-11-18",
-    "title": "Weekday USA: Saint Rose Philippine Duchesne, Virgin]",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -8632,7 +9717,10 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "The Dedication of the Basilicas of Saints Peter and Paul, Apostles;"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 33,
+      "optional_memorial": "The Dedication of the Basilicas of Saints Peter and Paul, Apostles; USA: Saint Rose Philippine Duchesne, Virgin"
     }
   },
   {
@@ -8656,13 +9744,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 33
     }
   },
   {
     "date": "2027-11-20",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8680,8 +9771,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 33
     }
   },
   {
@@ -8705,12 +9798,15 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 1
+      "rank_priority": 1,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 33
     }
   },
   {
     "date": "2027-11-22",
-    "title": "Saint Cecilia, Virgin and Martyr (Thirty-Fourth or Last Week in Ordinary Time)",
+    "title": "Saint Cecilia, Virgin and Martyr",
     "rank": "memorial",
     "color": "red",
     "color_hex": "#dc3545",
@@ -8729,12 +9825,15 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 34
     }
   },
   {
     "date": "2027-11-23",
-    "title": "Weekday USA: Blessed Miguel Agustin Pro, Priest and Martyr]",
+    "title": "Weekday",
     "rank": "optional_memorial",
     "color": "green",
     "color_hex": "#198754",
@@ -8756,12 +9855,15 @@
       "holy_day_of_obligation": false,
       "us_proper_calendar": true,
       "rank_priority": 4,
-      "optional_memorial": "Saint Clement I, Pope and Martyr; Saint Columban, Abbot;"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 34,
+      "optional_memorial": "Saint Clement I, Pope and Martyr; Saint Columban, Abbot; USA: Blessed Miguel Agustín Pro, Priest and Martyr"
     }
   },
   {
     "date": "2027-11-24",
-    "title": "Saint Andrew Dung-Lac, Priest, and Companions, Martyrs",
+    "title": "Saint Andrew Dũng-Lạc, Priest, and Companions, Martyrs",
     "rank": "memorial",
     "color": "red",
     "color_hex": "#dc3545",
@@ -8780,7 +9882,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 3
+      "rank_priority": 3,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 34
     }
   },
   {
@@ -8799,13 +9904,18 @@
         506
       ]
     },
-    "notes": null,
+    "notes": [
+      "USA: Thanksgiving Day (optional proper Mass)"
+    ],
     "metadata": {
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
       "rank_priority": 4,
-      "optional_memorial": "Saint Catherine of Alexandria, Virgin and Martyr; USA: Thanksgiving Day"
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 34,
+      "optional_memorial": "Saint Catherine of Alexandria, Virgin and Martyr"
     }
   },
   {
@@ -8829,13 +9939,16 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 5
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 34
     }
   },
   {
     "date": "2027-11-27",
     "title": "Weekday",
-    "rank": "optional_memorial",
+    "rank": "weekday",
     "color": "green",
     "color_hex": "#198754",
     "season": "ordinary_time",
@@ -8853,8 +9966,10 @@
       "loth_volume": "IV",
       "holy_day_of_obligation": false,
       "us_proper_calendar": false,
-      "rank_priority": 4,
-      "optional_memorial": "BVM"
+      "rank_priority": 5,
+      "sunday_cycle": "B",
+      "weekday_cycle": "I",
+      "season_week": 34
     }
   }
 ]

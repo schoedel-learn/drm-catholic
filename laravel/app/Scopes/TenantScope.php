@@ -2,40 +2,62 @@
 
 namespace App\Scopes;
 
+use App\Models\Activity;
+use App\Models\CalendarEvent;
 use App\Models\Contact;
+use App\Models\CustomField;
+use App\Models\EntityType;
+use App\Models\Form;
+use App\Models\ImportBatch;
+use App\Models\ImportRow;
+use App\Models\Organization;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
 
 class TenantScope implements Scope
 {
+    /**
+     * Explicit model -> tenant column map (avoids Schema::hasColumn() on every query).
+     *
+     * @var array<class-string<Model>, string>
+     */
+    public const TENANT_COLUMNS = [
+        Contact::class => 'owner_jurisdiction_id',
+        Organization::class => 'jurisdiction_id',
+        CalendarEvent::class => 'jurisdiction_id',
+        CustomField::class => 'jurisdiction_id',
+        EntityType::class => 'jurisdiction_id',
+        Form::class => 'jurisdiction_id',
+        Activity::class => 'jurisdiction_id',
+        ImportBatch::class => 'jurisdiction_id',
+        ImportRow::class => 'jurisdiction_id',
+    ];
+
     /**
      * Apply the scope to a given Eloquent query builder.
      */
     public function apply(Builder $builder, Model $model): void
     {
-        if (Auth::hasUser() && Auth::user()->currentTeam) {
-            $jurisdictionId = Auth::user()->currentTeam->jurisdiction_id;
-            $column = $this->tenantColumn($model);
-
-            if ($jurisdictionId && $column) {
-                $builder->where($model->getTable().'.'.$column, $jurisdictionId);
-            }
-        }
-    }
-
-    private function tenantColumn(Model $model): ?string
-    {
-        if ($model instanceof Contact) {
-            return 'owner_jurisdiction_id';
+        if (! Auth::hasUser()) {
+            return;
         }
 
-        if (Schema::hasColumn($model->getTable(), 'jurisdiction_id')) {
-            return 'jurisdiction_id';
+        $column = self::TENANT_COLUMNS[$model::class] ?? null;
+        if (! $column) {
+            return;
         }
 
-        return null;
+        $jurisdictionId = Auth::user()->currentTeam?->jurisdiction_id;
+
+        // Fail closed: an authenticated user without a bound diocese sees no tenant records.
+        if (! $jurisdictionId) {
+            $builder->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $builder->where($model->getTable().'.'.$column, $jurisdictionId);
     }
 }

@@ -1,16 +1,23 @@
 <script setup>
-import { ref } from 'vue';
-import { Link, router, useForm } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
+import { router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import FilterBar from '@/Components/FilterBar.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
+import Pagination from '@/Components/Pagination.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import debounce from 'lodash/debounce';
 
 const props = defineProps({
     jurisdictions: Object,
     regions: {
+        type: Array,
+        default: () => [],
+    },
+    states: {
         type: Array,
         default: () => [],
     },
@@ -31,7 +38,24 @@ const props = defineProps({
 const search = ref(props.filters.search || '');
 const region = ref(props.filters.region || '');
 const type = ref(props.filters.type || '');
+const state = ref(props.filters.state || '');
+const sort = ref(props.filters.sort || 'name_asc');
 const editing = ref(null);
+
+const sortOptions = [
+    { value: 'name_asc', label: 'Name (A–Z)' },
+    { value: 'name_desc', label: 'Name (Z–A)' },
+    { value: 'state', label: 'State' },
+    { value: 'region', label: 'USCCB Region' },
+];
+
+const activeChips = computed(() => {
+    const chips = [];
+    if (region.value) chips.push({ key: 'region', label: 'Region', value: region.value });
+    if (type.value) chips.push({ key: 'type', label: 'Type', value: type.value.charAt(0).toUpperCase() + type.value.slice(1) });
+    if (state.value) chips.push({ key: 'state', label: 'State', value: state.value });
+    return chips;
+});
 
 const editForm = useForm({
     bishop: '',
@@ -58,16 +82,30 @@ const applyFilters = () => {
             search: search.value || undefined,
             region: region.value || undefined,
             type: type.value || undefined,
+            state: state.value || undefined,
+            sort: sort.value && sort.value !== 'name_asc' ? sort.value : undefined,
         },
         { preserveState: true, replace: true },
     );
+};
+
+watch(
+    [search, region, type, state, sort],
+    debounce(() => applyFilters(), 250),
+);
+
+const removeFilter = (key) => {
+    if (key === 'region') region.value = '';
+    if (key === 'type') type.value = '';
+    if (key === 'state') state.value = '';
 };
 
 const clearFilters = () => {
     search.value = '';
     region.value = '';
     type.value = '';
-    applyFilters();
+    state.value = '';
+    sort.value = 'name_asc';
 };
 
 const openEdit = (j) => {
@@ -128,7 +166,7 @@ const typeBadge = (t) => {
         archeparchy: 'bg-amber-100 text-amber-800',
         eparchy: 'bg-emerald-100 text-emerald-800',
     };
-    return map[t] || 'bg-gray-100 text-gray-800';
+    return map[t] || 'bg-slate-100 text-slate-800';
 };
 </script>
 
@@ -137,10 +175,10 @@ const typeBadge = (t) => {
         <template #header>
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-xl leading-tight font-semibold text-gray-800">
+                    <h2 class="text-xl leading-tight font-semibold text-slate-800">
                         Dioceses, Archdioceses &amp; Eparchies
                     </h2>
-                    <p class="mt-0.5 text-sm text-gray-500">
+                    <p class="mt-0.5 text-sm text-slate-600">
                         {{ counts.total }} total · {{ counts.archdiocese }} Archdioceses · {{ counts.diocese }} Dioceses
                         · {{ counts.archeparchy }} Archeparchies · {{ counts.eparchy }} Eparchies
                     </p>
@@ -151,83 +189,87 @@ const typeBadge = (t) => {
         <div class="py-10">
             <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
                 <!-- Filters -->
-                <div class="rounded-lg bg-white p-4 shadow-sm">
-                    <form @submit.prevent="applyFilters" class="grid grid-cols-1 gap-3 md:grid-cols-12">
-                        <div class="md:col-span-5">
-                            <TextInput
-                                v-model="search"
-                                type="text"
-                                class="block w-full"
-                                placeholder="Search diocese, bishop, province, city, or state..."
-                            />
-                        </div>
-                        <div class="md:col-span-3">
-                            <select
-                                v-model="region"
-                                @change="applyFilters"
-                                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                            >
-                                <option value="">All USCCB Regions</option>
-                                <option v-for="r in regions" :key="r" :value="r">{{ r }}</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-2">
-                            <select
-                                v-model="type"
-                                @change="applyFilters"
-                                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                            >
-                                <option value="">All Types</option>
-                                <option value="archdiocese">Archdiocese</option>
-                                <option value="diocese">Diocese</option>
-                                <option value="archeparchy">Archeparchy</option>
-                                <option value="eparchy">Eparchy</option>
-                            </select>
-                        </div>
-                        <div class="flex items-center gap-2 md:col-span-2">
-                            <PrimaryButton type="submit" class="w-full justify-center">Filter</PrimaryButton>
-                            <button
-                                v-if="search || region || type"
-                                type="button"
-                                @click="clearFilters"
-                                class="text-xs text-gray-500 hover:text-gray-800"
-                            >
-                                Clear
-                            </button>
-                        </div>
-                    </form>
+                <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm">
+                    <FilterBar
+                        v-model="search"
+                        v-model:sort="sort"
+                        search-placeholder="Search diocese, bishop, province, city, or state..."
+                        :sort-options="sortOptions"
+                        :active-chips="activeChips"
+                        :result-count="jurisdictions.total"
+                        @remove-filter="removeFilter"
+                        @clear-all="clearFilters"
+                    >
+                        <template #filters>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">
+                                    USCCB Region
+                                </label>
+                                <select
+                                    v-model="region"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All USCCB Regions</option>
+                                    <option v-for="r in regions" :key="r" :value="r">{{ r }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Type</label>
+                                <select
+                                    v-model="type"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All Types</option>
+                                    <option value="archdiocese">Archdiocese</option>
+                                    <option value="diocese">Diocese</option>
+                                    <option value="archeparchy">Archeparchy</option>
+                                    <option value="eparchy">Eparchy</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">State</label>
+                                <select
+                                    v-model="state"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All States</option>
+                                    <option v-for="st in states" :key="st" :value="st">{{ st }}</option>
+                                </select>
+                            </div>
+                        </template>
+                    </FilterBar>
                 </div>
 
                 <!-- Table -->
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
                                         Jurisdiction
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
                                         Region / Province
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
                                         Emails
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
                                         Phones
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase">
+                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
                                         Address
                                     </th>
-                                    <th v-if="userPermissions.canUpdate" class="px-4 py-3 text-right text-xs font-medium tracking-wider text-gray-500 uppercase">
+                                    <th v-if="userPermissions.canUpdate" class="px-4 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase">
                                         Actions
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100 bg-white">
-                                <tr v-for="j in jurisdictions.data" :key="j.id" class="hover:bg-gray-50">
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr v-for="j in jurisdictions.data" :key="j.id" class="hover:bg-slate-100/80">
                                     <td class="px-4 py-3 align-top">
-                                        <div class="font-medium text-gray-900">{{ j.name }}</div>
+                                        <div class="font-medium text-slate-900">{{ j.name }}</div>
                                         <div class="mt-1 flex flex-wrap items-center gap-2">
                                             <span
                                                 :class="[
@@ -237,34 +279,34 @@ const typeBadge = (t) => {
                                             >
                                                 {{ j.type }}
                                             </span>
-                                            <span v-if="j.bishop" class="text-xs text-gray-500">{{ j.bishop }}</span>
+                                            <span v-if="j.bishop" class="text-xs text-slate-600">{{ j.bishop }}</span>
                                         </div>
                                     </td>
-                                    <td class="px-4 py-3 align-top text-sm text-gray-700">
+                                    <td class="px-4 py-3 align-top text-sm text-slate-700">
                                         <div class="font-medium">{{ j.region || '—' }}</div>
-                                        <div class="text-xs text-gray-500">{{ j.province || '—' }}</div>
+                                        <div class="text-xs text-slate-600">{{ j.province || '—' }}</div>
                                     </td>
-                                    <td class="px-4 py-3 align-top text-xs text-gray-700">
+                                    <td class="px-4 py-3 align-top text-xs text-slate-700">
                                         <div v-if="j.email">{{ j.email }}</div>
-                                        <div v-if="j.secondary_email" class="mt-0.5 text-gray-500">
+                                        <div v-if="j.secondary_email" class="mt-0.5 text-slate-600">
                                             {{ j.secondary_email }}
                                         </div>
-                                        <span v-if="!j.email && !j.secondary_email" class="text-gray-400">—</span>
+                                        <span v-if="!j.email && !j.secondary_email" class="text-slate-500">—</span>
                                     </td>
-                                    <td class="px-4 py-3 align-top text-xs text-gray-700 whitespace-nowrap">
+                                    <td class="px-4 py-3 align-top text-xs text-slate-700 whitespace-nowrap">
                                         <div v-if="j.phone">{{ j.phone }}</div>
-                                        <div v-if="j.secondary_phone" class="mt-0.5 text-gray-500">
+                                        <div v-if="j.secondary_phone" class="mt-0.5 text-slate-600">
                                             {{ j.secondary_phone }}
                                         </div>
-                                        <span v-if="!j.phone && !j.secondary_phone" class="text-gray-400">—</span>
+                                        <span v-if="!j.phone && !j.secondary_phone" class="text-slate-500">—</span>
                                     </td>
-                                    <td class="px-4 py-3 align-top text-xs text-gray-700">
+                                    <td class="px-4 py-3 align-top text-xs text-slate-700">
                                         <a
                                             v-if="googleMapsUrl(j)"
                                             :href="googleMapsUrl(j)"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="text-indigo-600 hover:text-indigo-800 hover:underline"
+                                            class="text-indigo-700 hover:text-indigo-800 hover:underline"
                                         >
                                             {{ formatAddress(j) }} ↗
                                         </a>
@@ -274,7 +316,7 @@ const typeBadge = (t) => {
                                             :href="j.website"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="mt-0.5 block text-gray-500 hover:text-indigo-700"
+                                            class="mt-0.5 block text-slate-600 hover:text-indigo-700"
                                         >
                                             {{ j.website }}
                                         </a>
@@ -283,14 +325,14 @@ const typeBadge = (t) => {
                                         <button
                                             type="button"
                                             @click="openEdit(j)"
-                                            class="text-xs font-semibold text-indigo-600 hover:text-indigo-800"
+                                            class="text-xs font-semibold text-indigo-700 hover:text-indigo-800"
                                         >
                                             Edit
                                         </button>
                                     </td>
                                 </tr>
                                 <tr v-if="!jurisdictions.data.length">
-                                    <td :colspan="userPermissions.canUpdate ? 6 : 5" class="px-4 py-10 text-center text-sm text-gray-500">
+                                    <td :colspan="userPermissions.canUpdate ? 6 : 5" class="px-4 py-10 text-center text-sm text-slate-600">
                                         No jurisdictions matched your filters.
                                     </td>
                                 </tr>
@@ -298,35 +340,8 @@ const typeBadge = (t) => {
                         </table>
                     </div>
 
-                    <!-- Pagination -->
-                    <div
-                        v-if="jurisdictions.links?.length > 3"
-                        class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-200 px-4 py-3"
-                    >
-                        <div class="text-xs text-gray-500">
-                            Showing {{ jurisdictions.from }}–{{ jurisdictions.to }} of {{ jurisdictions.total }}
-                        </div>
-                        <div class="flex flex-wrap gap-1">
-                            <template v-for="(link, idx) in jurisdictions.links" :key="idx">
-                                <Link
-                                    v-if="link.url"
-                                    :href="link.url"
-                                    preserve-state
-                                    v-html="link.label"
-                                    :class="[
-                                        'rounded px-2.5 py-1 text-xs',
-                                        link.active
-                                            ? 'bg-indigo-600 font-semibold text-white'
-                                            : 'border border-gray-200 text-gray-700 hover:bg-gray-50',
-                                    ]"
-                                />
-                                <span
-                                    v-else
-                                    v-html="link.label"
-                                    class="rounded border border-gray-100 px-2.5 py-1 text-xs text-gray-400"
-                                />
-                            </template>
-                        </div>
+                    <div class="px-6 pb-4">
+                        <Pagination :paginator="jurisdictions" />
                     </div>
                 </div>
             </div>
@@ -341,10 +356,10 @@ const typeBadge = (t) => {
             <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
                 <div class="mb-4 flex items-start justify-between">
                     <div>
-                        <h3 class="text-lg font-semibold text-gray-900">{{ editing.name }}</h3>
-                        <p class="text-xs text-gray-500">{{ editing.region }} · {{ editing.province }}</p>
+                        <h3 class="text-lg font-semibold text-slate-900">{{ editing.name }}</h3>
+                        <p class="text-xs text-slate-600">{{ editing.region }} · {{ editing.province }}</p>
                     </div>
-                    <button type="button" @click="closeEdit" class="text-gray-400 hover:text-gray-600">✕</button>
+                    <button type="button" @click="closeEdit" class="text-slate-500 hover:text-gray-600">✕</button>
                 </div>
 
                 <form @submit.prevent="submitEdit" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -398,8 +413,8 @@ const typeBadge = (t) => {
                         <InputError :message="editForm.errors.website" class="mt-1" />
                     </div>
 
-                    <div class="sm:col-span-2 border-t border-gray-100 pt-3">
-                        <h4 class="text-xs font-semibold tracking-wider text-gray-500 uppercase">Mailing Address</h4>
+                    <div class="sm:col-span-2 border-t border-slate-200 pt-3">
+                        <h4 class="text-xs font-semibold tracking-wider text-slate-600 uppercase">Mailing Address</h4>
                     </div>
 
                     <div class="sm:col-span-2">
@@ -452,7 +467,7 @@ const typeBadge = (t) => {
                         </div>
                     </div>
 
-                    <div class="sm:col-span-2 mt-2 flex justify-end gap-2 border-t border-gray-100 pt-4">
+                    <div class="sm:col-span-2 mt-2 flex justify-end gap-2 border-t border-slate-200 pt-4">
                         <SecondaryButton type="button" @click="closeEdit">Cancel</SecondaryButton>
                         <PrimaryButton type="submit" :disabled="editForm.processing">Save Changes</PrimaryButton>
                     </div>

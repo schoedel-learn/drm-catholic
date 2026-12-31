@@ -20,23 +20,44 @@ class ContactController extends Controller
     {
         $this->authorize('viewAny', Contact::class);
 
+        $sort = $request->input('sort', 'name_asc');
+
+        $query = Contact::query()
+            ->with(['organization:id,name', 'clergy:id,contact_id,ordination_type,status'])
+            ->when($request->input('search'), function ($query, $search) {
+                $pattern = '%'.mb_strtolower($search).'%';
+                $query->where(function ($subQuery) use ($pattern) {
+                    $subQuery->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(last_name) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(role, \'\')) LIKE ?', [$pattern])
+                        ->orWhereHas('organization', fn ($oq) => $oq->whereRaw('LOWER(name) LIKE ?', [$pattern]));
+                });
+            })
+            ->when($request->input('organization_id'), fn ($query, $orgId) => $query->where('organization_id', $orgId))
+            ->when($request->input('type') === 'clergy', fn ($query) => $query->whereHas('clergy'))
+            ->when($request->input('type') === 'laity', fn ($query) => $query->doesntHave('clergy'))
+            ->when($request->input('has_contact'), function ($query, $hasContact) {
+                if ($hasContact === 'email') {
+                    $query->whereNotNull('email')->where('email', '!=', '');
+                } elseif ($hasContact === 'phone') {
+                    $query->whereNotNull('phone')->where('phone', '!=', '');
+                } elseif ($hasContact === 'both') {
+                    $query->whereNotNull('email')->where('email', '!=', '')
+                        ->whereNotNull('phone')->where('phone', '!=', '');
+                }
+            });
+
+        match ($sort) {
+            'name_desc' => $query->orderByDesc('last_name')->orderByDesc('first_name'),
+            'recent' => $query->orderByDesc('created_at'),
+            default => $query->orderBy('last_name')->orderBy('first_name'),
+        };
+
         return Inertia::render('Contacts/Index', [
-            'contacts' => Contact::query()
-                ->with(['organization:id,name', 'clergy:id,contact_id,ordination_type,status'])
-                ->when($request->input('search'), function ($query, $search) {
-                    $pattern = '%'.mb_strtolower($search).'%';
-                    $query->where(function ($subQuery) use ($pattern) {
-                        $subQuery->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
-                            ->orWhereRaw('LOWER(last_name) LIKE ?', [$pattern])
-                            ->orWhereRaw('LOWER(email) LIKE ?', [$pattern])
-                            ->orWhereRaw('LOWER(role) LIKE ?', [$pattern]);
-                    });
-                })
-                ->orderBy('last_name')
-                ->orderBy('first_name')
-                ->paginate(10)
-                ->withQueryString(),
-            'filters' => $request->only(['search']),
+            'contacts' => $query->paginate(15)->withQueryString(),
+            'filters' => $request->only(['search', 'organization_id', 'type', 'has_contact', 'sort']),
+            'organizations' => Organization::query()->orderBy('name')->get(['id', 'name']),
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }
@@ -125,6 +146,11 @@ class ContactController extends Controller
                 ->forJurisdiction($tenantId)
                 ->ordered()
                 ->get(['id', 'slug', 'common_name', 'scope', 'parent_office']),
+            'activities' => $contact->activities()
+                ->with(['creator:id,name', 'assignee:id,name'])
+                ->timelineOrder()
+                ->get()
+                ->map(fn ($a) => $a->toTimelineArray()),
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }

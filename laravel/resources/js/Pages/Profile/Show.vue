@@ -16,7 +16,7 @@ defineProps({
 <template>
     <AppLayout title="Profile">
         <template #header>
-            <h2 class="text-xl leading-tight font-semibold text-gray-800">Profile</h2>
+            <h2 class="text-xl leading-tight font-semibold text-slate-800">Profile</h2>
         </template>
 
         <div>

@@ -91,7 +91,7 @@ const getBadgeClass = (color) => {
     <AppLayout title="Entity Types">
         <template #header>
             <div class="flex items-center justify-between">
-                <h2 class="text-xl leading-tight font-semibold text-gray-800">Entity Types</h2>
+                <h2 class="text-xl leading-tight font-semibold text-slate-800">Entity Types</h2>
                 <PrimaryButton v-if="userPermissions.canCreate" type="button" @click="openCreate">
                     + New Entity Type
                 </PrimaryButton>
@@ -104,7 +104,7 @@ const getBadgeClass = (color) => {
                     <div
                         v-for="type in entityTypes"
                         :key="type.id"
-                        class="flex flex-col justify-between rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+                        class="flex flex-col justify-between rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm"
                     >
                         <div class="flex items-start gap-4">
                             <div
@@ -117,16 +117,16 @@ const getBadgeClass = (color) => {
                             </div>
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <h3 class="truncate font-semibold text-gray-900">{{ type.name }}</h3>
+                                    <h3 class="truncate font-semibold text-slate-900">{{ type.name }}</h3>
                                     <span
                                         v-if="type.is_system"
-                                        class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"
+                                        class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
                                     >
                                         System
                                     </span>
                                 </div>
-                                <p class="text-xs text-gray-500 capitalize">{{ type.base_entity }} type</p>
-                                <p v-if="type.description" class="mt-2 text-sm text-gray-600">
+                                <p class="text-xs text-slate-600 capitalize">{{ type.base_entity }} type</p>
+                                <p v-if="type.description" class="mt-2 text-sm text-slate-700">
                                     {{ type.description }}
                                 </p>
                             </div>
@@ -134,12 +134,12 @@ const getBadgeClass = (color) => {
 
                         <div
                             v-if="!type.is_system && (userPermissions.canUpdate || userPermissions.canDelete)"
-                            class="mt-4 flex justify-end gap-3 border-t border-gray-100 pt-3 text-sm"
+                            class="mt-4 flex justify-end gap-3 border-t border-slate-200 pt-3 text-sm"
                         >
                             <button
                                 v-if="userPermissions.canUpdate"
                                 @click="openEdit(type)"
-                                class="font-medium text-indigo-600 hover:text-indigo-800"
+                                class="font-medium text-indigo-700 hover:text-indigo-800"
                             >
                                 Edit
                             </button>
@@ -159,7 +159,7 @@ const getBadgeClass = (color) => {
         <!-- Create Modal -->
         <div v-if="showCreateModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
             <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-                <h3 class="mb-4 text-lg font-semibold text-gray-900">Create Entity Type</h3>
+                <h3 class="mb-4 text-lg font-semibold text-slate-900">Create Entity Type</h3>
                 <form @submit.prevent="submitCreate" class="space-y-4">
                     <div>
                         <InputLabel for="et-name" value="Name *" />
@@ -179,7 +179,7 @@ const getBadgeClass = (color) => {
                         <select
                             id="et-base"
                             v-model="form.base_entity"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                         >
                             <option v-for="opt in baseEntityOptions" :key="opt.value" :value="opt.value">
                                 {{ opt.label }}
@@ -212,7 +212,7 @@ const getBadgeClass = (color) => {
                             id="et-desc"
                             v-model="form.description"
                             rows="2"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                         />
                     </div>
 
@@ -220,7 +220,7 @@ const getBadgeClass = (color) => {
                         <button
                             type="button"
                             @click="showCreateModal = false"
-                            class="rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 uppercase hover:bg-gray-50"
+                            class="rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 uppercase hover:bg-slate-100/80"
                         >
                             Cancel
                         </button>
@@ -233,7 +233,7 @@ const getBadgeClass = (color) => {
         <!-- Edit Modal -->
         <div v-if="editingType" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
             <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-                <h3 class="mb-4 text-lg font-semibold text-gray-900">Edit {{ editingType.name }}</h3>
+                <h3 class="mb-4 text-lg font-semibold text-slate-900">Edit {{ editingType.name }}</h3>
                 <form @submit.prevent="submitEdit" class="space-y-4">
                     <div>
                         <InputLabel for="et-edit-name" value="Name *" />
@@ -272,7 +272,7 @@ const getBadgeClass = (color) => {
                             id="et-edit-desc"
                             v-model="editForm.description"
                             rows="2"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                         />
                     </div>
 
@@ -280,7 +280,7 @@ const getBadgeClass = (color) => {
                         <button
                             type="button"
                             @click="editingType = null"
-                            class="rounded-md border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 uppercase hover:bg-gray-50"
+                            class="rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 uppercase hover:bg-slate-100/80"
                         >
                             Cancel
                         </button>

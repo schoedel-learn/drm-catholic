@@ -90,7 +90,7 @@ class LiturgicalCalendarController extends Controller
     {
         $year = now()->year;
 
-        foreach ([$year, $year + 1, $year - 1, 2026, 2027] as $candidateYear) {
+        foreach ([$year, $year + 1, $year - 1, 2026, 2027, 2028] as $candidateYear) {
             $path = database_path("seeders/data/loth_volumes_{$candidateYear}.json");
             if (file_exists($path)) {
                 $data = json_decode(file_get_contents($path), true);
