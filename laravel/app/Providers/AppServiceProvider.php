@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\WebsiteExtractorInterface;
 use App\Models\CalendarEvent;
 use App\Models\Clergy;
 use App\Models\Contact;
@@ -16,6 +17,8 @@ use App\Policies\CustomFieldPolicy;
 use App\Policies\EntityTypePolicy;
 use App\Policies\FormPolicy;
 use App\Policies\OrganizationPolicy;
+use App\Services\Extractors\GeminiWebsiteExtractor;
+use App\Services\Extractors\NullWebsiteExtractor;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,7 +29,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(WebsiteExtractorInterface::class, function () {
+            $driver = config('ai_verification.driver', 'gemini');
+
+            return match ($driver) {
+                'gemini' => new GeminiWebsiteExtractor(
+                    apiKey: config('ai_verification.gemini.api_key'),
+                    model: (string) config('ai_verification.gemini.model', 'gemini-2.0-flash'),
+                    baseUrl: (string) config('ai_verification.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'),
+                    timeout: (int) config('ai_verification.http_timeout', 20),
+                ),
+                default => new NullWebsiteExtractor,
+            };
+        });
     }
 
     /**
