@@ -15,8 +15,9 @@ return [
 
     'gemini' => [
         'api_key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),
+        'model' => env('GEMINI_MODEL', 'gemini-4-hydrogen'),
         'base_url' => env('GEMINI_BASE_URL', 'https://generativelanguage.googleapis.com/v1beta'),
+        'api_mode' => env('GEMINI_API_MODE', 'interactions'), // interactions | generate_content
     ],
 
     'http_timeout' => (int) env('AI_VERIFICATION_TIMEOUT', 20),

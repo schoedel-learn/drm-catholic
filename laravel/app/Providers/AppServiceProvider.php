@@ -35,9 +35,10 @@ class AppServiceProvider extends ServiceProvider
             return match ($driver) {
                 'gemini' => new GeminiWebsiteExtractor(
                     apiKey: config('ai_verification.gemini.api_key'),
-                    model: (string) config('ai_verification.gemini.model', 'gemini-2.0-flash'),
+                    model: (string) config('ai_verification.gemini.model', 'gemini-4-hydrogen'),
                     baseUrl: (string) config('ai_verification.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'),
                     timeout: (int) config('ai_verification.http_timeout', 20),
+                    apiMode: (string) config('ai_verification.gemini.api_mode', 'interactions'),
                 ),
                 default => new NullWebsiteExtractor,
             };
