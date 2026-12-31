@@ -114,7 +114,7 @@ class RoleController extends Controller
             'common_name' => ['required', 'string', 'max:255'],
             'canonical_name' => ['nullable', 'string', 'max:255'],
             'canon_reference' => ['nullable', 'string', 'max:100'],
-            'category' => ['required', 'in:governance,clergy_tribunal,consultative,administration,pastoral,dual_org,national_usccb,parish,school,religious_order,seminary,catholic_charities,sacred_site,university'],
+            'category' => ['required', 'in:governance,clergy_tribunal,consultative,administration,pastoral,dual_org,national_usccb,parish,school,religious_order,seminary,catholic_charities,sacred_site,university,healthcare'],
             'scope' => ['required', 'in:diocesan,dual_org'],
             'parent_office' => ['nullable', 'string', 'max:255'],
             'typical_affiliated_org' => ['nullable', 'string', 'max:255'],
