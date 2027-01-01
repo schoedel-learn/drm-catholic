@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\AiJsonClient;
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
 use App\Services\DataImportService;
@@ -21,7 +22,7 @@ class ImportController extends Controller
         $this->authorize('viewAny', ImportBatch::class);
 
         $team = $request->user()->currentTeam;
-        $serverAiConfigured = ! empty(config('services.gemini.api_key'));
+        $serverAiConfigured = app(AiJsonClient::class)->configured();
         $tenantAiEnabled = (bool) ($team?->ai_enabled ?? false);
 
         return Inertia::render('Imports/Index', [

@@ -75,6 +75,11 @@ class ProductionDeploymentConfigTest extends TestCase
         $this->assertStringContainsString('DEMO_MODE=false', $workflow);
         $this->assertStringContainsString('https://drm.catholic.work', $workflow);
         $this->assertStringNotContainsString('migrate:fresh', $workflow);
+        $this->assertStringContainsString('drm-prod-ollama-api-key', $workflow);
+        $this->assertStringContainsString("OLLAMA_BASE_URL || 'https://ollama.com'", $workflow);
+        $this->assertStringContainsString("vars.OLLAMA_MODEL || 'gemma4:31b'", $workflow);
+        $this->assertStringContainsString('AI_VERIFICATION_DRIVER=null', $workflow);
+        $this->assertStringNotContainsString('gemini', strtolower($workflow));
     }
 
     public function test_production_reference_seeder_excludes_demo_and_local_seeders(): void
