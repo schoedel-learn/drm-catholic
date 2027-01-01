@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class LiturgicalCalendarEvent extends Model
 {
@@ -264,7 +265,7 @@ class LiturgicalCalendarEvent extends Model
     /**
      * Get the next upcoming liturgical celebrations after today (one per day, highest rank).
      *
-     * @return \Illuminate\Support\Collection<int, self>
+     * @return Collection<int, self>
      */
     public static function getUpcoming(int $days = 3)
     {

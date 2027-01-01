@@ -163,10 +163,7 @@ const deleteField = async (field) => {
                     <h3 class="mb-4 text-lg font-medium text-slate-900">Existing Fields</h3>
 
                     <div class="divide-y divide-slate-200 md:hidden">
-                        <div
-                            v-if="customFields.length === 0"
-                            class="py-6 text-center text-sm text-slate-600"
-                        >
+                        <div v-if="customFields.length === 0" class="py-6 text-center text-sm text-slate-600">
                             No custom fields defined.
                         </div>
                         <div
@@ -198,7 +195,9 @@ const deleteField = async (field) => {
                             </div>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2 text-xs">
-                                    <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700 capitalize">
+                                    <span
+                                        class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700 capitalize"
+                                    >
                                         {{ field.entity_type }}
                                     </span>
                                     <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">

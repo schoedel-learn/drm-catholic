@@ -299,12 +299,25 @@ const formatCustomValue = (value) => {
                         @submit.prevent="submitGroupMembership"
                         class="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-indigo-100 bg-indigo-50/40 p-4 sm:grid-cols-3"
                     >
-                        <select v-model="selectedGroupId" required class="rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600">
+                        <select
+                            v-model="selectedGroupId"
+                            required
+                            class="rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        >
                             <option value="">Select group...</option>
                             <option v-for="g in availableGroups" :key="g.id" :value="g.id">{{ g.name }}</option>
                         </select>
-                        <input v-model="groupForm.role" type="text" placeholder="Role (e.g., Deanery Seat)" class="rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
-                        <button type="submit" :disabled="groupForm.processing" class="rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800">
+                        <input
+                            v-model="groupForm.role"
+                            type="text"
+                            placeholder="Role (e.g., Deanery Seat)"
+                            class="rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
+                        <button
+                            type="submit"
+                            :disabled="groupForm.processing"
+                            class="rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800"
+                        >
                             Add
                         </button>
                     </form>

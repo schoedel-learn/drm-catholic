@@ -124,11 +124,7 @@ const switchView = (nextView) => {
 const applyFilters = () => switchView(props.view);
 
 const toggleComplete = (task) => {
-    router.patch(
-        route('activities.update', task.id),
-        { completed: !task.completed_at },
-        { preserveScroll: true },
-    );
+    router.patch(route('activities.update', task.id), { completed: !task.completed_at }, { preserveScroll: true });
 };
 
 const deleteTask = async (task) => {
@@ -160,7 +156,9 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
         <template #header>
             <div class="flex flex-col justify-between gap-4 py-1 sm:flex-row sm:items-center">
                 <div class="min-w-0">
-                    <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">Tasks &amp; Follow-Ups</h2>
+                    <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">
+                        Tasks &amp; Follow-Ups
+                    </h2>
                     <p class="mt-1 text-sm font-medium text-slate-600">
                         Track pastoral follow-ups, phone calls, and administrative action items across your diocese.
                     </p>
@@ -200,7 +198,9 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                         </select>
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Link to Record *</label>
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Link to Record *</label
+                        >
                         <AsyncContactPicker
                             v-model="taskForm.subject_id"
                             :entity-type="taskSubjectEntityType"
@@ -343,8 +343,19 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                                     : 'border-slate-300 bg-white hover:border-indigo-600',
                             ]"
                         >
-                            <svg v-if="task.completed_at" class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                            <svg
+                                v-if="task.completed_at"
+                                class="h-3.5 w-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="3"
+                                    d="M5 13l4 4L19 7"
+                                />
                             </svg>
                         </button>
 
@@ -363,7 +374,9 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                             />
                             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div>
-                                    <label class="mb-1 block text-[11px] font-semibold text-slate-600 uppercase">Due Date</label>
+                                    <label class="mb-1 block text-[11px] font-semibold text-slate-600 uppercase"
+                                        >Due Date</label
+                                    >
                                     <input
                                         v-model="editTaskForm.due_at"
                                         type="date"
@@ -371,13 +384,19 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                                     />
                                 </div>
                                 <div>
-                                    <label class="mb-1 block text-[11px] font-semibold text-slate-600 uppercase">Assign To</label>
+                                    <label class="mb-1 block text-[11px] font-semibold text-slate-600 uppercase"
+                                        >Assign To</label
+                                    >
                                     <select
                                         v-model="editTaskForm.assigned_to"
                                         class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                     >
                                         <option value="">Unassigned</option>
-                                        <option v-for="member in teamMembers" :key="member.id" :value="String(member.id)">
+                                        <option
+                                            v-for="member in teamMembers"
+                                            :key="member.id"
+                                            :value="String(member.id)"
+                                        >
                                             {{ member.name }}
                                         </option>
                                     </select>
@@ -468,7 +487,8 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                     >
                         <p class="text-sm font-medium text-slate-700">No tasks in this view.</p>
                         <p class="mt-1 text-xs text-slate-500">
-                            Create a task above or log follow-up tasks from any Contact, Organization, or Clergy profile.
+                            Create a task above or log follow-up tasks from any Contact, Organization, or Clergy
+                            profile.
                         </p>
                     </div>
                 </div>

@@ -42,11 +42,6 @@ const sortWrapper = ref(null);
 
 const activeFilterCount = computed(() => props.activeChips.length);
 
-const currentSortLabel = computed(() => {
-    const found = props.sortOptions.find((opt) => opt.value === props.sort);
-    return found ? found.label : props.sortOptions[0]?.label || 'Sort';
-});
-
 const onSearchInput = (event) => {
     emit('update:modelValue', event.target.value);
 };
@@ -105,7 +100,12 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
                     class="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                 >
                     <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12"
+                        />
                     </svg>
                 </button>
             </div>
@@ -124,7 +124,13 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
                             : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50',
                     ]"
                 >
-                    <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg
+                        class="h-4 w-4 text-slate-500"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
                         <path
                             stroke-linecap="round"
                             stroke-linejoin="round"
@@ -206,7 +212,12 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
                                 viewBox="0 0 24 24"
                                 aria-hidden="true"
                             >
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2.5"
+                                    d="M5 13l4 4L19 7"
+                                />
                             </svg>
                         </button>
                     </div>
@@ -267,7 +278,13 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
             >
                 <span class="text-indigo-600">{{ chip.label }}:</span>
                 <span>{{ chip.value }}</span>
-                <svg class="h-3 w-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <svg
+                    class="h-3 w-3 text-indigo-600"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>

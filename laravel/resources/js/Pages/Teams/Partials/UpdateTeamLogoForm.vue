@@ -86,7 +86,9 @@ const revertToDefault = () => {
                 />
 
                 <div class="flex items-center gap-5">
-                    <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-300 bg-white p-2 shadow-sm">
+                    <div
+                        class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-300 bg-white p-2 shadow-sm"
+                    >
                         <img :src="currentLogo" :alt="`${team.name} logo`" class="h-full w-full object-contain" />
                     </div>
 

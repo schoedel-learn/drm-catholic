@@ -123,7 +123,17 @@ const submitCertification = () => {
     certForm.post(route('formation.certifications.store'), {
         preserveScroll: true,
         onSuccess: () => {
-            certForm.reset('contact_id', 'formation_program_id', 'name', 'category', 'issuing_body', 'certificate_number', 'expires_at', 'credit_hours', 'notes');
+            certForm.reset(
+                'contact_id',
+                'formation_program_id',
+                'name',
+                'category',
+                'issuing_body',
+                'certificate_number',
+                'expires_at',
+                'credit_hours',
+                'notes',
+            );
             showAwardCert.value = false;
         },
     });
@@ -147,7 +157,11 @@ const revokeCert = async (cert) => {
         confirmText: 'Revoke',
     });
     if (ok) {
-        router.patch(route('formation.certifications.update', cert.id), { status: 'revoked' }, { preserveScroll: true });
+        router.patch(
+            route('formation.certifications.update', cert.id),
+            { status: 'revoked' },
+            { preserveScroll: true },
+        );
     }
 };
 
@@ -172,7 +186,8 @@ const deleteCert = async (cert) => {
                         Formation &amp; Certifications
                     </h2>
                     <p class="mt-1 text-sm font-medium text-slate-600">
-                        Track diocesan courses, workshops, continuing education credits, and staff/volunteer certifications.
+                        Track diocesan courses, workshops, continuing education credits, and staff/volunteer
+                        certifications.
                     </p>
                 </div>
                 <div class="flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto sm:justify-end">
@@ -199,7 +214,9 @@ const deleteCert = async (cert) => {
         <div class="py-10 sm:py-12">
             <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
                 <!-- Tab Switcher + Quick Cert KPIs -->
-                <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300/80 bg-white p-4 shadow-sm">
+                <div
+                    class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-300/80 bg-white p-4 shadow-sm"
+                >
                     <div class="flex gap-2">
                         <button
                             type="button"
@@ -228,7 +245,9 @@ const deleteCert = async (cert) => {
                                 v-if="certCounts.expiring_soon > 0"
                                 :class="[
                                     'rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums',
-                                    tab === 'certifications' ? 'bg-amber-300 text-amber-950' : 'bg-amber-100 text-amber-800',
+                                    tab === 'certifications'
+                                        ? 'bg-amber-300 text-amber-950'
+                                        : 'bg-amber-100 text-amber-800',
                                 ]"
                             >
                                 {{ certCounts.expiring_soon }} soon
@@ -256,45 +275,113 @@ const deleteCert = async (cert) => {
                     </h3>
                     <div class="sm:col-span-2">
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Title *</label>
-                        <input v-model="programForm.title" type="text" required placeholder="e.g., Basic Catechist Certification" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <input
+                            v-model="programForm.title"
+                            type="text"
+                            required
+                            placeholder="e.g., Basic Catechist Certification"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Code</label>
-                        <input v-model="programForm.code" type="text" placeholder="e.g., CAT-101" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <input
+                            v-model="programForm.code"
+                            type="text"
+                            placeholder="e.g., CAT-101"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Type *</label>
-                        <select v-model="programForm.type" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600">
-                            <option v-for="opt in typeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                        <select
+                            v-model="programForm.type"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        >
+                            <option v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                                {{ opt.label }}
+                            </option>
                         </select>
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Category</label>
-                        <input v-model="programForm.category" type="text" placeholder="e.g., Catechesis, Safe Environment" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <input
+                            v-model="programForm.category"
+                            type="text"
+                            placeholder="e.g., Catechesis, Safe Environment"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Sponsoring Office</label>
-                        <input v-model="programForm.sponsoring_office" type="text" placeholder="e.g., Office of Catholic Schools" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Sponsoring Office</label
+                        >
+                        <input
+                            v-model="programForm.sponsoring_office"
+                            type="text"
+                            placeholder="e.g., Office of Catholic Schools"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Credit / CEU Hours</label>
-                        <input v-model="programForm.credit_hours" type="number" step="0.25" min="0" placeholder="e.g., 12" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Credit / CEU Hours</label
+                        >
+                        <input
+                            v-model="programForm.credit_hours"
+                            type="number"
+                            step="0.25"
+                            min="0"
+                            placeholder="e.g., 12"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Validity (Months)</label>
-                        <input v-model="programForm.validity_months" type="number" min="1" placeholder="e.g., 36" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Validity (Months)</label
+                        >
+                        <input
+                            v-model="programForm.validity_months"
+                            type="number"
+                            min="1"
+                            placeholder="e.g., 36"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Certificate Granted</label>
-                        <input v-model="programForm.grants_certification_name" type="text" placeholder="e.g., Basic Catechist Certificate" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Certificate Granted</label
+                        >
+                        <input
+                            v-model="programForm.grants_certification_name"
+                            type="text"
+                            placeholder="e.g., Basic Catechist Certificate"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div class="sm:col-span-2 lg:col-span-3">
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Description</label>
-                        <textarea v-model="programForm.description" rows="2" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <textarea
+                            v-model="programForm.description"
+                            rows="2"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div class="flex justify-end gap-2 sm:col-span-2 lg:col-span-3">
-                        <button type="button" @click="showCreateProgram = false" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-                        <button type="submit" :disabled="programForm.processing" class="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800">Create Program</button>
+                        <button
+                            type="button"
+                            @click="showCreateProgram = false"
+                            class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="programForm.processing"
+                            class="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800"
+                        >
+                            Create Program
+                        </button>
                     </div>
                 </form>
 
@@ -316,47 +403,114 @@ const deleteCert = async (cert) => {
                         />
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Linked Program (Optional)</label>
-                        <select v-model="certForm.formation_program_id" @change="onSelectProgramForCert" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600">
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Linked Program (Optional)</label
+                        >
+                        <select
+                            v-model="certForm.formation_program_id"
+                            @change="onSelectProgramForCert"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        >
                             <option value="">External / Manual entry</option>
                             <option v-for="p in programs" :key="p.id" :value="p.id">{{ p.title }}</option>
                         </select>
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Certification Name *</label>
-                        <input v-model="certForm.name" type="text" required placeholder="e.g., Basic Catechist Certificate" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Certification Name *</label
+                        >
+                        <input
+                            v-model="certForm.name"
+                            type="text"
+                            required
+                            placeholder="e.g., Basic Catechist Certificate"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Issued Date *</label>
-                        <input v-model="certForm.issued_at" type="date" required class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <input
+                            v-model="certForm.issued_at"
+                            type="date"
+                            required
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Expiration Date</label>
-                        <input v-model="certForm.expires_at" type="date" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <input
+                            v-model="certForm.expires_at"
+                            type="date"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Certificate #</label>
-                        <input v-model="certForm.certificate_number" type="text" placeholder="Optional ID" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <input
+                            v-model="certForm.certificate_number"
+                            type="text"
+                            placeholder="Optional ID"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
-                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Credit / CEU Hours</label>
-                        <input v-model="certForm.credit_hours" type="number" step="0.25" min="0" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                            >Credit / CEU Hours</label
+                        >
+                        <input
+                            v-model="certForm.credit_hours"
+                            type="number"
+                            step="0.25"
+                            min="0"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div class="flex items-end justify-end gap-2 sm:col-span-2">
-                        <button type="button" @click="showAwardCert = false" class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
-                        <button type="submit" :disabled="certForm.processing" class="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800">Issue Certification</button>
+                        <button
+                            type="button"
+                            @click="showAwardCert = false"
+                            class="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            :disabled="certForm.processing"
+                            class="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800"
+                        >
+                            Issue Certification
+                        </button>
                     </div>
                 </form>
 
                 <!-- PROGRAMS TAB -->
                 <template v-if="tab === 'programs'">
-                    <form @submit.prevent="applyFilters" class="flex flex-col gap-3 rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
-                        <input v-model="search" type="search" placeholder="Search courses, codes, or certificates..." class="min-w-0 flex-1 rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
-                        <select v-model="type" @change="applyFilters" class="rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600">
+                    <form
+                        @submit.prevent="applyFilters"
+                        class="flex flex-col gap-3 rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
+                    >
+                        <input
+                            v-model="search"
+                            type="search"
+                            placeholder="Search courses, codes, or certificates..."
+                            class="min-w-0 flex-1 rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
+                        <select
+                            v-model="type"
+                            @change="applyFilters"
+                            class="rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        >
                             <option value="">All Program Types</option>
-                            <option v-for="opt in typeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                            <option v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                                {{ opt.label }}
+                            </option>
                         </select>
-                        <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">Filter</button>
+                        <button
+                            type="submit"
+                            class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        >
+                            Filter
+                        </button>
                     </form>
 
                     <div v-if="programs.length" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -368,10 +522,12 @@ const deleteCert = async (cert) => {
                         >
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800">
+                                    <span
+                                        class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-800"
+                                    >
                                         {{ p.type_label }}
                                     </span>
-                                    <span v-if="p.code" class="text-xs font-mono font-semibold text-slate-500">
+                                    <span v-if="p.code" class="font-mono text-xs font-semibold text-slate-500">
                                         {{ p.code }}
                                     </span>
                                 </div>
@@ -390,20 +546,27 @@ const deleteCert = async (cert) => {
                                     </span>
                                 </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-medium text-slate-600">
+                            <div
+                                class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-medium text-slate-600"
+                            >
                                 <span>{{ p.sessions_count }} sessions · {{ p.enrollments_count }} enrolled</span>
                                 <span class="text-indigo-700 group-hover:underline">Manage →</span>
                             </div>
                         </Link>
                     </div>
-                    <div v-else class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+                    <div
+                        v-else
+                        class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"
+                    >
                         <p class="text-sm font-medium text-slate-700">No formation programs found.</p>
                     </div>
                 </template>
 
                 <!-- CERTIFICATIONS TAB -->
                 <template v-else>
-                    <div class="flex flex-col gap-4 rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+                    <div
+                        class="flex flex-col gap-4 rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm lg:flex-row lg:items-center lg:justify-between"
+                    >
                         <div class="flex flex-wrap gap-2">
                             <button
                                 v-for="pill in [
@@ -428,8 +591,18 @@ const deleteCert = async (cert) => {
                         </div>
 
                         <form @submit.prevent="applyFilters" class="flex gap-2">
-                            <input v-model="search" type="search" placeholder="Search person, certificate, or #..." class="min-w-[200px] flex-1 rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
-                            <button type="submit" class="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">Search</button>
+                            <input
+                                v-model="search"
+                                type="search"
+                                placeholder="Search person, certificate, or #..."
+                                class="min-w-[200px] flex-1 rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                            />
+                            <button
+                                type="submit"
+                                class="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                            >
+                                Search
+                            </button>
                         </form>
                     </div>
 
@@ -440,71 +613,168 @@ const deleteCert = async (cert) => {
                                 <div v-for="cert in certifications.data" :key="`card-${cert.id}`" class="space-y-2 p-4">
                                     <div class="flex flex-wrap items-start justify-between gap-2">
                                         <div class="min-w-0">
-                                            <Link v-if="cert.contact" :href="route('contacts.show', cert.contact.id)" class="text-sm font-semibold text-indigo-700 hover:underline">
+                                            <Link
+                                                v-if="cert.contact"
+                                                :href="route('contacts.show', cert.contact.id)"
+                                                class="text-sm font-semibold text-indigo-700 hover:underline"
+                                            >
                                                 {{ cert.contact.name }}
                                             </Link>
                                             <div v-if="cert.contact?.organization_name" class="text-xs text-slate-500">
                                                 {{ cert.contact.organization_name }}
                                             </div>
                                         </div>
-                                        <span :class="['shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold', statusBadge(cert.effective_status).cls]">
+                                        <span
+                                            :class="[
+                                                'shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
+                                                statusBadge(cert.effective_status).cls,
+                                            ]"
+                                        >
                                             {{ statusBadge(cert.effective_status).label }}
                                         </span>
                                     </div>
                                     <div class="text-sm font-semibold text-slate-900">{{ cert.name }}</div>
                                     <div class="text-xs text-slate-600">
-                                        Issued {{ cert.issued_at ? formatUsDate(cert.issued_at) : '—' }} · Expires {{ cert.expires_at ? formatUsDate(cert.expires_at) : 'Never' }}
+                                        Issued {{ cert.issued_at ? formatUsDate(cert.issued_at) : '—' }} · Expires
+                                        {{ cert.expires_at ? formatUsDate(cert.expires_at) : 'Never' }}
                                         <span v-if="cert.credit_hours"> · {{ cert.credit_hours }} hrs</span>
                                     </div>
-                                    <div v-if="(userPermissions.canUpdate && cert.status !== 'revoked') || userPermissions.canDelete" class="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
-                                        <button v-if="userPermissions.canUpdate && cert.status !== 'revoked'" type="button" @click="revokeCert(cert)" class="min-h-[34px] text-amber-700 hover:underline">Revoke</button>
-                                        <button v-if="userPermissions.canDelete" type="button" @click="deleteCert(cert)" class="min-h-[34px] text-red-600 hover:underline">Delete</button>
+                                    <div
+                                        v-if="
+                                            (userPermissions.canUpdate && cert.status !== 'revoked') ||
+                                            userPermissions.canDelete
+                                        "
+                                        class="flex flex-wrap gap-3 pt-1 text-xs font-semibold"
+                                    >
+                                        <button
+                                            v-if="userPermissions.canUpdate && cert.status !== 'revoked'"
+                                            type="button"
+                                            @click="revokeCert(cert)"
+                                            class="min-h-[34px] text-amber-700 hover:underline"
+                                        >
+                                            Revoke
+                                        </button>
+                                        <button
+                                            v-if="userPermissions.canDelete"
+                                            type="button"
+                                            @click="deleteCert(cert)"
+                                            class="min-h-[34px] text-red-600 hover:underline"
+                                        >
+                                            Delete
+                                        </button>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="hidden overflow-x-auto md:block">
-                            <table class="min-w-full divide-y divide-slate-200">
-                                <thead class="bg-slate-50">
-                                    <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Person</th>
-                                        <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Certification</th>
-                                        <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Issued</th>
-                                        <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Expires</th>
-                                        <th class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Status</th>
-                                        <th class="px-4 py-3 text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-200 bg-white">
-                                    <tr v-for="cert in certifications.data" :key="cert.id" class="hover:bg-slate-50">
-                                        <td class="px-4 py-3.5">
-                                            <Link v-if="cert.contact" :href="route('contacts.show', cert.contact.id)" class="font-semibold text-indigo-700 hover:underline">
-                                                {{ cert.contact.name }}
-                                            </Link>
-                                            <div v-if="cert.contact?.organization_name" class="text-xs text-slate-500">
-                                                {{ cert.contact.organization_name }}
-                                            </div>
-                                        </td>
-                                        <td class="px-4 py-3.5">
-                                            <div class="text-sm font-semibold text-slate-900">{{ cert.name }}</div>
-                                            <div class="text-xs text-slate-500">
-                                                {{ [cert.certificate_number, cert.credit_hours ? `${cert.credit_hours} hrs` : null].filter(Boolean).join(' · ') || '—' }}
-                                            </div>
-                                        </td>
-                                        <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">{{ cert.issued_at ? formatUsDate(cert.issued_at) : '—' }}</td>
-                                        <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">{{ cert.expires_at ? formatUsDate(cert.expires_at) : 'Never' }}</td>
-                                        <td class="px-4 py-3.5 whitespace-nowrap">
-                                            <span :class="['rounded-full px-2.5 py-0.5 text-xs font-semibold', statusBadge(cert.effective_status).cls]">
-                                                {{ statusBadge(cert.effective_status).label }}
-                                            </span>
-                                        </td>
-                                        <td class="space-x-3 px-4 py-3.5 text-right text-xs font-medium whitespace-nowrap">
-                                            <button v-if="userPermissions.canUpdate && cert.status !== 'revoked'" type="button" @click="revokeCert(cert)" class="text-amber-700 hover:underline">Revoke</button>
-                                            <button v-if="userPermissions.canDelete" type="button" @click="deleteCert(cert)" class="text-red-600 hover:underline">Delete</button>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                                <table class="min-w-full divide-y divide-slate-200">
+                                    <thead class="bg-slate-50">
+                                        <tr>
+                                            <th
+                                                class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                            >
+                                                Person
+                                            </th>
+                                            <th
+                                                class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                            >
+                                                Certification
+                                            </th>
+                                            <th
+                                                class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                            >
+                                                Issued
+                                            </th>
+                                            <th
+                                                class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                            >
+                                                Expires
+                                            </th>
+                                            <th
+                                                class="px-4 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                            >
+                                                Status
+                                            </th>
+                                            <th
+                                                class="px-4 py-3 text-right text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                            >
+                                                Actions
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 bg-white">
+                                        <tr
+                                            v-for="cert in certifications.data"
+                                            :key="cert.id"
+                                            class="hover:bg-slate-50"
+                                        >
+                                            <td class="px-4 py-3.5">
+                                                <Link
+                                                    v-if="cert.contact"
+                                                    :href="route('contacts.show', cert.contact.id)"
+                                                    class="font-semibold text-indigo-700 hover:underline"
+                                                >
+                                                    {{ cert.contact.name }}
+                                                </Link>
+                                                <div
+                                                    v-if="cert.contact?.organization_name"
+                                                    class="text-xs text-slate-500"
+                                                >
+                                                    {{ cert.contact.organization_name }}
+                                                </div>
+                                            </td>
+                                            <td class="px-4 py-3.5">
+                                                <div class="text-sm font-semibold text-slate-900">{{ cert.name }}</div>
+                                                <div class="text-xs text-slate-500">
+                                                    {{
+                                                        [
+                                                            cert.certificate_number,
+                                                            cert.credit_hours ? `${cert.credit_hours} hrs` : null,
+                                                        ]
+                                                            .filter(Boolean)
+                                                            .join(' · ') || '—'
+                                                    }}
+                                                </div>
+                                            </td>
+                                            <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">
+                                                {{ cert.issued_at ? formatUsDate(cert.issued_at) : '—' }}
+                                            </td>
+                                            <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">
+                                                {{ cert.expires_at ? formatUsDate(cert.expires_at) : 'Never' }}
+                                            </td>
+                                            <td class="px-4 py-3.5 whitespace-nowrap">
+                                                <span
+                                                    :class="[
+                                                        'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                                                        statusBadge(cert.effective_status).cls,
+                                                    ]"
+                                                >
+                                                    {{ statusBadge(cert.effective_status).label }}
+                                                </span>
+                                            </td>
+                                            <td
+                                                class="space-x-3 px-4 py-3.5 text-right text-xs font-medium whitespace-nowrap"
+                                            >
+                                                <button
+                                                    v-if="userPermissions.canUpdate && cert.status !== 'revoked'"
+                                                    type="button"
+                                                    @click="revokeCert(cert)"
+                                                    class="text-amber-700 hover:underline"
+                                                >
+                                                    Revoke
+                                                </button>
+                                                <button
+                                                    v-if="userPermissions.canDelete"
+                                                    type="button"
+                                                    @click="deleteCert(cert)"
+                                                    class="text-red-600 hover:underline"
+                                                >
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </template>
                         <div v-else class="p-8 text-center text-sm text-slate-600">

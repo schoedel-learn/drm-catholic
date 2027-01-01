@@ -81,7 +81,8 @@ const badgeColor = (color) => {
                         Groups, Councils &amp; Deaneries
                     </h2>
                     <p class="mt-1 text-sm font-medium text-slate-600">
-                        Organize deaneries, consultative councils, boards, committees, ministry lists, and formation cohorts.
+                        Organize deaneries, consultative councils, boards, committees, ministry lists, and formation
+                        cohorts.
                     </p>
                 </div>
                 <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">
@@ -224,17 +225,20 @@ const badgeColor = (color) => {
                                 {{ group.description }}
                             </p>
                         </div>
-                        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-medium text-slate-600">
-                            <span>{{ group.memberships_count }} member{{ group.memberships_count === 1 ? '' : 's' }}</span>
+                        <div
+                            class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-medium text-slate-600"
+                        >
+                            <span
+                                >{{ group.memberships_count }} member{{
+                                    group.memberships_count === 1 ? '' : 's'
+                                }}</span
+                            >
                             <span class="text-indigo-700 group-hover:underline">View Roster →</span>
                         </div>
                     </Link>
                 </div>
 
-                <div
-                    v-else
-                    class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"
-                >
+                <div v-else class="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
                     <p class="text-sm font-medium text-slate-700">No groups found.</p>
                     <p class="mt-1 text-xs text-slate-500">
                         Create your first deanery, council, committee, board, or formation cohort above.

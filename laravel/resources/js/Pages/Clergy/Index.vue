@@ -50,9 +50,7 @@ const currentFilters = computed(() => ({
     sort: sort.value && sort.value !== 'recent' ? sort.value : undefined,
 }));
 
-const hasActiveFilters = computed(() =>
-    Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''),
-);
+const hasActiveFilters = computed(() => Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''));
 
 const exportUrl = computed(() => {
     const params = new URLSearchParams();

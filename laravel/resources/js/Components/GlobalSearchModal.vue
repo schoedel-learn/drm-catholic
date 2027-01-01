@@ -126,7 +126,9 @@ const onKeydown = (e) => {
 };
 
 const itemFlatIndex = (groupKey, itemId) =>
-    flatItems.value.findIndex((i) => i.id === itemId && groups.value.find((g) => g.key === groupKey)?.items.some((x) => x.id === itemId));
+    flatItems.value.findIndex(
+        (i) => i.id === itemId && groups.value.find((g) => g.key === groupKey)?.items.some((x) => x.id === itemId),
+    );
 
 onMounted(() => document.addEventListener('keydown', onKeydown));
 onBeforeUnmount(() => {
@@ -149,8 +151,19 @@ onBeforeUnmount(() => {
             <div class="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-2xl">
                 <!-- Search Input Header -->
                 <div class="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5">
-                    <svg class="h-5 w-5 shrink-0 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    <svg
+                        class="h-5 w-5 shrink-0 text-slate-500"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+                        />
                     </svg>
                     <input
                         ref="inputRef"
@@ -218,7 +231,9 @@ onBeforeUnmount(() => {
                 </div>
 
                 <!-- Footer Hint -->
-                <div class="hidden items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500 sm:flex">
+                <div
+                    class="hidden items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-500 sm:flex"
+                >
                     <span>Use ↑ ↓ to navigate, Enter to open</span>
                     <span>Shortcut: ⌘K / Ctrl+K</span>
                 </div>

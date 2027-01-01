@@ -159,9 +159,7 @@ const deleteForm = async () => {
                         <span
                             class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
                             :class="
-                                form.requires_review
-                                    ? 'bg-indigo-100 text-indigo-800'
-                                    : 'bg-slate-100 text-slate-700'
+                                form.requires_review ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700'
                             "
                         >
                             {{ form.requires_review ? 'Review Required' : 'Auto-Apply' }}
@@ -289,11 +287,7 @@ const deleteForm = async () => {
                                     </span>
                                 </div>
                                 <div class="space-y-1.5 rounded-lg bg-slate-50 p-3 text-sm text-slate-900">
-                                    <div
-                                        v-for="(value, key) in submission.data"
-                                        :key="key"
-                                        class="break-words"
-                                    >
+                                    <div v-for="(value, key) in submission.data" :key="key" class="break-words">
                                         <span class="font-medium text-slate-700">{{ fieldLabel(key) }}:</span>
                                         {{ formatFieldValue(key, value) }}
                                     </div>
@@ -302,59 +296,61 @@ const deleteForm = async () => {
                         </div>
 
                         <div class="hidden overflow-x-auto md:block">
-                        <table class="min-w-full divide-y divide-slate-200">
-                            <thead class="bg-slate-50">
-                                <tr>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                    >
-                                        Submitted By
-                                    </th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                    >
-                                        Date
-                                    </th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                    >
-                                        Status
-                                    </th>
-                                    <th
-                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                    >
-                                        Data
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-200 bg-white">
-                                <tr v-for="submission in submissions.data" :key="submission.id">
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="font-medium text-slate-900">{{ submission.submitter_name }}</div>
-                                        <div class="text-sm text-slate-600">{{ submission.submitter_email }}</div>
-                                    </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
-                                        {{ formatUsDateTime(submission.submitted_at) }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                                            :class="reviewStatusClasses(submission.review_status)"
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50">
+                                    <tr>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                         >
-                                            {{ reviewStatusLabel(submission.review_status) }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="space-y-1 text-sm text-slate-900">
-                                            <div v-for="(value, key) in submission.data" :key="key">
-                                                <span class="font-medium">{{ fieldLabel(key) }}:</span>
-                                                {{ formatFieldValue(key, value) }}
+                                            Submitted By
+                                        </th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                        >
+                                            Date
+                                        </th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                        >
+                                            Status
+                                        </th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                        >
+                                            Data
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white">
+                                    <tr v-for="submission in submissions.data" :key="submission.id">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="font-medium text-slate-900">
+                                                {{ submission.submitter_name }}
                                             </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                            <div class="text-sm text-slate-600">{{ submission.submitter_email }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
+                                            {{ formatUsDateTime(submission.submitted_at) }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span
+                                                class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                                :class="reviewStatusClasses(submission.review_status)"
+                                            >
+                                                {{ reviewStatusLabel(submission.review_status) }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="space-y-1 text-sm text-slate-900">
+                                                <div v-for="(value, key) in submission.data" :key="key">
+                                                    <span class="font-medium">{{ fieldLabel(key) }}:</span>
+                                                    {{ formatFieldValue(key, value) }}
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                         <div class="border-t border-slate-200 px-4 py-4 sm:px-6">
                             <Pagination :paginator="submissions" />

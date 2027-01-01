@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('import_batches', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('jurisdiction_id')->nullable()->constrained('jurisdictions')->nullOnDelete();
+            $table->foreignUuid('jurisdiction_id')->nullable()->constrained('jurisdictions')->nullOnDelete();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->string('entity_type', 32); // contact | organization | clergy
             $table->string('source_type', 32); // csv | paste | pdf | api
@@ -29,7 +29,7 @@ return new class extends Migration
 
         Schema::create('import_rows', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('jurisdiction_id')->nullable()->constrained('jurisdictions')->nullOnDelete();
+            $table->foreignUuid('jurisdiction_id')->nullable()->constrained('jurisdictions')->nullOnDelete();
             $table->foreignId('import_batch_id')->constrained('import_batches')->cascadeOnDelete();
             $table->unsignedInteger('row_number');
             $table->json('raw_data')->nullable();

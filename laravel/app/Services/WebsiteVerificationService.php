@@ -71,6 +71,7 @@ class WebsiteVerificationService
 
         return trim((string) preg_replace('/\s+/', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5)));
     }
+
     /**
      * Compare extracted website data against a Jurisdiction record and create pending
      * VerificationFlag rows for any changed values.

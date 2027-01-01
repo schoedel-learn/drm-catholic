@@ -16,6 +16,7 @@ class Team extends JetstreamTeam
 {
     /** @use HasFactory<TeamFactory> */
     use Billable;
+
     use HasFactory;
 
     /**

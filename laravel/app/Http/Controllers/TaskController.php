@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Clergy;
 use App\Models\Contact;
 use App\Models\Organization;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -89,7 +90,7 @@ class TaskController extends Controller
         $taskCollection = collect($tasks->items());
         $clergySubjects = $taskCollection->pluck('subject')->filter(fn ($s) => $s instanceof Clergy);
         if ($clergySubjects->isNotEmpty()) {
-            (new \Illuminate\Database\Eloquent\Collection($clergySubjects->all()))
+            (new Collection($clergySubjects->all()))
                 ->loadMissing('contact:id,title,first_name,last_name');
         }
 

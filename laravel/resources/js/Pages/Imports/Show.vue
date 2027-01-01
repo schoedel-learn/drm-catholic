@@ -48,11 +48,7 @@ const toggleSkip = (row) => {
 };
 
 const approveDuplicate = (row) => {
-    router.patch(
-        route('imports.rows.update', [props.batch.id, row.id]),
-        { status: 'ready' },
-        { preserveScroll: true },
-    );
+    router.patch(route('imports.rows.update', [props.batch.id, row.id]), { status: 'ready' }, { preserveScroll: true });
 };
 
 const commitBatch = async () => {
@@ -176,7 +172,9 @@ const badgeClass = (status) => {
                     >
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-mono text-xs font-semibold text-slate-500">#{{ row.row_number }}</span>
+                                <span class="font-mono text-xs font-semibold text-slate-500"
+                                    >#{{ row.row_number }}</span
+                                >
                                 <span
                                     :class="[
                                         'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase',

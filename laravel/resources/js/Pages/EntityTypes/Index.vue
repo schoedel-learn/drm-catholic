@@ -104,7 +104,12 @@ const getBadgeClass = (color) => {
                     </p>
                 </div>
                 <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">
-                    <PrimaryButton v-if="userPermissions.canCreate" type="button" @click="openCreate" class="min-h-[42px] whitespace-nowrap">
+                    <PrimaryButton
+                        v-if="userPermissions.canCreate"
+                        type="button"
+                        @click="openCreate"
+                        class="min-h-[42px] whitespace-nowrap"
+                    >
                         + New Entity Type
                     </PrimaryButton>
                 </div>

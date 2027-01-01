@@ -47,11 +47,12 @@ class ProductionDeploymentConfigTest extends TestCase
     {
         $workflow = $this->readProjectFile('.github/workflows/deploy-prod.yml');
 
-        $this->assertStringContainsString('workflow_run:', $workflow);
-        $this->assertStringContainsString("workflows: ['CI']", $workflow);
-        $this->assertStringContainsString("github.event.workflow_run.conclusion == 'success'", $workflow);
-        $this->assertStringContainsString("github.event.workflow_run.event == 'push'", $workflow);
-        $this->assertStringContainsString('DEPLOY_SHA: ${{ github.event_name == \'workflow_run\' && github.event.workflow_run.head_sha || github.sha }}', $workflow);
+        $this->assertStringNotContainsString('workflow_run:', $workflow);
+        $this->assertStringContainsString('workflow_dispatch:', $workflow);
+        $this->assertStringContainsString('tags:', $workflow);
+        $this->assertStringContainsString("- 'v*'", $workflow);
+        $this->assertStringContainsString('environment: production', $workflow);
+        $this->assertStringContainsString('DEPLOY_SHA: ${{ github.sha }}', $workflow);
         $this->assertStringContainsString('ref: ${{ env.DEPLOY_SHA }}', $workflow);
         $this->assertStringContainsString('laravel/Dockerfile.prod', $workflow);
         $this->assertStringContainsString('google-github-actions/auth@v3', $workflow);

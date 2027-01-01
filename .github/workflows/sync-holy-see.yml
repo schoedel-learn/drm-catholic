@@ -5,8 +5,8 @@ name: Sync Holy See Reference Catalog
 # a Pull Request if deterministic, validated changes are detected.
 #
 # Never pushes directly to `main`. Every change requires human PR review and
-# passing CI tests before merging into `main`, after which deploy-prod.yml
-# automatically runs `HolySeeSeeder` in production.
+# passing CI tests before merging into `main`. Production picks up the updated
+# seeder on the next deliberate release (v* tag or manual deploy-prod.yml).
 
 on:
   schedule:
