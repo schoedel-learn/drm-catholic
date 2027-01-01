@@ -92,6 +92,7 @@ To operate DRM Catholic reliably, a small number of service providers may proces
 | --- | --- | --- |
 | **Application & Database Hosting** | Runs the web platform and stores encrypted diocesan records | Always active |
 | **Transactional Email (SMTP)** | Sends password resets, team invitations, and optional reminder digests | When emails are triggered |
+| **Stripe** | Processes diocesan subscription payments and invoices (card/bank details are handled directly by Stripe and never stored on DRM Catholic servers) | When diocesan billing is active |
 | **Google Places / Maps** | Optional public parish address/website lookup | Only if enabled by deployment |
 | **Google Gemini API (Commercial / No-Training Tier)** | Optional unstructured directory text parsing, header-only CSV matching, or public website verification | **Only if explicitly opted in by a diocese administrator** |
 

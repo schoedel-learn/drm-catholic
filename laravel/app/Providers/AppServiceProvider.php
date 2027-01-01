@@ -11,6 +11,7 @@ use App\Models\EntityType;
 use App\Models\Form;
 use App\Models\ImportBatch;
 use App\Models\Organization;
+use App\Models\Team;
 use App\Models\VerificationFlag;
 use App\Policies\CalendarEventPolicy;
 use App\Policies\ClergyPolicy;
@@ -25,6 +26,7 @@ use App\Services\Extractors\GeminiWebsiteExtractor;
 use App\Services\Extractors\NullWebsiteExtractor;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Cashier\Cashier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -63,5 +65,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ImportBatch::class, ImportBatchPolicy::class);
         Gate::policy(Organization::class, OrganizationPolicy::class);
         Gate::policy(VerificationFlag::class, VerificationFlagPolicy::class);
+
+        Cashier::useCustomerModel(Team::class);
     }
 }

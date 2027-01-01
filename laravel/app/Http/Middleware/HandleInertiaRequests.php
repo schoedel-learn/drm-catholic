@@ -42,6 +42,9 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'demoMode' => (bool) config('demo.enabled'),
             'tenantLogoUrl' => fn () => $request->user()?->currentTeam?->logo_url,
+            'canManageBilling' => fn () => $request->user()?->currentTeam
+                ? $request->user()->can('update', $request->user()->currentTeam)
+                : false,
             'attentionCounts' => fn () => $this->resolveAttentionCounts($request),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

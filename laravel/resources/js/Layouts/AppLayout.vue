@@ -119,7 +119,8 @@ const logout = () => {
                                                     route().current('verifications.*') ||
                                                     route().current('imports.*') ||
                                                     route().current('entity-types.*') ||
-                                                    route().current('custom-fields.*')
+                                                    route().current('custom-fields.*') ||
+                                                    route().current('billing.*')
                                                         ? 'bg-indigo-50 text-indigo-800'
                                                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900',
                                                 ]"
@@ -205,6 +206,12 @@ const logout = () => {
                                             <DropdownLink :href="route('custom-fields.index')">
                                                 Custom Fields
                                             </DropdownLink>
+                                            <template v-if="$page.props.canManageBilling">
+                                                <div class="border-t border-slate-200" />
+                                                <DropdownLink :href="route('billing.index')">
+                                                    Billing &amp; Subscription
+                                                </DropdownLink>
+                                            </template>
                                         </template>
                                     </Dropdown>
                                 </div>
@@ -532,6 +539,13 @@ const logout = () => {
                                 :active="route().current('custom-fields.*')"
                             >
                                 Custom Fields
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink
+                                v-if="$page.props.canManageBilling"
+                                :href="route('billing.index')"
+                                :active="route().current('billing.*')"
+                            >
+                                Billing &amp; Subscription
                             </ResponsiveNavLink>
                         </div>
                     </div>

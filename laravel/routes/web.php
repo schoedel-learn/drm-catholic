@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ClergyController;
 use App\Http\Controllers\ContactController;
@@ -152,6 +153,13 @@ Route::middleware([
     Route::post('/teams/{team}/logo', [TeamLogoController::class, 'update'])->name('teams.logo.update');
     Route::delete('/teams/{team}/logo', [TeamLogoController::class, 'destroy'])->name('teams.logo.destroy');
     Route::put('/teams/{team}/ai-settings', [TeamAiSettingsController::class, 'update'])->name('teams.ai-settings.update');
+
+    // Team-level Stripe Billing & Subscriptions (Admin / Team Owners only)
+    Route::get('/billing', [BillingController::class, 'index'])->name('billing.index');
+    Route::post('/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
+    Route::post('/billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
+    Route::post('/billing/cancel', [BillingController::class, 'cancel'])->name('billing.cancel');
+    Route::post('/billing/resume', [BillingController::class, 'resume'])->name('billing.resume');
 
     // Constituent Activity Timeline & Follow-Up Tasks
     Route::post('/activities', [ActivityController::class, 'store'])->name('activities.store');

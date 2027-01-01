@@ -148,3 +148,26 @@ gcloud secrets add-iam-policy-binding drm-prod-gemini-api-key \
 ```
 
 Then add `GEMINI_API_KEY_SECRET_VERSION = 1` to the GitHub `production` environment and re-run **Deploy DRM Production**.
+
+---
+
+## Step 9: Configure Stripe Subscriptions & Webhooks
+
+Diocesan subscriptions are attached at the **Team (Diocese)** level via Laravel Cashier under **Admin → Billing & Subscription** (`/billing`, restricted to diocese administrators / team owners).
+
+1. In your [Stripe Dashboard](https://dashboard.stripe.com/):
+   - Create recurring Products & Prices for **Diocesan Standard** (monthly & annual) and **Archdiocesan / Enterprise** (monthly & annual).
+   - *(Optional)* Enable **US Bank Account (ACH Direct Debit)** in Payment Methods if diocesan finance offices prefer bank transfers over cards.
+   - Enable the **Customer Billing Portal** under **Settings → Billing → Customer portal** so administrators can update payment methods, download invoices, and switch plans.
+2. Add a webhook endpoint under **Developers → Webhooks**:
+   - **Endpoint URL:** `https://drm.catholic.work/stripe/webhook`
+   - **Events to listen for:**
+     - `checkout.session.completed`
+     - `customer.subscription.created`
+     - `customer.subscription.updated`
+     - `customer.subscription.deleted`
+     - `invoice.payment_succeeded`
+     - `invoice.payment_failed`
+   - Copy the signing secret (`whsec_...`).
+3. Store `STRIPE_KEY`, `STRIPE_SECRET`, and `STRIPE_WEBHOOK_SECRET` in **Google Cloud Secret Manager** and set your four `STRIPE_PRICE_*` IDs (see [`.env.example`](../laravel/.env.example)) in your production service configuration.
+
