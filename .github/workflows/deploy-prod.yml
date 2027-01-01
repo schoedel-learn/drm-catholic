@@ -1,8 +1,12 @@
 name: Deploy DRM Production
 
-# Deploys tagged releases (v*) or manual dispatches to Google Cloud Run backed
-# by Cloud SQL (PostgreSQL 16), Cloud Storage (GCS volume mount for diocesan
-# logos), Secret Manager, and SendGrid SMTP.
+# Deploys continuously after `CI` succeeds on `main` (and also supports `v*`
+# tags or manual dispatches) to Google Cloud Run backed by Cloud SQL
+# (PostgreSQL 16), Cloud Storage (GCS volume mount for diocesan logos),
+# Secret Manager, and SendGrid SMTP.
+#
+# Continuous flow:
+#   Local (Dev) -> GitHub (`CI` staging gate on `main`) -> Google Cloud (Prod)
 #
 # Deployment order:
 #   1. Build immutable production image from laravel/Dockerfile.prod and push
@@ -13,6 +17,10 @@ name: Deploy DRM Production
 #      service), verify `/api/v1/health`, then promote 100% traffic
 
 on:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
+    branches: [main]
   push:
     tags:
       - 'v*'
@@ -29,17 +37,21 @@ permissions:
   id-token: write
 
 concurrency:
-  group: drm-prod-${{ github.ref }}
+  group: drm-prod
   cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy production
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     environment: production
     timeout-minutes: 45
 
     env:
+      DEPLOY_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
       GCP_REGION: ${{ vars.GCP_REGION || 'us-central1' }}
       GCP_ARTIFACT_REPOSITORY: ${{ vars.GCP_ARTIFACT_REPOSITORY || 'drm-catholic' }}
@@ -66,6 +78,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v3
@@ -90,7 +104,7 @@ jobs:
           set -euo pipefail
           registry_host="${GCP_REGION}-docker.pkg.dev"
           image_repo="${registry_host}/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REPOSITORY}/${IMAGE_NAME}"
-          image_tag="${image_repo}:${GITHUB_SHA}"
+          image_tag="${image_repo}:${DEPLOY_SHA}"
           {
             echo "image_repo=${image_repo}"
             echo "image_tag=${image_tag}"
@@ -163,7 +177,7 @@ jobs:
           JOB_ENV+="@@QUEUE_CONNECTION=sync"
           JOB_ENV+="@@LOG_CHANNEL=stderr"
           JOB_ENV+="@@LOG_STDERR_FORMATTER=Monolog\\Formatter\\JsonFormatter"
-          JOB_ENV+="@@DEPLOYMENT_GIT_SHA=${GITHUB_SHA}"
+          JOB_ENV+="@@DEPLOYMENT_GIT_SHA=${DEPLOY_SHA}"
 
           REMINDER_ENV="${JOB_ENV}"
           REMINDER_ENV+="@@MAIL_MAILER=smtp"
@@ -233,7 +247,7 @@ jobs:
           : "${IMAGE_DIGEST_REF:?}"
 
           RUNTIME_SA="drm-prod-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
-          CANDIDATE_TAG="prod-${GITHUB_SHA:0:12}"
+          CANDIDATE_TAG="prod-${DEPLOY_SHA:0:12}"
           gcloud_common=(--project "${GCP_PROJECT_ID}" --region "${GCP_REGION}" --quiet)
 
           if gcloud run services describe "${CLOUD_RUN_SERVICE}" "${gcloud_common[@]}" \
@@ -293,7 +307,7 @@ jobs:
           ENV_VARS+="@@MAIL_FROM_NAME=${MAIL_FROM_NAME}"
           ENV_VARS+="@@LOG_CHANNEL=stderr"
           ENV_VARS+="@@LOG_STDERR_FORMATTER=Monolog\\Formatter\\JsonFormatter"
-          ENV_VARS+="@@DEPLOYMENT_GIT_SHA=${GITHUB_SHA}"
+          ENV_VARS+="@@DEPLOYMENT_GIT_SHA=${DEPLOY_SHA}"
 
           SECRET_MAPPINGS="APP_KEY=${APP_KEY_SECRET_NAME}:${APP_KEY_SECRET_VERSION}"
           SECRET_MAPPINGS+=",DB_PASSWORD=${DB_PASSWORD_SECRET_NAME}:${DB_PASSWORD_SECRET_VERSION}"
@@ -360,4 +374,4 @@ jobs:
               --to-revisions "${CANDIDATE_REVISION}=100"
           fi
 
-          echo "Production deployment succeeded: ${CLOUD_RUN_SERVICE} serves ${GITHUB_SHA} at ${APP_URL} (${SERVICE_URL})"
+          echo "Production deployment succeeded: ${CLOUD_RUN_SERVICE} serves ${DEPLOY_SHA} at ${APP_URL} (${SERVICE_URL})"

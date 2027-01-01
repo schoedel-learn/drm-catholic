@@ -14,6 +14,18 @@ Your existing public demo pipeline (`laravel/Dockerfile`, `laravel/scripts/start
 
 ---
 
+## Continuous Pipeline: Local (Dev) → GitHub (Staging) → Google Cloud (Production)
+
+Once set up, every change flows through one continuous pipeline:
+
+1. **Local (Dev — Herd at `drm-catholic.test`):** Develop and test locally on a branch, push to GitHub, and open a Pull Request into `main`.
+2. **GitHub (Staging / Verification Gate):** [ci.yml](../.github/workflows/ci.yml) runs PHPUnit tests against PostgreSQL 16, full migration chain, Pint, ESLint, Prettier, Vite build, Docker smoke test, and Composer/npm audits. Merging into `main` runs `CI` on `main` (and refreshes the disposable Cloud Run demo preview).
+3. **Google Cloud (Production — `drm.catholic.work`):** As soon as `CI` **succeeds on a push to `main`**, [deploy-prod.yml](../.github/workflows/deploy-prod.yml) triggers automatically for that exact `DEPLOY_SHA`, pauses at your optional 1-click **Required reviewer** approval on GitHub's `production` environment (or auto-promotes if disabled), runs `migrate --force`, probes `/api/v1/health`, and promotes traffic with automatic rollback on failure.
+
+*(Manual **Run workflow** dispatch and `v*` git tags remain available for initial `seed_reference_data = true` setup or manual re-deploys.)*
+
+---
+
 ## Step 1: Confirm Billing on Your Existing GCP Project
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and select your existing project.
