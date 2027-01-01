@@ -169,4 +169,51 @@ class PrivacyAndAiControlTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_blocked_china_origin_model_keeps_imports_screen_and_local_uploads_working(): void
+    {
+        config()->set('ai_verification.driver', 'ollama');
+        config()->set('ai_verification.ollama.base_url', 'https://ollama.com');
+        config()->set('ai_verification.ollama.api_key', 'test-ollama-key');
+        config()->set('ai_verification.ollama.model', 'qwen3:14b');
+        Http::fake();
+
+        [$user] = $this->createTenantUser(true);
+        $this->actingAs($user);
+
+        // Import screens must render even though the AI client refuses to construct.
+        $this->get(route('imports.index'))->assertOk();
+
+        // Local spreadsheet upload still stages rows, with AI skipped.
+        $csv = implode("\n", [
+            'First Name,Last Name,Email,CustomCol',
+            'Jane,Doe,jane.doe@diocese.example,Alpha',
+        ]);
+        $file = UploadedFile::fake()->createWithContent('clergy.csv', $csv);
+
+        $response = $this->post(route('imports.store'), [
+            'entity_type' => 'contact',
+            'source_type' => 'csv',
+            'file' => $file,
+            'use_ai_headers' => true,
+        ]);
+
+        $batch = ImportBatch::firstOrFail();
+        $response->assertRedirect(route('imports.show', $batch));
+        $this->assertFalse($batch->ai_used);
+        $this->assertSame(1, $batch->total_rows);
+
+        // Existing batch review screen still loads.
+        $this->get(route('imports.show', $batch))->assertOk();
+
+        // AI-only paste path fails gracefully with a form error, not a 500.
+        $paste = $this->post(route('imports.store'), [
+            'entity_type' => 'contact',
+            'source_type' => 'paste',
+            'text' => 'Fr. John Doe, St. Jude Parish, john@stjude.example',
+        ]);
+        $paste->assertSessionHasErrors('file');
+
+        Http::assertNothingSent();
+    }
 }
