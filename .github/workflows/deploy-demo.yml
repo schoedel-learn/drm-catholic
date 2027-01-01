@@ -288,17 +288,19 @@ jobs:
           LOG_FILTER="resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${CLOUD_RUN_SERVICE}\" AND resource.labels.revision_name=\"${CANDIDATE_REVISION}\""
           structured_count=0
           LOG_JSON='[]'
-          deadline=$(( SECONDS + 120 ))
+          deadline=$(( SECONDS + 300 ))
           while :; do
             LOG_JSON="$(gcloud logging read "${LOG_FILTER}" --project "${GCP_PROJECT_ID}" --freshness=1h --limit=100 --format=json 2>/dev/null || echo '[]')"
-            structured_count="$(jq '[.[] | select(.jsonPayload != null)] | length' <<<"${LOG_JSON}")"
+            structured_count="$(jq -r '[.[] | select(.jsonPayload != null)] | length' <<<"${LOG_JSON}" 2>/dev/null | head -n 1)"
+            structured_count="${structured_count:-0}"
+            [[ "${structured_count}" =~ ^[0-9]+$ ]] || structured_count=0
             [[ "${structured_count}" -ge 1 ]] && break
             (( SECONDS >= deadline )) && break
             sleep 10
           done
           [[ "${structured_count}" -ge 1 ]] \
             || { echo "::error::No structured jsonPayload records found for ${CANDIDATE_REVISION}" >&2; exit 1; }
-          sha_count="$(jq --arg sha "${GITHUB_SHA}" '[.[] | select(.jsonPayload.git_sha == $sha)] | length' <<<"${LOG_JSON}")"
+          sha_count="$(jq -r --arg sha "${GITHUB_SHA}" '[.[] | select(.jsonPayload.git_sha == $sha)] | length' <<<"${LOG_JSON}" 2>/dev/null | head -n 1)"
           echo "Structured jsonPayload records: ${structured_count} (application records stamped with candidate SHA: ${sha_count})"
           echo "Severity distribution (startup/health errors stay distinguishable):"
           jq -r '.[] | .severity // "DEFAULT"' <<<"${LOG_JSON}" | sort | uniq -c || true
