@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import { formatUsDate, formatUsDateTime, todayIsoLocal } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     program: Object,
@@ -102,8 +103,13 @@ const submitEdit = () => {
     });
 };
 
-const deleteProgram = () => {
-    if (confirm(`Delete "${props.program.title}" and its sessions/enrollments?`)) {
+const deleteProgram = async () => {
+    const ok = await confirmAction({
+        title: 'Delete Program',
+        message: `Delete "${props.program.title}" and its sessions/enrollments?`,
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('formation.destroy', props.program.id));
     }
 };
@@ -118,8 +124,13 @@ const submitSession = () => {
     });
 };
 
-const removeSession = (session) => {
-    if (confirm(`Remove session "${session.title}"?`)) {
+const removeSession = async (session) => {
+    const ok = await confirmAction({
+        title: 'Remove Session',
+        message: `Remove session "${session.title}"?`,
+        confirmText: 'Remove',
+    });
+    if (ok) {
         router.delete(route('formation.sessions.destroy', [props.program.id, session.id]), { preserveScroll: true });
     }
 };
@@ -193,8 +204,13 @@ const updateEnrollmentStatus = (enrollment, status) => {
     );
 };
 
-const removeEnrollment = (enrollment) => {
-    if (confirm(`Remove ${enrollment.contact_name} from this program?`)) {
+const removeEnrollment = async (enrollment) => {
+    const ok = await confirmAction({
+        title: 'Remove Participant',
+        message: `Remove ${enrollment.contact_name} from this program?`,
+        confirmText: 'Remove',
+    });
+    if (ok) {
         router.delete(route('formation.enrollments.destroy', [props.program.id, enrollment.id]), { preserveScroll: true });
     }
 };
@@ -517,7 +533,65 @@ const formatDateTime = (iso) => formatUsDateTime(iso, '—');
                         </div>
                     </div>
 
-                    <div v-if="enrollments.length" class="overflow-x-auto">
+                    <template v-if="enrollments.length">
+                        <!-- Mobile Card List -->
+                        <div class="divide-y divide-slate-200 md:hidden">
+                            <div v-for="e in enrollments" :key="`card-${e.id}`" class="space-y-2.5 p-4">
+                                <div class="flex items-start gap-2.5">
+                                    <input
+                                        v-if="userPermissions.canUpdate"
+                                        v-model="selectedEnrollmentIds"
+                                        :value="e.id"
+                                        type="checkbox"
+                                        :aria-label="`Select ${e.contact_name}`"
+                                        class="mt-1 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
+                                    />
+                                    <div class="min-w-0 flex-1">
+                                        <Link :href="route('contacts.show', e.contact_id)" class="text-sm font-semibold text-indigo-700 hover:underline">
+                                            {{ e.contact_name }}
+                                        </Link>
+                                        <p v-if="e.organization_name" class="text-xs text-slate-500">{{ e.organization_name }}</p>
+                                        <p class="mt-0.5 text-xs text-slate-600">
+                                            {{ e.session_title || 'No specific session' }}
+                                            <span v-if="e.hours_earned"> · {{ e.hours_earned }} hrs</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 pl-6">
+                                    <select
+                                        v-if="userPermissions.canUpdate"
+                                        :value="e.status"
+                                        @change="updateEnrollmentStatus(e, $event.target.value)"
+                                        class="min-h-[36px] rounded-md border-slate-300 py-1 pr-7 pl-2 text-xs font-medium capitalize focus:border-indigo-600 focus:ring-indigo-600"
+                                    >
+                                        <option value="registered">Registered</option>
+                                        <option value="attended">Attended</option>
+                                        <option value="completed">Completed</option>
+                                        <option value="withdrawn">Withdrawn</option>
+                                        <option value="no_show">No Show</option>
+                                    </select>
+                                    <span v-else class="text-xs font-medium capitalize text-slate-700">{{ e.status }}</span>
+                                    <span v-if="e.certification" class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                                        Issued {{ formatUsDate(e.certification.issued_at) }}
+                                    </span>
+                                </div>
+                                <div v-if="userPermissions.canUpdate" class="flex flex-wrap items-center gap-2 pl-6">
+                                    <button
+                                        v-if="!e.certification"
+                                        type="button"
+                                        @click="completeAndCertify(e)"
+                                        class="inline-flex min-h-[34px] items-center rounded bg-emerald-50 px-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                                    >
+                                        Complete &amp; Issue Cert
+                                    </button>
+                                    <button type="button" @click="removeEnrollment(e)" class="inline-flex min-h-[34px] items-center px-2 text-xs font-medium text-red-600 hover:underline">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
@@ -595,7 +669,8 @@ const formatDateTime = (iso) => formatUsDateTime(iso, '—');
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
+                        </div>
+                    </template>
                     <p v-else class="p-6 text-sm text-slate-500">No participants enrolled yet.</p>
                 </div>
             </div>

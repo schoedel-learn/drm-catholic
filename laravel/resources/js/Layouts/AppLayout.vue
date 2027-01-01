@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import Banner from '@/Components/Banner.vue';
+import ConfirmDialog from '@/Components/ConfirmDialog.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import GlobalSearchModal from '@/Components/GlobalSearchModal.vue';
@@ -124,6 +125,12 @@ const logout = () => {
                                                 ]"
                                             >
                                                 Admin
+                                                <span
+                                                    v-if="$page.props.attentionCounts?.total > 0"
+                                                    class="ms-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] leading-none font-bold text-amber-900 tabular-nums"
+                                                >
+                                                    {{ $page.props.attentionCounts.total }}
+                                                </span>
                                                 <svg
                                                     class="ms-1 size-4"
                                                     xmlns="http://www.w3.org/2000/svg"
@@ -145,9 +152,29 @@ const logout = () => {
                                             <div class="block px-4 py-2 text-xs font-semibold text-slate-500">
                                                 Workspace
                                             </div>
-                                            <DropdownLink :href="route('tasks.index')">Tasks Inbox</DropdownLink>
+                                            <DropdownLink :href="route('tasks.index')">
+                                                <span class="flex items-center justify-between gap-2">
+                                                    <span>Tasks Inbox</span>
+                                                    <span
+                                                        v-if="$page.props.attentionCounts?.overdue_tasks > 0"
+                                                        class="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-800 tabular-nums"
+                                                    >
+                                                        {{ $page.props.attentionCounts.overdue_tasks }}
+                                                    </span>
+                                                </span>
+                                            </DropdownLink>
                                             <DropdownLink :href="route('groups.index')">Groups &amp; Councils</DropdownLink>
-                                            <DropdownLink :href="route('formation.index')">Formation &amp; Certs</DropdownLink>
+                                            <DropdownLink :href="route('formation.index')">
+                                                <span class="flex items-center justify-between gap-2">
+                                                    <span>Formation &amp; Certs</span>
+                                                    <span
+                                                        v-if="$page.props.attentionCounts?.expiring_certifications > 0"
+                                                        class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900 tabular-nums"
+                                                    >
+                                                        {{ $page.props.attentionCounts.expiring_certifications }}
+                                                    </span>
+                                                </span>
+                                            </DropdownLink>
                                             <div class="border-t border-slate-200" />
                                             <div class="block px-4 py-2 text-xs font-semibold text-slate-500">
                                                 Directory &amp; Schema
@@ -158,7 +185,15 @@ const logout = () => {
                                             </DropdownLink>
                                             <DropdownLink :href="route('roles.index')">Roles</DropdownLink>
                                             <DropdownLink :href="route('verifications.index')">
-                                                Verification Queue
+                                                <span class="flex items-center justify-between gap-2">
+                                                    <span>Verification Queue</span>
+                                                    <span
+                                                        v-if="$page.props.attentionCounts?.pending_verifications > 0"
+                                                        class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900 tabular-nums"
+                                                    >
+                                                        {{ $page.props.attentionCounts.pending_verifications }}
+                                                    </span>
+                                                </span>
                                             </DropdownLink>
                                             <DropdownLink :href="route('imports.index')">
                                                 Import Data
@@ -352,9 +387,14 @@ const logout = () => {
                                 </svg>
                             </button>
                             <button
-                                class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
+                                class="relative inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
                                 @click="showingNavigationDropdown = !showingNavigationDropdown"
                             >
+                                <span
+                                    v-if="$page.props.attentionCounts?.total > 0"
+                                    class="absolute top-1 right-1 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-white"
+                                    aria-hidden="true"
+                                />
                                 <svg class="size-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                                     <path
                                         :class="{
@@ -417,13 +457,29 @@ const logout = () => {
                                 Workspace
                             </div>
                             <ResponsiveNavLink :href="route('tasks.index')" :active="route().current('tasks.*')">
-                                Tasks Inbox
+                                <span class="flex items-center justify-between">
+                                    <span>Tasks Inbox</span>
+                                    <span
+                                        v-if="$page.props.attentionCounts?.overdue_tasks > 0"
+                                        class="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-800 tabular-nums"
+                                    >
+                                        {{ $page.props.attentionCounts.overdue_tasks }}
+                                    </span>
+                                </span>
                             </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('groups.index')" :active="route().current('groups.*')">
                                 Groups &amp; Councils
                             </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('formation.index')" :active="route().current('formation.*')">
-                                Formation &amp; Certs
+                                <span class="flex items-center justify-between">
+                                    <span>Formation &amp; Certs</span>
+                                    <span
+                                        v-if="$page.props.attentionCounts?.expiring_certifications > 0"
+                                        class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 tabular-nums"
+                                    >
+                                        {{ $page.props.attentionCounts.expiring_certifications }}
+                                    </span>
+                                </span>
                             </ResponsiveNavLink>
                         </div>
                         <div class="border-t border-slate-200 pt-2 pb-1">
@@ -449,7 +505,15 @@ const logout = () => {
                                 :href="route('verifications.index')"
                                 :active="route().current('verifications.*')"
                             >
-                                Verification Queue
+                                <span class="flex items-center justify-between">
+                                    <span>Verification Queue</span>
+                                    <span
+                                        v-if="$page.props.attentionCounts?.pending_verifications > 0"
+                                        class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900 tabular-nums"
+                                    >
+                                        {{ $page.props.attentionCounts.pending_verifications }}
+                                    </span>
+                                </span>
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
                                 :href="route('imports.index')"
@@ -598,6 +662,7 @@ const logout = () => {
             </main>
 
             <GlobalSearchModal :open="showingGlobalSearch" @close="showingGlobalSearch = false" />
+            <ConfirmDialog />
         </div>
     </div>
 </template>

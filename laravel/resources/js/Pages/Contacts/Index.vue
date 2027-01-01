@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import FilterBar from '@/Components/FilterBar.vue';
 import Pagination from '@/Components/Pagination.vue';
 import SavedViewsBar from '@/Components/SavedViewsBar.vue';
+import { confirmAction } from '@/composables/useConfirm';
 import { copyToClipboard } from '@/utils/clipboard';
 import debounce from 'lodash/debounce';
 
@@ -241,8 +242,13 @@ const clearAll = () => {
     sort.value = 'name_asc';
 };
 
-const deleteContact = (id) => {
-    if (confirm('Are you sure you want to delete this contact?')) {
+const deleteContact = async (id) => {
+    const ok = await confirmAction({
+        title: 'Delete Contact',
+        message: 'Are you sure you want to delete this contact?',
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('contacts.destroy', id));
     }
 };
@@ -460,7 +466,72 @@ const deleteContact = (id) => {
                         </div>
                     </form>
 
-                    <div class="overflow-x-auto">
+                    <!-- Mobile Card List -->
+                    <div class="divide-y divide-slate-200 md:hidden">
+                        <div v-for="contact in contacts.data" :key="`card-${contact.id}`" class="space-y-2 py-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex min-w-0 items-start gap-2.5">
+                                    <input
+                                        v-model="selectedIds"
+                                        :value="contact.id"
+                                        type="checkbox"
+                                        :aria-label="`Select ${contact.first_name} ${contact.last_name}`"
+                                        class="mt-1 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
+                                    />
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <Link
+                                                :href="route('contacts.show', contact.id)"
+                                                class="text-sm font-semibold text-indigo-700 hover:underline"
+                                            >
+                                                {{ contact.title ? `${contact.title} ` : '' }}{{ contact.first_name }}
+                                                {{ contact.last_name }}
+                                            </Link>
+                                            <span
+                                                v-if="contact.clergy"
+                                                class="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 uppercase"
+                                            >
+                                                Clergy
+                                            </span>
+                                        </div>
+                                        <p class="mt-0.5 text-xs font-medium text-slate-700">
+                                            {{ [contact.role, contact.organization?.name].filter(Boolean).join(' · ') || '—' }}
+                                        </p>
+                                        <p v-if="contact.email" class="mt-1 truncate text-xs text-slate-600">{{ contact.email }}</p>
+                                        <p v-if="contact.phone" class="text-xs text-slate-600">{{ contact.phone }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 pl-6">
+                                <Link
+                                    :href="route('contacts.show', contact.id)"
+                                    class="inline-flex min-h-[36px] items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                >
+                                    View
+                                </Link>
+                                <Link
+                                    v-if="userPermissions.canUpdate"
+                                    :href="route('contacts.edit', contact.id)"
+                                    class="inline-flex min-h-[36px] items-center rounded-md border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                                >
+                                    Edit
+                                </Link>
+                                <button
+                                    v-if="userPermissions.canDelete"
+                                    type="button"
+                                    @click="deleteContact(contact.id)"
+                                    class="inline-flex min-h-[36px] items-center rounded-md px-3 text-xs font-semibold text-red-700 hover:bg-red-50"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                        <p v-if="contacts.data.length === 0" class="py-10 text-center text-sm text-slate-600">
+                            No contacts match your current filters.
+                        </p>
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>

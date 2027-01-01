@@ -7,6 +7,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { formatUsDate, formatUsLongDate } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     todayEvent: {
@@ -42,7 +43,7 @@ const props = defineProps({
 const today = new Date();
 const currentYear = ref(today.getFullYear());
 const currentMonth = ref(today.getMonth()); // 0-indexed
-const viewMode = ref('month'); // 'month' | 'list'
+const viewMode = ref(typeof window !== 'undefined' && window.innerWidth < 640 ? 'list' : 'month'); // 'month' | 'list'
 const showLiturgicalOverlay = ref(true);
 const selectedCategory = ref('');
 
@@ -371,7 +372,12 @@ const saveEvent = async () => {
 };
 
 const deleteEvent = async (eventId) => {
-    if (!confirm('Delete this calendar event?')) return;
+    const ok = await confirmAction({
+        title: 'Delete Calendar Event',
+        message: 'Delete this calendar event and its attendance roster?',
+        confirmText: 'Delete',
+    });
+    if (!ok) return;
     await axios.delete(`/api/calendar/events/${eventId}`);
     showEventModal.value = false;
     selectedDayDetail.value = null;
@@ -604,10 +610,11 @@ onMounted(fetchCalendarData);
                                     <div
                                         v-for="(cell, index) in calendarCells"
                                         :key="index"
+                                        @click="cell.iso && (selectedDayDetail = cell)"
                                         :class="[
-                                            'min-h-[96px] rounded-lg border p-1.5 text-left transition',
+                                            'min-h-[56px] rounded-lg border p-1 text-left transition sm:min-h-[96px] sm:p-1.5',
                                             cell.iso
-                                                ? 'border-slate-200 bg-white hover:border-indigo-200'
+                                                ? 'cursor-pointer border-slate-200 bg-white hover:border-indigo-200'
                                                 : 'border-transparent bg-gray-50/40',
                                             cell.isToday ? 'ring-2 ring-indigo-600' : '',
                                         ]"
@@ -616,7 +623,7 @@ onMounted(fetchCalendarData);
                                             <div class="flex items-center justify-between">
                                                 <button
                                                     type="button"
-                                                    @click="selectedDayDetail = cell"
+                                                    @click.stop="selectedDayDetail = cell"
                                                     :class="[
                                                         'text-xs font-semibold',
                                                         cell.isToday ? 'text-indigo-700' : 'text-slate-700',
@@ -632,21 +639,33 @@ onMounted(fetchCalendarData);
                                                 />
                                             </div>
 
+                                            <!-- Mobile compact event dots -->
+                                            <div v-if="cell.events.length" class="mt-1.5 flex flex-wrap gap-1 sm:hidden">
+                                                <span
+                                                    v-for="ev in cell.events"
+                                                    :key="ev.id"
+                                                    class="h-2 w-2 rounded-full"
+                                                    :style="{ backgroundColor: ev.backgroundColor || '#4F46E5' }"
+                                                    :title="ev.title"
+                                                />
+                                            </div>
+
+                                            <!-- Tablet/Desktop full liturgical & event pills -->
                                             <button
                                                 v-if="cell.liturgical"
                                                 type="button"
-                                                @click="selectedDayDetail = cell"
-                                                class="mt-1 block w-full truncate rounded bg-slate-50 px-1 py-0.5 text-left text-[10px] font-medium text-slate-700 hover:bg-gray-100"
+                                                @click.stop="selectedDayDetail = cell"
+                                                class="mt-1 hidden w-full truncate rounded bg-slate-50 px-1 py-0.5 text-left text-[10px] font-medium text-slate-700 hover:bg-gray-100 sm:block"
                                             >
                                                 {{ cell.liturgical.title }}
                                             </button>
 
-                                            <div class="mt-1 space-y-1">
+                                            <div class="mt-1 hidden space-y-1 sm:block">
                                                 <button
                                                     v-for="ev in cell.events"
                                                     :key="ev.id"
                                                     type="button"
-                                                    @click="openEditModal(ev)"
+                                                    @click.stop="openEditModal(ev)"
                                                     class="block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium text-white"
                                                     :style="{ backgroundColor: ev.backgroundColor || '#4F46E5' }"
                                                 >

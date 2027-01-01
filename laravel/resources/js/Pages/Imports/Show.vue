@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     batch: Object,
@@ -54,8 +55,14 @@ const approveDuplicate = (row) => {
     );
 };
 
-const commitBatch = () => {
-    if (!confirm(`Import ${readyCount.value} ready records into your live diocese directory?`)) return;
+const commitBatch = async () => {
+    const ok = await confirmAction({
+        title: 'Commit Import Batch',
+        message: `Import ${readyCount.value} ready records into your live diocese directory?`,
+        confirmText: 'Import Records',
+        destructive: false,
+    });
+    if (!ok) return;
     committing.value = true;
     router.post(
         route('imports.commit', props.batch.id),
@@ -69,8 +76,13 @@ const commitBatch = () => {
     );
 };
 
-const discardBatch = () => {
-    if (confirm('Discard this entire draft import batch?')) {
+const discardBatch = async () => {
+    const ok = await confirmAction({
+        title: 'Discard Draft Import',
+        message: 'Discard this entire draft import batch?',
+        confirmText: 'Discard',
+    });
+    if (ok) {
         router.delete(route('imports.destroy', props.batch.id));
     }
 };

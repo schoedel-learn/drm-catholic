@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Activity;
+use App\Models\ContactCertification;
+use App\Models\VerificationFlag;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -39,10 +42,55 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'demoMode' => (bool) config('demo.enabled'),
             'tenantLogoUrl' => fn () => $request->user()?->currentTeam?->logo_url,
+            'attentionCounts' => fn () => $this->resolveAttentionCounts($request),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+        ];
+    }
+
+    /**
+     * Compute tenant-scoped attention counts for top navigation badges.
+     *
+     * @return array{overdue_tasks: int, pending_verifications: int, expiring_certifications: int, total: int}|null
+     */
+    private function resolveAttentionCounts(Request $request): ?array
+    {
+        $user = $request->user();
+        $tenantId = $user?->currentTeam?->jurisdiction_id;
+
+        if (! $user || ! $tenantId) {
+            return null;
+        }
+
+        $overdueTasks = Activity::query()
+            ->where('type', Activity::TYPE_TASK)
+            ->whereNull('completed_at')
+            ->whereNotNull('due_at')
+            ->where('due_at', '<', now())
+            ->count();
+
+        $pendingVerifications = VerificationFlag::query()
+            ->where('jurisdiction_id', $tenantId)
+            ->where('status', VerificationFlag::STATUS_PENDING)
+            ->count();
+
+        $today = now()->toDateString();
+        $soonEnd = now()->addDays(60)->endOfDay()->toDateTimeString();
+
+        $expiringCertifications = ContactCertification::query()
+            ->where('status', ContactCertification::STATUS_ACTIVE)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '>=', $today)
+            ->where('expires_at', '<=', $soonEnd)
+            ->count();
+
+        return [
+            'overdue_tasks' => $overdueTasks,
+            'pending_verifications' => $pendingVerifications,
+            'expiring_certifications' => $expiringCertifications,
+            'total' => $overdueTasks + $pendingVerifications + $expiringCertifications,
         ];
     }
 }

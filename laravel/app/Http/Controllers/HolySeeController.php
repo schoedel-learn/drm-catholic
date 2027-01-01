@@ -137,6 +137,9 @@ class HolySeeController extends Controller
                 'phone' => $institution->phone,
                 'address' => $institution->address,
             ],
+            'teamMembers' => $team
+                ? $team->allUsers()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])->values()->all()
+                : [],
             'activities' => $activities,
             'userPermissions' => [
                 'canCreate' => $team ? $request->user()->hasTeamPermission($team, 'create') : false,

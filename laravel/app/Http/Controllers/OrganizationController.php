@@ -235,6 +235,9 @@ class OrganizationController extends Controller
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->get(['id', 'name', 'type']),
+            'teamMembers' => ($team = $request->user()->currentTeam)
+                ? $team->allUsers()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])->values()->all()
+                : [],
             'activities' => $organization->activities()
                 ->with(['creator:id,name', 'assignee:id,name'])
                 ->timelineOrder()

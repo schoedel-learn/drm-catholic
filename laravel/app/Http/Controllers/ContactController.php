@@ -416,6 +416,9 @@ class ContactController extends Controller
                 ->get(['id', 'title', 'code', 'grants_certification_name', 'credit_hours', 'validity_months', 'category', 'sponsoring_office']),
             'totalFormationHours' => $totalFormationHours,
             'eventAttendances' => $eventAttendances,
+            'teamMembers' => ($team = $request->user()->currentTeam)
+                ? $team->allUsers()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])->values()->all()
+                : [],
             'activities' => $contact->activities()
                 ->with(['creator:id,name', 'assignee:id,name'])
                 ->timelineOrder()

@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import ActivityTimeline from '@/Components/ActivityTimeline.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     organization: Object,
@@ -19,6 +20,10 @@ const props = defineProps({
         default: () => [],
     },
     activities: {
+        type: Array,
+        default: () => [],
+    },
+    teamMembers: {
         type: Array,
         default: () => [],
     },
@@ -49,8 +54,13 @@ const submitGroupMembership = () => {
     });
 };
 
-const deleteOrganization = () => {
-    if (confirm('Are you sure you want to delete this organization?')) {
+const deleteOrganization = async () => {
+    const ok = await confirmAction({
+        title: 'Delete Organization',
+        message: 'Are you sure you want to delete this organization?',
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('organizations.destroy', props.organization.id));
     }
 };
@@ -318,6 +328,7 @@ const formatCustomValue = (value) => {
                     subject-type="organization"
                     :subject-id="organization.id"
                     :activities="activities"
+                    :team-members="teamMembers"
                     :can-create="userPermissions.canCreate"
                     :can-update="userPermissions.canUpdate"
                     :can-delete="userPermissions.canDelete"

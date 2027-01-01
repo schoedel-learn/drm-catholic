@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import Pagination from '@/Components/Pagination.vue';
 import { formatUsDate, todayIsoLocal } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     tab: {
@@ -139,14 +140,24 @@ const statusBadge = (status) => {
     return map[status] || { label: status, cls: 'bg-slate-100 text-slate-700' };
 };
 
-const revokeCert = (cert) => {
-    if (confirm(`Revoke "${cert.name}" for ${cert.contact?.name || 'this contact'}?`)) {
+const revokeCert = async (cert) => {
+    const ok = await confirmAction({
+        title: 'Revoke Certification',
+        message: `Revoke "${cert.name}" for ${cert.contact?.name || 'this contact'}?`,
+        confirmText: 'Revoke',
+    });
+    if (ok) {
         router.patch(route('formation.certifications.update', cert.id), { status: 'revoked' }, { preserveScroll: true });
     }
 };
 
-const deleteCert = (cert) => {
-    if (confirm(`Permanently delete "${cert.name}"?`)) {
+const deleteCert = async (cert) => {
+    const ok = await confirmAction({
+        title: 'Delete Certification',
+        message: `Permanently delete "${cert.name}"?`,
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('formation.certifications.destroy', cert.id), { preserveScroll: true });
     }
 };
@@ -423,7 +434,36 @@ const deleteCert = (cert) => {
                     </div>
 
                     <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-sm">
-                        <div v-if="certifications.data?.length" class="overflow-x-auto">
+                        <template v-if="certifications.data?.length">
+                            <!-- Mobile Card List -->
+                            <div class="divide-y divide-slate-200 md:hidden">
+                                <div v-for="cert in certifications.data" :key="`card-${cert.id}`" class="space-y-2 p-4">
+                                    <div class="flex flex-wrap items-start justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <Link v-if="cert.contact" :href="route('contacts.show', cert.contact.id)" class="text-sm font-semibold text-indigo-700 hover:underline">
+                                                {{ cert.contact.name }}
+                                            </Link>
+                                            <div v-if="cert.contact?.organization_name" class="text-xs text-slate-500">
+                                                {{ cert.contact.organization_name }}
+                                            </div>
+                                        </div>
+                                        <span :class="['shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold', statusBadge(cert.effective_status).cls]">
+                                            {{ statusBadge(cert.effective_status).label }}
+                                        </span>
+                                    </div>
+                                    <div class="text-sm font-semibold text-slate-900">{{ cert.name }}</div>
+                                    <div class="text-xs text-slate-600">
+                                        Issued {{ cert.issued_at ? formatUsDate(cert.issued_at) : '—' }} · Expires {{ cert.expires_at ? formatUsDate(cert.expires_at) : 'Never' }}
+                                        <span v-if="cert.credit_hours"> · {{ cert.credit_hours }} hrs</span>
+                                    </div>
+                                    <div v-if="(userPermissions.canUpdate && cert.status !== 'revoked') || userPermissions.canDelete" class="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
+                                        <button v-if="userPermissions.canUpdate && cert.status !== 'revoked'" type="button" @click="revokeCert(cert)" class="min-h-[34px] text-amber-700 hover:underline">Revoke</button>
+                                        <button v-if="userPermissions.canDelete" type="button" @click="deleteCert(cert)" class="min-h-[34px] text-red-600 hover:underline">Delete</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="hidden overflow-x-auto md:block">
                             <table class="min-w-full divide-y divide-slate-200">
                                 <thead class="bg-slate-50">
                                     <tr>
@@ -465,7 +505,8 @@ const deleteCert = (cert) => {
                                     </tr>
                                 </tbody>
                             </table>
-                        </div>
+                            </div>
+                        </template>
                         <div v-else class="p-8 text-center text-sm text-slate-600">
                             No certifications match this filter.
                         </div>

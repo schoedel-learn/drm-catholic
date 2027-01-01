@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { copyToClipboard } from '@/utils/clipboard';
 import { formatUsDateTime } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     form: Object,
@@ -120,8 +121,13 @@ const toggleReview = () => {
     router.post(route('form-builder.toggle-review', props.form.id));
 };
 
-const deleteForm = () => {
-    if (confirm('Are you sure you want to delete this form? All submissions will be permanently deleted.')) {
+const deleteForm = async () => {
+    const ok = await confirmAction({
+        title: 'Delete Form',
+        message: 'Are you sure you want to delete this form? All submissions will be permanently deleted.',
+        confirmText: 'Delete Form',
+    });
+    if (ok) {
         router.delete(route('form-builder.destroy', props.form.id));
     }
 };

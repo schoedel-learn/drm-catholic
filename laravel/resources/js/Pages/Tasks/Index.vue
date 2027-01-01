@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
 import { formatUsDate } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     tasks: Object,
@@ -36,6 +37,50 @@ const props = defineProps({
 const search = ref(props.filters.search || '');
 const assigneeId = ref(props.filters.assignee_id ? String(props.filters.assignee_id) : '');
 const showNewTask = ref(false);
+const editingTaskId = ref(null);
+const editTaskForm = ref({
+    title: '',
+    body: '',
+    due_at: '',
+    assigned_to: '',
+});
+const savingEdit = ref(false);
+
+const startEditTask = (task) => {
+    editingTaskId.value = task.id;
+    editTaskForm.value = {
+        title: task.title || '',
+        body: task.body || '',
+        due_at: task.due_at ? task.due_at.slice(0, 10) : '',
+        assigned_to: task.assigned_to ? String(task.assigned_to) : '',
+    };
+};
+
+const cancelEditTask = () => {
+    editingTaskId.value = null;
+};
+
+const saveEditTask = (task) => {
+    savingEdit.value = true;
+    router.patch(
+        route('activities.update', task.id),
+        {
+            title: editTaskForm.value.title || null,
+            body: editTaskForm.value.body,
+            due_at: editTaskForm.value.due_at || null,
+            assigned_to: editTaskForm.value.assigned_to ? Number(editTaskForm.value.assigned_to) : null,
+        },
+        {
+            preserveScroll: true,
+            onSuccess: () => {
+                editingTaskId.value = null;
+            },
+            onFinish: () => {
+                savingEdit.value = false;
+            },
+        },
+    );
+};
 
 const taskForm = useForm({
     subject_type: 'contact',
@@ -79,8 +124,13 @@ const toggleComplete = (task) => {
     );
 };
 
-const deleteTask = (task) => {
-    if (confirm('Delete this follow-up task?')) {
+const deleteTask = async (task) => {
+    const ok = await confirmAction({
+        title: 'Delete Task',
+        message: 'Delete this follow-up task?',
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('activities.destroy', task.id), { preserveScroll: true });
     }
 };
@@ -295,7 +345,61 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                             </svg>
                         </button>
 
-                        <div class="min-w-0 flex-1">
+                        <div v-if="editingTaskId === task.id" class="min-w-0 flex-1 space-y-3">
+                            <input
+                                v-model="editTaskForm.title"
+                                type="text"
+                                placeholder="Task title"
+                                class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                            />
+                            <textarea
+                                v-model="editTaskForm.body"
+                                rows="2"
+                                required
+                                class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                            />
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1 block text-[11px] font-semibold text-slate-600 uppercase">Due Date</label>
+                                    <input
+                                        v-model="editTaskForm.due_at"
+                                        type="date"
+                                        class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                    />
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-[11px] font-semibold text-slate-600 uppercase">Assign To</label>
+                                    <select
+                                        v-model="editTaskForm.assigned_to"
+                                        class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                    >
+                                        <option value="">Unassigned</option>
+                                        <option v-for="member in teamMembers" :key="member.id" :value="String(member.id)">
+                                            {{ member.name }}
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex justify-end gap-2">
+                                <button
+                                    type="button"
+                                    @click="cancelEditTask"
+                                    class="min-h-[36px] rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    :disabled="savingEdit"
+                                    @click="saveEditTask(task)"
+                                    class="min-h-[36px] rounded-lg bg-indigo-700 px-3.5 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
+                                >
+                                    {{ savingEdit ? 'Saving...' : 'Save' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div v-else class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
                                 <p
                                     :class="[
@@ -335,14 +439,24 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                             </div>
                         </div>
 
-                        <button
-                            v-if="userPermissions.canDelete"
-                            type="button"
-                            @click="deleteTask(task)"
-                            class="shrink-0 text-xs font-medium text-red-600 hover:text-red-800"
-                        >
-                            Delete
-                        </button>
+                        <div v-if="editingTaskId !== task.id" class="flex shrink-0 items-center gap-2">
+                            <button
+                                v-if="userPermissions.canUpdate"
+                                type="button"
+                                @click="startEditTask(task)"
+                                class="min-h-[34px] rounded-md px-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                            >
+                                Edit
+                            </button>
+                            <button
+                                v-if="userPermissions.canDelete"
+                                type="button"
+                                @click="deleteTask(task)"
+                                class="min-h-[34px] rounded-md px-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+                            >
+                                Delete
+                            </button>
+                        </div>
                     </div>
 
                     <div

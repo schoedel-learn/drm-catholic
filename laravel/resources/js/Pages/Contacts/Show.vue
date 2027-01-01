@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import ActivityTimeline from '@/Components/ActivityTimeline.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatUsDate, todayIsoLocal } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     contact: Object,
@@ -51,6 +52,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    teamMembers: {
+        type: Array,
+        default: () => [],
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
@@ -95,8 +100,13 @@ const submitCertification = () => {
     });
 };
 
-const revokeCert = (cert) => {
-    if (confirm(`Revoke "${cert.name}"?`)) {
+const revokeCert = async (cert) => {
+    const ok = await confirmAction({
+        title: 'Revoke Certification',
+        message: `Revoke "${cert.name}"?`,
+        confirmText: 'Revoke',
+    });
+    if (ok) {
         router.patch(route('formation.certifications.update', cert.id), { status: 'revoked' }, { preserveScroll: true });
     }
 };
@@ -175,16 +185,26 @@ const onRoleChange = () => {
     }
 };
 
-const removePosition = (positionId) => {
-    if (confirm('Remove this position?')) {
+const removePosition = async (positionId) => {
+    const ok = await confirmAction({
+        title: 'Remove Position',
+        message: 'Remove this position?',
+        confirmText: 'Remove',
+    });
+    if (ok) {
         router.delete(route('contacts.positions.destroy', [props.contact.id, positionId]), {
             preserveScroll: true,
         });
     }
 };
 
-const deleteContact = () => {
-    if (confirm('Are you sure you want to delete this contact?')) {
+const deleteContact = async () => {
+    const ok = await confirmAction({
+        title: 'Delete Contact',
+        message: 'Are you sure you want to delete this contact?',
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('contacts.destroy', props.contact.id));
     }
 };
@@ -666,6 +686,7 @@ const formatCustomValue = (value) => {
                     subject-type="contact"
                     :subject-id="contact.id"
                     :activities="activities"
+                    :team-members="teamMembers"
                     :can-create="userPermissions.canCreate"
                     :can-update="userPermissions.canUpdate"
                     :can-delete="userPermissions.canDelete"

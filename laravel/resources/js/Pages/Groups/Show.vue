@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import { copyToClipboard } from '@/utils/clipboard';
 import { formatUsDate } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     group: Object,
@@ -73,8 +74,13 @@ const submitMember = () => {
     });
 };
 
-const removeMember = (membership) => {
-    if (confirm(`Remove ${membership.name} from ${props.group.name}?`)) {
+const removeMember = async (membership) => {
+    const ok = await confirmAction({
+        title: 'Remove Member',
+        message: `Remove ${membership.name} from ${props.group.name}?`,
+        confirmText: 'Remove',
+    });
+    if (ok) {
         router.delete(route('groups.members.destroy', [props.group.id, membership.id]), {
             preserveScroll: true,
         });
@@ -90,8 +96,13 @@ const submitEdit = () => {
     });
 };
 
-const deleteGroup = () => {
-    if (confirm(`Delete "${props.group.name}" and all memberships?`)) {
+const deleteGroup = async () => {
+    const ok = await confirmAction({
+        title: 'Delete Group',
+        message: `Delete "${props.group.name}" and all memberships?`,
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('groups.destroy', props.group.id));
     }
 };
@@ -273,8 +284,44 @@ const deleteGroup = () => {
                         </div>
                     </form>
 
-                    <!-- Roster Table -->
-                    <div v-if="members.length" class="overflow-x-auto">
+                    <!-- Roster List -->
+                    <template v-if="members.length">
+                        <!-- Mobile Card List -->
+                        <div class="divide-y divide-slate-200 md:hidden">
+                            <div v-for="m in members" :key="`card-${m.id}`" class="space-y-1.5 p-4">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <Link :href="m.url" class="text-sm font-semibold text-indigo-700 hover:underline">
+                                        {{ m.name }}
+                                    </Link>
+                                    <span
+                                        :class="[
+                                            'shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold',
+                                            m.member_type === 'contact'
+                                                ? 'bg-blue-100 text-blue-800'
+                                                : 'bg-purple-100 text-purple-800',
+                                        ]"
+                                    >
+                                        {{ m.member_type_label }}
+                                    </span>
+                                </div>
+                                <p class="text-xs font-medium text-slate-700">
+                                    {{ m.role || 'Member' }}
+                                    <span v-if="m.start_date || m.end_date" class="text-slate-500">
+                                        · {{ m.start_date ? formatUsDate(m.start_date) : '—' }} → {{ m.end_date ? formatUsDate(m.end_date) : 'Present' }}
+                                    </span>
+                                </p>
+                                <p v-if="m.email || m.phone" class="truncate text-xs text-slate-500">
+                                    {{ [m.email, m.phone].filter(Boolean).join(' · ') }}
+                                </p>
+                                <div v-if="userPermissions.canUpdate" class="pt-1">
+                                    <button type="button" @click="removeMember(m)" class="min-h-[34px] text-xs font-semibold text-red-600 hover:underline">
+                                        Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
@@ -335,7 +382,8 @@ const deleteGroup = () => {
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
+                        </div>
+                    </template>
 
                     <div v-else class="p-8 text-center text-sm text-slate-600">
                         No members added to this group yet.

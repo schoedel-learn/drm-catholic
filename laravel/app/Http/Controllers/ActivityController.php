@@ -73,11 +73,23 @@ class ActivityController extends Controller
             'is_pinned' => ['sometimes', 'boolean'],
             'completed' => ['sometimes', 'boolean'],
             'due_at' => ['sometimes', 'nullable', 'date'],
+            'assigned_to' => ['sometimes', 'nullable', 'integer', 'exists:users,id'],
         ]);
 
         if (array_key_exists('completed', $validated)) {
             $activity->completed_at = $validated['completed'] ? now() : null;
             unset($validated['completed']);
+        }
+
+        if (array_key_exists('assigned_to', $validated)) {
+            if ($activity->type === Activity::TYPE_TASK && ! empty($validated['assigned_to'])) {
+                $team = $request->user()->currentTeam;
+                $isTeamMember = $team && $team->allUsers()->contains('id', (int) $validated['assigned_to']);
+                abort_unless($isTeamMember, 403, 'Tasks can only be assigned to members of your current diocese team.');
+                $validated['assigned_to'] = (int) $validated['assigned_to'];
+            } else {
+                $validated['assigned_to'] = null;
+            }
         }
 
         $activity->fill($validated);

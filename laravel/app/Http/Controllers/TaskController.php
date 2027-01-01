@@ -125,6 +125,7 @@ class TaskController extends Controller
                 'is_pinned' => (bool) $task->is_pinned,
                 'creator_name' => $task->creator?->name,
                 'assignee_name' => $task->assignee?->name,
+                'assigned_to' => $task->assigned_to,
                 'subject_label' => $subjectLabel,
                 'subject_type_label' => $subjectTypeLabel,
                 'subject_url' => $subjectUrl,

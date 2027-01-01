@@ -17,6 +17,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    teamMembers: {
+        type: Array,
+        default: () => [],
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
@@ -158,6 +162,7 @@ const copyAddress = async () => {
                     subject-type="holy_see_org"
                     :subject-id="institution.id"
                     :activities="activities"
+                    :team-members="teamMembers"
                     :can-create="userPermissions.canCreate"
                     :can-update="userPermissions.canUpdate"
                     :can-delete="userPermissions.canDelete"

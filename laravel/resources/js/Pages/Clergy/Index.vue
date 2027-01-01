@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import FilterBar from '@/Components/FilterBar.vue';
 import Pagination from '@/Components/Pagination.vue';
 import SavedViewsBar from '@/Components/SavedViewsBar.vue';
+import { confirmAction } from '@/composables/useConfirm';
 import debounce from 'lodash/debounce';
 
 const props = defineProps({
@@ -134,8 +135,13 @@ const clearAll = () => {
     sort.value = 'recent';
 };
 
-const deleteClergy = (id) => {
-    if (confirm('Remove this clergy profile? The underlying contact record will remain.')) {
+const deleteClergy = async (id) => {
+    const ok = await confirmAction({
+        title: 'Remove Clergy Profile',
+        message: 'Remove this clergy profile? The underlying contact record will remain.',
+        confirmText: 'Remove',
+    });
+    if (ok) {
         router.delete(route('clergy.destroy', id));
     }
 };
@@ -241,7 +247,70 @@ const statusBadgeClass = (s) => {
                         </template>
                     </FilterBar>
 
-                    <div class="overflow-x-auto">
+                    <!-- Mobile Card List -->
+                    <div class="divide-y divide-slate-200 md:hidden">
+                        <div v-for="member in clergy.data" :key="`card-${member.id}`" class="space-y-2 py-4">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <Link
+                                        :href="route('clergy.show', member.id)"
+                                        class="text-sm font-semibold text-indigo-700 hover:underline"
+                                    >
+                                        {{ member.contact?.title ? `${member.contact.title} ` : '' }}
+                                        {{ member.contact?.first_name }} {{ member.contact?.last_name }}
+                                    </Link>
+                                    <p class="mt-0.5 text-xs font-medium text-slate-600">
+                                        {{ formatOrdinationType(member.ordination_type) }}
+                                    </p>
+                                </div>
+                                <span
+                                    :class="[
+                                        'inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize',
+                                        statusBadgeClass(member.status),
+                                    ]"
+                                >
+                                    {{ member.status }}
+                                </span>
+                            </div>
+                            <div v-if="member.current_assignments?.length" class="text-xs text-slate-700">
+                                <div v-for="assignment in member.current_assignments" :key="assignment.id">
+                                    <span class="font-semibold">{{ assignment.role }}</span>
+                                    <span v-if="assignment.organization"> · {{ assignment.organization.name }}</span>
+                                </div>
+                            </div>
+                            <p v-if="member.contact?.email" class="truncate text-xs text-slate-600">
+                                {{ member.contact.email }}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2 pt-1">
+                                <Link
+                                    :href="route('clergy.show', member.id)"
+                                    class="inline-flex min-h-[36px] items-center rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                >
+                                    View
+                                </Link>
+                                <Link
+                                    v-if="userPermissions.canUpdate"
+                                    :href="route('clergy.edit', member.id)"
+                                    class="inline-flex min-h-[36px] items-center rounded-md border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                                >
+                                    Edit
+                                </Link>
+                                <button
+                                    v-if="userPermissions.canDelete"
+                                    type="button"
+                                    @click="deleteClergy(member.id)"
+                                    class="inline-flex min-h-[36px] items-center rounded-md px-3 text-xs font-semibold text-red-700 hover:bg-red-50"
+                                >
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                        <p v-if="clergy.data.length === 0" class="py-10 text-center text-sm text-slate-600">
+                            No clergy records match your current filters.
+                        </p>
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>

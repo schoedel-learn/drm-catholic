@@ -8,12 +8,17 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { formatUsDate, todayIsoLocal } from '@/utils/dates';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     clergy: Object,
     organizations: Array,
     roleOptions: Array,
     activities: {
+        type: Array,
+        default: () => [],
+    },
+    teamMembers: {
         type: Array,
         default: () => [],
     },
@@ -50,16 +55,26 @@ const submitAssignment = () => {
     });
 };
 
-const removeAssignment = (assignmentId) => {
-    if (confirm('Remove this assignment record?')) {
+const removeAssignment = async (assignmentId) => {
+    const ok = await confirmAction({
+        title: 'Remove Assignment',
+        message: 'Remove this assignment record?',
+        confirmText: 'Remove',
+    });
+    if (ok) {
         router.delete(route('clergy.assignments.destroy', [props.clergy.id, assignmentId]), {
             preserveScroll: true,
         });
     }
 };
 
-const deleteClergy = () => {
-    if (confirm('Delete this clergy record?')) {
+const deleteClergy = async () => {
+    const ok = await confirmAction({
+        title: 'Delete Clergy Record',
+        message: 'Delete this clergy record?',
+        confirmText: 'Delete',
+    });
+    if (ok) {
         router.delete(route('clergy.destroy', props.clergy.id));
     }
 };
@@ -328,6 +343,7 @@ const deleteClergy = () => {
                     subject-type="clergy"
                     :subject-id="clergy.id"
                     :activities="activities"
+                    :team-members="teamMembers"
                     :can-create="userPermissions.canCreate"
                     :can-update="userPermissions.canUpdate"
                     :can-delete="userPermissions.canDelete"

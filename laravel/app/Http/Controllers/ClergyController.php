@@ -251,6 +251,9 @@ class ClergyController extends Controller
                 ClergyAssignment::ROLE_CHAPLAIN,
                 ClergyAssignment::ROLE_RECTOR,
             ],
+            'teamMembers' => ($team = $request->user()->currentTeam)
+                ? $team->allUsers()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])->values()->all()
+                : [],
             'activities' => $clergy->activities()
                 ->with(['creator:id,name', 'assignee:id,name'])
                 ->timelineOrder()
