@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CustomField;
 use App\Models\Form;
 use App\Models\FormSubmission;
+use App\Models\Jurisdiction;
 use App\Models\Organization;
 use App\Models\RoleDefinition;
 use App\Services\FormSubmissionProcessor;
@@ -105,6 +106,8 @@ class PublicFormController extends Controller
             ->filter()
             ->values();
 
+        $dioceseName = Jurisdiction::where('id', $form->jurisdiction_id)->value('name');
+
         return Inertia::render('PublicForm/Show', [
             'form' => [
                 'name' => $form->name,
@@ -112,6 +115,7 @@ class PublicFormController extends Controller
                 'entity_type' => $form->entity_type,
                 'token' => $form->token,
                 'requires_review' => (bool) $form->requires_review,
+                'diocese_name' => $dioceseName,
             ],
             'fields' => $resolvedFields,
         ]);

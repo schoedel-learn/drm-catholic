@@ -3,6 +3,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import DeleteTeamForm from '@/Pages/Teams/Partials/DeleteTeamForm.vue';
 import SectionBorder from '@/Components/SectionBorder.vue';
 import TeamMemberManager from '@/Pages/Teams/Partials/TeamMemberManager.vue';
+import UpdateTeamAiSettingsForm from '@/Pages/Teams/Partials/UpdateTeamAiSettingsForm.vue';
 import UpdateTeamLogoForm from '@/Pages/Teams/Partials/UpdateTeamLogoForm.vue';
 import UpdateTeamNameForm from '@/Pages/Teams/Partials/UpdateTeamNameForm.vue';
 
@@ -26,6 +27,12 @@ defineProps({
                 <SectionBorder />
 
                 <UpdateTeamLogoForm class="mt-10 sm:mt-0" :team="team" :permissions="permissions" />
+
+                <SectionBorder />
+
+                <UpdateTeamAiSettingsForm class="mt-10 sm:mt-0" :team="team" :permissions="permissions" />
+
+                <SectionBorder />
 
                 <TeamMemberManager
                     class="mt-10 sm:mt-0"

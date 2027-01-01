@@ -21,6 +21,7 @@ use App\Http\Controllers\PublicFormController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SavedViewController;
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TeamAiSettingsController;
 use App\Http\Controllers\TeamLogoController;
 use App\Http\Controllers\VerificationFlagController;
 use Illuminate\Foundation\Application;
@@ -147,9 +148,10 @@ Route::middleware([
     Route::apiResource('api/calendar/events', CalendarEventController::class)
         ->parameters(['events' => 'event']);
 
-    // Per-tenant Diocesan Logo
+    // Per-tenant Diocesan Logo & Optional AI Settings
     Route::post('/teams/{team}/logo', [TeamLogoController::class, 'update'])->name('teams.logo.update');
     Route::delete('/teams/{team}/logo', [TeamLogoController::class, 'destroy'])->name('teams.logo.destroy');
+    Route::put('/teams/{team}/ai-settings', [TeamAiSettingsController::class, 'update'])->name('teams.ai-settings.update');
 
     // Constituent Activity Timeline & Follow-Up Tasks
     Route::post('/activities', [ActivityController::class, 'store'])->name('activities.store');

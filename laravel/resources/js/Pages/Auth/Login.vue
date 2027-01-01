@@ -160,5 +160,11 @@ const submit = () => {
                 </PrimaryButton>
             </div>
         </form>
+
+        <div class="mt-6 border-t border-slate-200 pt-4 text-center text-xs text-slate-500">
+            <Link :href="route('policy.show')" class="hover:text-indigo-700 hover:underline">Privacy Policy</Link>
+            <span class="mx-2" aria-hidden="true">·</span>
+            <Link :href="route('terms.show')" class="hover:text-indigo-700 hover:underline">Terms of Service</Link>
+        </div>
     </AuthenticationCard>
 </template>

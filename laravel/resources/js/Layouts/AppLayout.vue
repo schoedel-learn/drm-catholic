@@ -50,7 +50,7 @@ const logout = () => {
 
         <Banner />
 
-        <div class="min-h-screen bg-slate-100">
+        <div class="flex min-h-screen flex-col bg-slate-100">
             <!-- Demo mode banner -->
             <div
                 v-if="$page.props.demoMode"
@@ -657,9 +657,25 @@ const logout = () => {
             </div>
 
             <!-- Page Content -->
-            <main>
+            <main class="flex-1">
                 <slot />
             </main>
+
+            <footer class="mt-10 border-t border-slate-200 bg-white/80">
+                <div
+                    class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8"
+                >
+                    <span>Your diocese owns 100% of its data.</span>
+                    <div class="flex items-center gap-4">
+                        <Link :href="route('policy.show')" class="hover:text-indigo-700 hover:underline">
+                            Privacy Policy
+                        </Link>
+                        <Link :href="route('terms.show')" class="hover:text-indigo-700 hover:underline">
+                            Terms of Service
+                        </Link>
+                    </div>
+                </div>
+            </footer>
 
             <GlobalSearchModal :open="showingGlobalSearch" @close="showingGlobalSearch = false" />
             <ConfirmDialog />

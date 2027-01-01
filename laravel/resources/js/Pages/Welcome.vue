@@ -238,7 +238,7 @@ onMounted(() => {
                                     d="M13 10V3L4 14h7v7l9-11h-7z"
                                 />
                             </svg>
-                            <span>AI-Powered Insights</span>
+                            <span>Diocesan-Owned · AI Opt-In</span>
                         </div>
                     </div>
                 </div>
@@ -457,8 +457,12 @@ onMounted(() => {
                         © {{ new Date().getFullYear() }} DRM.Catholic.Work. Built for the Catholic community.
                     </p>
                     <div class="flex items-center gap-6 text-sm text-slate-500">
-                        <a href="#" class="transition-colors hover:text-slate-300">Privacy</a>
-                        <a href="#" class="transition-colors hover:text-slate-300">Terms</a>
+                        <Link :href="route('policy.show')" class="transition-colors hover:text-slate-300">
+                            Privacy Policy
+                        </Link>
+                        <Link :href="route('terms.show')" class="transition-colors hover:text-slate-300">
+                            Terms of Service
+                        </Link>
                     </div>
                 </div>
             </div>

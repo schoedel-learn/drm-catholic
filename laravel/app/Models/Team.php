@@ -26,6 +26,7 @@ class Team extends JetstreamTeam
         'personal_team',
         'jurisdiction_id',
         'logo_path',
+        'ai_enabled',
     ];
 
     /**
@@ -62,6 +63,7 @@ class Team extends JetstreamTeam
     {
         return [
             'personal_team' => 'boolean',
+            'ai_enabled' => 'boolean',
         ];
     }
 

@@ -15,6 +15,22 @@ defineProps({
         type: Boolean,
         default: false,
     },
+    tenantAiEnabled: {
+        type: Boolean,
+        default: false,
+    },
+    aiServerConfigured: {
+        type: Boolean,
+        default: false,
+    },
+    teamId: {
+        type: Number,
+        default: null,
+    },
+    canUpdateTeam: {
+        type: Boolean,
+        default: false,
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canDelete: false }),
@@ -28,6 +44,7 @@ const form = useForm({
     source_type: 'csv',
     file: null,
     text: '',
+    use_ai_headers: false,
 });
 
 const onFileChange = (event) => {
@@ -38,7 +55,7 @@ const submitImport = () => {
     form.post(route('imports.store'), {
         forceFormData: true,
         onSuccess: () => {
-            form.reset('file', 'text');
+            form.reset('file', 'text', 'use_ai_headers');
             if (fileInput.value) fileInput.value.value = '';
         },
     });
@@ -77,14 +94,14 @@ const statusBadge = (status) => {
                         'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold',
                         aiEnabled
                             ? 'border-indigo-200 bg-indigo-50 text-indigo-800'
-                            : 'border-slate-300 bg-slate-100 text-slate-700',
+                            : 'border-emerald-200 bg-emerald-50 text-emerald-800',
                     ]"
                 >
                     <span
-                        :class="['h-2 w-2 rounded-full', aiEnabled ? 'bg-indigo-600' : 'bg-slate-500']"
+                        :class="['h-2 w-2 rounded-full', aiEnabled ? 'bg-indigo-600' : 'bg-emerald-600']"
                         aria-hidden="true"
                     />
-                    {{ aiEnabled ? 'Gemini AI Mapping Active' : 'Smart Header Matching Active' }}
+                    {{ aiEnabled ? 'Optional AI Enabled (Opt-In)' : 'Local Mode — No AI' }}
                 </span>
             </div>
         </template>
@@ -161,11 +178,29 @@ const statusBadge = (status) => {
                                 @change="onFileChange"
                                 class="block w-full rounded-lg border border-dashed border-slate-400 bg-slate-50 p-4 text-sm text-slate-800 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-700 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-indigo-800"
                             />
-                            <p class="mt-2 text-xs text-slate-600">
+                            <p class="mt-2 flex items-center gap-1.5 text-xs font-medium text-emerald-800">
+                                <span aria-hidden="true">✓</span>
+                                Processed locally on this server — your spreadsheet rows never leave DRM Catholic.
+                            </p>
+                            <p class="mt-1 text-xs text-slate-600">
                                 Upload an Excel workbook (<code>.xlsx</code>) or CSV directly — up to 500 rows per
                                 batch. Messy headers like "Priest Name", "Parish", "Cell", or "Office Email" are mapped
                                 automatically.
                             </p>
+                            <label
+                                v-if="aiEnabled"
+                                class="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg border border-indigo-200 bg-indigo-50/70 p-3 text-xs text-indigo-900"
+                            >
+                                <input
+                                    v-model="form.use_ai_headers"
+                                    type="checkbox"
+                                    class="mt-0.5 rounded border-indigo-300 text-indigo-700 focus:ring-indigo-600"
+                                />
+                                <span>
+                                    Also use AI to match unrecognized column headers (sends column titles only — never
+                                    constituent data)
+                                </span>
+                            </label>
                             <InputError :message="form.errors.file" class="mt-2" />
                         </div>
 
@@ -176,18 +211,51 @@ const statusBadge = (status) => {
                             <textarea
                                 v-model="form.text"
                                 rows="6"
-                                placeholder="Paste clergy or parish listings here — Gemini AI will extract structured records for review..."
-                                class="block w-full rounded-lg border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                :disabled="!aiEnabled"
+                                placeholder="Paste clergy or parish listings here — optional AI will extract structured records for review..."
+                                class="block w-full rounded-lg border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm focus:border-indigo-600 focus:ring-indigo-600 disabled:bg-slate-100 disabled:text-slate-500"
                             />
-                            <p v-if="!aiEnabled" class="mt-2 text-xs font-medium text-amber-800">
-                                Note: Set <code>GEMINI_API_KEY</code> in <code>.env</code> to enable AI extraction from
-                                unstructured text or PDF directories.
+                            <div
+                                v-if="!tenantAiEnabled"
+                                class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900"
+                            >
+                                Optional AI assistance is turned off for this diocese by default. Upload a spreadsheet
+                                (<code>.xlsx</code> or <code>.csv</code>) for 100% local import<template
+                                    v-if="canUpdateTeam && teamId"
+                                >, or enable optional AI in
+                                    <Link
+                                        :href="route('teams.show', teamId)"
+                                        class="font-semibold underline hover:text-emerald-950"
+                                    >
+                                        Team Settings
+                                    </Link></template
+                                >.
+                            </div>
+                            <p v-else-if="!aiServerConfigured" class="mt-2 text-xs font-medium text-amber-800">
+                                AI text extraction is not configured on this server. Upload a spreadsheet
+                                (<code>.xlsx</code> or <code>.csv</code>) for 100% local import instead.
                             </p>
+                            <div
+                                v-else
+                                class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+                            >
+                                Only the text you paste above is sent to the configured AI service to parse records into
+                                your staging queue. Do not paste confidential pastoral or sacramental records.
+                                <Link
+                                    :href="route('policy.show')"
+                                    class="ml-1 font-semibold underline hover:text-amber-950"
+                                >
+                                    Privacy Policy
+                                </Link>
+                            </div>
                             <InputError :message="form.errors.text || form.errors.file" class="mt-2" />
                         </div>
 
                         <div class="flex justify-end">
-                            <PrimaryButton :disabled="form.processing" class="min-h-[44px]">
+                            <PrimaryButton
+                                :disabled="form.processing || (form.source_type === 'paste' && !aiEnabled)"
+                                class="min-h-[44px]"
+                            >
                                 {{ form.processing ? 'Analyzing & Staging...' : 'Stage for Review →' }}
                             </PrimaryButton>
                         </div>

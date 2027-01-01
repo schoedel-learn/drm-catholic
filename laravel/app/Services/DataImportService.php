@@ -43,7 +43,7 @@ class DataImportService
     /**
      * Stage a CSV or Excel (.xlsx) file upload into an ImportBatch with mapping and duplicate checks.
      */
-    public function stageCsvUpload(UploadedFile $file, string $entityType, int $userId, ?string $jurisdictionId): ImportBatch
+    public function stageCsvUpload(UploadedFile $file, string $entityType, int $userId, ?string $jurisdictionId, bool $useAiHeaderMapping = false): ImportBatch
     {
         $ext = strtolower($file->getClientOriginalExtension());
         $isXlsx = $ext === 'xlsx';
@@ -63,8 +63,8 @@ class DataImportService
         $aiUsed = false;
         $mapping = $this->mapHeadersWithHeuristic($headers, $entityType);
 
-        if ($this->hasGeminiKey()) {
-            $aiMapping = $this->mapHeadersWithGemini($headers, array_slice($rows, 0, 3), $entityType);
+        if ($useAiHeaderMapping && $this->hasGeminiKey()) {
+            $aiMapping = $this->mapHeadersWithGemini($headers, $entityType);
             if (! empty($aiMapping)) {
                 $mapping = array_merge($mapping, $aiMapping);
                 $aiUsed = true;
@@ -90,22 +90,25 @@ class DataImportService
     /**
      * Stage pasted directory text or plain-text extracted from a directory using Gemini AI (or simple line fallback).
      */
-    public function stageTextImport(string $text, string $entityType, int $userId, ?string $jurisdictionId, string $sourceType = 'paste', ?string $filename = null): ImportBatch
+    public function stageTextImport(string $text, string $entityType, int $userId, ?string $jurisdictionId, string $sourceType = 'paste', ?string $filename = null, bool $allowAi = false): ImportBatch
     {
-        $extracted = [];
-        $aiUsed = false;
-
-        if ($this->hasGeminiKey()) {
-            $extracted = $this->extractRowsWithGemini($text, $entityType);
-            $aiUsed = ! empty($extracted);
+        if (! $allowAi) {
+            throw new RuntimeException(
+                'Optional AI assistance is turned off for your diocese. Upload a spreadsheet (.xlsx or .csv) for 100% local import, or ask a diocese administrator to enable optional AI in Team Settings.'
+            );
         }
 
-        if (empty($extracted)) {
+        if (! $this->hasGeminiKey()) {
             throw new RuntimeException(
-                $this->hasGeminiKey()
-                    ? 'Could not extract structured records from the provided text.'
-                    : 'GEMINI_API_KEY is required for pasted text or PDF directory extraction. Upload a CSV file instead or configure GEMINI_API_KEY in .env.'
+                'AI text extraction is not configured on this server. Upload a spreadsheet (.xlsx or .csv) for 100% local import instead.'
             );
+        }
+
+        $extracted = $this->extractRowsWithGemini($text, $entityType);
+        $aiUsed = ! empty($extracted);
+
+        if (empty($extracted)) {
+            throw new RuntimeException('Could not extract structured records from the provided text.');
         }
 
         $batch = ImportBatch::create([
@@ -801,14 +804,13 @@ class DataImportService
         return ! empty(config('services.gemini.api_key'));
     }
 
-    private function mapHeadersWithGemini(array $headers, array $sampleRows, string $entityType): array
+    private function mapHeadersWithGemini(array $headers, string $entityType): array
     {
         $prompt = implode("\n", [
             "Map these spreadsheet headers for a Catholic {$entityType} import to canonical field names.",
             'Allowed target keys: '.implode(', ', array_keys(self::FIELD_ALIASES)),
             'Return ONLY a JSON object mapping source header -> target key. Omit columns that do not match.',
             'Headers: '.json_encode($headers),
-            'Sample rows: '.json_encode($sampleRows),
         ]);
 
         $decoded = $this->callGeminiJson($prompt);

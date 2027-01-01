@@ -21,6 +21,8 @@ class ImportController extends Controller
         $this->authorize('viewAny', ImportBatch::class);
 
         $team = $request->user()->currentTeam;
+        $serverAiConfigured = ! empty(config('services.gemini.api_key'));
+        $tenantAiEnabled = (bool) ($team?->ai_enabled ?? false);
 
         return Inertia::render('Imports/Index', [
             'batches' => ImportBatch::query()
@@ -28,7 +30,11 @@ class ImportController extends Controller
                 ->latest()
                 ->limit(25)
                 ->get(),
-            'aiEnabled' => ! empty(config('services.gemini.api_key')),
+            'aiEnabled' => $serverAiConfigured && $tenantAiEnabled,
+            'tenantAiEnabled' => $tenantAiEnabled,
+            'aiServerConfigured' => $serverAiConfigured,
+            'teamId' => $team?->id,
+            'canUpdateTeam' => $team ? $request->user()->can('update', $team) : false,
             'userPermissions' => [
                 'canCreate' => $team ? $request->user()->hasTeamPermission($team, 'create') : false,
                 'canDelete' => $team ? $request->user()->hasTeamPermission($team, 'delete') : false,
@@ -47,7 +53,11 @@ class ImportController extends Controller
             'source_type' => ['required', Rule::in(['csv', 'paste'])],
             'file' => ['required_if:source_type,csv', 'nullable', 'file', 'mimes:csv,txt,xlsx', 'max:10240'],
             'text' => ['required_if:source_type,paste', 'nullable', 'string', 'max:50000'],
+            'use_ai_headers' => ['sometimes', 'boolean'],
         ]);
+
+        $tenantAiEnabled = (bool) ($team?->ai_enabled ?? false);
+        $useAiHeaderMapping = $tenantAiEnabled && $request->boolean('use_ai_headers');
 
         try {
             $batch = $validated['source_type'] === 'csv'
@@ -56,6 +66,7 @@ class ImportController extends Controller
                     $validated['entity_type'],
                     $request->user()->id,
                     $team->jurisdiction_id,
+                    $useAiHeaderMapping,
                 )
                 : $this->importService->stageTextImport(
                     (string) $validated['text'],
@@ -63,6 +74,8 @@ class ImportController extends Controller
                     $request->user()->id,
                     $team->jurisdiction_id,
                     'paste',
+                    null,
+                    $tenantAiEnabled,
                 );
         } catch (RuntimeException $e) {
             return redirect()->back()->withErrors(['file' => $e->getMessage()]);
