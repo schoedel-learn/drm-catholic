@@ -30,7 +30,7 @@ Changes flow through one deliberate pipeline:
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and select your existing project.
 2. Confirm a **Billing Account** is linked under **Billing** (Cloud Run's free tier requires billing enabled, even at $0 usage).
-3. **Important privacy check:** If you ever enable optional AI in production, confirm your Gemini API project is on a **paid/commercial billing tier** (not the free tier) so Google's no-training API terms match your Privacy Policy.
+3. **Important privacy check:** If you ever enable optional AI in production, use an **Ollama Cloud** account whose terms match your Privacy Policy—Ollama states that cloud prompts and responses are never logged or used for training—and keep the default non-China-origin model (`gemma4:31b`).
 
 ---
 
@@ -95,7 +95,7 @@ You do **not** need to install `gcloud` on Windows. Use the browser terminal:
    - `DB_PASSWORD_SECRET_VERSION`
    - `SENDGRID_API_KEY_SECRET_VERSION`
 
-*(Leave `GEMINI_API_KEY_SECRET_VERSION` unset if you want production to stay 100% AI-free at the server level as well as per-diocese.)*
+*(Leave `OLLAMA_API_KEY_SECRET_VERSION` unset if you want production to stay 100% AI-free at the server level as well as per-diocese.)*
 
 ---
 
@@ -143,19 +143,24 @@ Inspect the execution logs in Cloud Console → **Cloud Run → Jobs → `drm-pr
 
 ---
 
-## Step 8: Optional Paid Gemini API Key (If Enabling Opt-In AI Later)
+## Step 8: Optional Ollama Cloud API Key (If Enabling Opt-In AI Later)
 
 Even if you add a server key, every diocese still starts with **AI OFF by default (`Local Mode — No AI`)**. To make optional AI available only for dioceses that explicitly opt in via Team Settings:
 
 ```bash
-printf '%s' "YOUR_PAID_GEMINI_API_KEY" | gcloud secrets create drm-prod-gemini-api-key --replication-policy=automatic --data-file=- --project "$GCP_PROJECT_ID"
-gcloud secrets add-iam-policy-binding drm-prod-gemini-api-key \
+printf '%s' "YOUR_OLLAMA_CLOUD_API_KEY" | gcloud secrets create drm-prod-ollama-api-key --replication-policy=automatic --data-file=- --project "$GCP_PROJECT_ID"
+gcloud secrets add-iam-policy-binding drm-prod-ollama-api-key \
   --member="serviceAccount:drm-prod-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
   --role="roles/secretmanager.secretAccessor" \
   --project "$GCP_PROJECT_ID"
 ```
 
-Then add `GEMINI_API_KEY_SECRET_VERSION = 1` to the GitHub `production` environment and re-run **Deploy DRM Production**.
+Then add these to the GitHub `production` environment and re-run **Deploy DRM Production**:
+
+- `OLLAMA_API_KEY_SECRET_VERSION = 1` (pinned version of `drm-prod-ollama-api-key`)
+- optionally `OLLAMA_MODEL` (default `gemma4:31b`, an actively maintained non-China-origin model) and `OLLAMA_BASE_URL` (default `https://ollama.com`)
+
+Cloud Run cannot reach a laptop-local Ollama daemon, so production uses Ollama Cloud's pay-as-you-go API. While `OLLAMA_API_KEY_SECRET_VERSION` is unset, the workflow sets `AI_VERIFICATION_DRIVER=null` and no AI requests are made from production at all.
 
 ---
 

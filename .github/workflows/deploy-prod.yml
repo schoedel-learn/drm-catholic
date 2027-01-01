@@ -74,11 +74,13 @@ jobs:
       APP_KEY_SECRET_NAME: drm-prod-app-key
       DB_PASSWORD_SECRET_NAME: drm-prod-db-password
       SENDGRID_API_KEY_SECRET_NAME: drm-prod-sendgrid-api-key
-      GEMINI_API_KEY_SECRET_NAME: drm-prod-gemini-api-key
+      OLLAMA_API_KEY_SECRET_NAME: drm-prod-ollama-api-key
+      OLLAMA_BASE_URL: ${{ vars.OLLAMA_BASE_URL || 'https://ollama.com' }}
+      OLLAMA_MODEL: ${{ vars.OLLAMA_MODEL || 'gemma4:31b' }}
       APP_KEY_SECRET_VERSION: ${{ vars.APP_KEY_SECRET_VERSION }}
       DB_PASSWORD_SECRET_VERSION: ${{ vars.DB_PASSWORD_SECRET_VERSION }}
       SENDGRID_API_KEY_SECRET_VERSION: ${{ vars.SENDGRID_API_KEY_SECRET_VERSION }}
-      GEMINI_API_KEY_SECRET_VERSION: ${{ vars.GEMINI_API_KEY_SECRET_VERSION || '' }}
+      OLLAMA_API_KEY_SECRET_VERSION: ${{ vars.OLLAMA_API_KEY_SECRET_VERSION || '' }}
 
     steps:
       - name: Checkout code
@@ -165,8 +167,8 @@ jobs:
             fi
           done
 
-          if [[ -n "${GEMINI_API_KEY_SECRET_VERSION}" ]] && ! [[ "${GEMINI_API_KEY_SECRET_VERSION}" =~ ^[1-9][0-9]*$ ]]; then
-            echo "::error::GEMINI_API_KEY_SECRET_VERSION must be empty or a pinned positive-integer secret version" >&2
+          if [[ -n "${OLLAMA_API_KEY_SECRET_VERSION}" ]] && ! [[ "${OLLAMA_API_KEY_SECRET_VERSION}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::OLLAMA_API_KEY_SECRET_VERSION must be empty or a pinned positive-integer secret version" >&2
             exit 1
           fi
 
@@ -332,8 +334,16 @@ jobs:
           SECRET_MAPPINGS="APP_KEY=${APP_KEY_SECRET_NAME}:${APP_KEY_SECRET_VERSION}"
           SECRET_MAPPINGS+=",DB_PASSWORD=${DB_PASSWORD_SECRET_NAME}:${DB_PASSWORD_SECRET_VERSION}"
           SECRET_MAPPINGS+=",MAIL_PASSWORD=${SENDGRID_API_KEY_SECRET_NAME}:${SENDGRID_API_KEY_SECRET_VERSION}"
-          if [[ -n "${GEMINI_API_KEY_SECRET_VERSION}" ]]; then
-            SECRET_MAPPINGS+=",GEMINI_API_KEY=${GEMINI_API_KEY_SECRET_NAME}:${GEMINI_API_KEY_SECRET_VERSION}"
+
+          # Optional AI is Ollama Cloud (pay-as-you-go, non-China-origin models only).
+          # Stays 100% AI-free at the server level until the key secret version is pinned.
+          if [[ -n "${OLLAMA_API_KEY_SECRET_VERSION}" ]]; then
+            ENV_VARS+="@@AI_VERIFICATION_DRIVER=ollama"
+            ENV_VARS+="@@OLLAMA_BASE_URL=${OLLAMA_BASE_URL}"
+            ENV_VARS+="@@OLLAMA_MODEL=${OLLAMA_MODEL}"
+            SECRET_MAPPINGS+=",OLLAMA_API_KEY=${OLLAMA_API_KEY_SECRET_NAME}:${OLLAMA_API_KEY_SECRET_VERSION}"
+          else
+            ENV_VARS+="@@AI_VERIFICATION_DRIVER=null"
           fi
 
           deploy_args=(

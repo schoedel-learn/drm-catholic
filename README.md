@@ -107,7 +107,7 @@ See [`laravel/.env.example`](laravel/.env.example) for the complete list:
 | --- | --- |
 | `DEMO_MODE` | Enables the read-only/resetting public demo banner and one-click demo sign-in (`false` in production) |
 | `GOOGLE_PLACES_API_KEY` | Optional — enables parish location search via Google Places |
-| `GEMINI_API_KEY` | Optional — server key for opt-in AI text parsing, header-only CSV matching, and website checks (keep on a paid no-training tier in production) |
+| `OLLAMA_API_KEY` / `OLLAMA_MODEL` / `OLLAMA_BASE_URL` | Optional — Ollama Cloud key for opt-in AI text parsing, header-only CSV matching, and website checks (default `gemma4:31b`, an actively maintained non-China-origin model; prompts are not logged or trained on). `OLLAMA_BASE_URL` defaults to `https://ollama.com` and can target a local Ollama daemon instead. Only non-China-origin model families are permitted |
 | `MAIL_*` | SMTP settings (production uses SendGrid at `smtp.sendgrid.net:587`) |
 | `STRIPE_KEY` / `STRIPE_SECRET` / `STRIPE_WEBHOOK_SECRET` | Optional — enables live Stripe billing under `/billing` |
 | `STRIPE_PRICE_*` | Recurring Stripe Price IDs for Diocesan Standard and Archdiocesan / Enterprise (monthly & annual) |

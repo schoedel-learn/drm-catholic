@@ -27,6 +27,14 @@ class PrivacyAndAiControlTest extends TestCase
         return [$user, $jurisdiction];
     }
 
+    private function configureOllamaAi(): void
+    {
+        config()->set('ai_verification.driver', 'ollama');
+        config()->set('ai_verification.ollama.base_url', 'https://ollama.com');
+        config()->set('ai_verification.ollama.api_key', 'test-ollama-key');
+        config()->set('ai_verification.ollama.model', 'gemma4:31b');
+    }
+
     public function test_privacy_policy_and_terms_pages_render_plain_english_content(): void
     {
         $this->get('/privacy-policy')
@@ -72,9 +80,9 @@ class PrivacyAndAiControlTest extends TestCase
         $this->assertFalse($team->fresh()->ai_enabled);
     }
 
-    public function test_csv_upload_does_not_call_gemini_when_team_ai_is_disabled(): void
+    public function test_csv_upload_does_not_call_ai_when_team_ai_is_disabled(): void
     {
-        config()->set('services.gemini.api_key', 'test-gemini-key');
+        $this->configureOllamaAi();
         Http::fake();
 
         [$user] = $this->createTenantUser(false);
@@ -102,11 +110,12 @@ class PrivacyAndAiControlTest extends TestCase
 
     public function test_csv_upload_with_opt_in_ai_sends_headers_only_and_zero_row_pii(): void
     {
-        config()->set('services.gemini.api_key', 'test-gemini-key');
+        $this->configureOllamaAi();
         Http::fake([
-            'generativelanguage.googleapis.com/*' => Http::response([
-                'outputs' => [
-                    ['text' => '{"CustomCol":"notes"}'],
+            'https://ollama.com/api/chat' => Http::response([
+                'message' => [
+                    'role' => 'assistant',
+                    'content' => '{"CustomCol":"notes"}',
                 ],
             ], 200),
         ]);
@@ -143,7 +152,7 @@ class PrivacyAndAiControlTest extends TestCase
 
     public function test_paste_text_import_is_blocked_when_team_ai_is_disabled(): void
     {
-        config()->set('services.gemini.api_key', 'test-gemini-key');
+        $this->configureOllamaAi();
         Http::fake();
 
         [$user] = $this->createTenantUser(false);

@@ -36,7 +36,8 @@ Many dioceses do not want their people's records fed into AI systems. DRM Cathol
 - **100% of Core Features Work Without AI:** Contacts, Organizations, Clergy & Assignments, Activity Timelines, Tasks, Groups, Formation & Certifications, Calendar & Attendance, Public Forms, Reporting/CSV Exports, and standard Excel (`.xlsx`) / CSV spreadsheet imports run entirely without AI.
 - **Spreadsheet Uploads Stay Local by Default:** Uploading an `.xlsx` or `.csv` file uses our built-in local header matcher on the server—no spreadsheet rows leave DRM Catholic. Even if a diocese enables optional AI and checks the opt-in header-matching box, **only column titles (headers)** are sent—never constituent names, emails, phone numbers, or row data.
 - **No Background AI Scanning:** AI never reads your contacts, clergy records, pastoral/activity notes, certifications, or form submissions in the background.
-- **No AI Training, Ever:** Any optional AI request (such as extracting structured rows from pasted directory text, or reviewing publicly published parish websites) is processed ephemerally under commercial, no-training API terms (such as paid Google Gemini API / Vertex AI tiers). Diocesan data is **never** used to train, fine-tune, or improve AI models.
+- **No AI Training, Ever:** Any optional AI request (such as extracting structured rows from pasted directory text, or reviewing publicly published parish websites) is processed ephemerally by **Ollama Cloud** under its no-training API terms—Ollama states that prompts and responses are never logged, never stored beyond the request, and never used to train models (hosting is primarily in the United States). Diocesan data is **never** used to train, fine-tune, or improve AI models.
+- **No China-Origin Models:** Optional AI runs only on open-weight models from the United States and Europe—such as OpenAI `gpt-oss` or Google Gemma—and the software refuses to run on any model family with China-origin weights.
 - **Human Approval Required:** AI outputs are always placed in a staging queue or human Review Queue. Nothing is saved to your live directory until a diocesan staff member reviews and approves it.
 
 ---
@@ -94,7 +95,7 @@ To operate DRM Catholic reliably, a small number of service providers may proces
 | **Transactional Email (SMTP)** | Sends password resets, team invitations, and optional reminder digests | When emails are triggered |
 | **Stripe** | Processes diocesan subscription payments and invoices (card/bank details are handled directly by Stripe and never stored on DRM Catholic servers) | When diocesan billing is active |
 | **Google Places / Maps** | Optional public parish address/website lookup | Only if enabled by deployment |
-| **Google Gemini API (Commercial / No-Training Tier)** | Optional unstructured directory text parsing, header-only CSV matching, or public website verification | **Only if explicitly opted in by a diocese administrator** |
+| **Ollama Cloud (No-Training API, US/EU Open-Weight Models)** | Optional unstructured directory text parsing, header-only CSV matching, or public website verification. Prompts and responses are processed transiently, never logged, never used for training, and only non-China-origin models (e.g. OpenAI `gpt-oss`, Google Gemma, Mistral) are permitted | **Only if explicitly opted in by a diocese administrator** |
 
 Public parish websites checked by optional verification tools contain only information a parish has already published openly on the internet—never private diocesan records.
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\AiJsonClient;
 use App\Models\Clergy;
 use App\Models\Contact;
 use App\Models\EntityType;
@@ -11,11 +12,19 @@ use App\Models\Organization;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 class DataImportService
 {
+    public function __construct(
+        private readonly ?AiJsonClient $ai = null,
+    ) {}
+
+    private function ai(): AiJsonClient
+    {
+        return $this->ai ?? app(AiJsonClient::class);
+    }
+
     private const FIELD_ALIASES = [
         'first_name' => ['first_name', 'first name', 'firstname', 'given name', 'fname'],
         'last_name' => ['last_name', 'last name', 'lastname', 'surname', 'family name', 'lname'],
@@ -63,8 +72,8 @@ class DataImportService
         $aiUsed = false;
         $mapping = $this->mapHeadersWithHeuristic($headers, $entityType);
 
-        if ($useAiHeaderMapping && $this->hasGeminiKey()) {
-            $aiMapping = $this->mapHeadersWithGemini($headers, $entityType);
+        if ($useAiHeaderMapping && $this->ai()->configured()) {
+            $aiMapping = $this->mapHeadersWithAi($headers, $entityType);
             if (! empty($aiMapping)) {
                 $mapping = array_merge($mapping, $aiMapping);
                 $aiUsed = true;
@@ -88,7 +97,7 @@ class DataImportService
     }
 
     /**
-     * Stage pasted directory text or plain-text extracted from a directory using Gemini AI (or simple line fallback).
+     * Stage pasted directory text or plain-text extracted from a directory using the configured AI provider (or simple line fallback).
      */
     public function stageTextImport(string $text, string $entityType, int $userId, ?string $jurisdictionId, string $sourceType = 'paste', ?string $filename = null, bool $allowAi = false): ImportBatch
     {
@@ -98,13 +107,13 @@ class DataImportService
             );
         }
 
-        if (! $this->hasGeminiKey()) {
+        if (! $this->ai()->configured()) {
             throw new RuntimeException(
                 'AI text extraction is not configured on this server. Upload a spreadsheet (.xlsx or .csv) for 100% local import instead.'
             );
         }
 
-        $extracted = $this->extractRowsWithGemini($text, $entityType);
+        $extracted = $this->extractRowsWithAi($text, $entityType);
         $aiUsed = ! empty($extracted);
 
         if (empty($extracted)) {
@@ -799,12 +808,7 @@ class DataImportService
             ->value('id');
     }
 
-    private function hasGeminiKey(): bool
-    {
-        return ! empty(config('services.gemini.api_key'));
-    }
-
-    private function mapHeadersWithGemini(array $headers, string $entityType): array
+    private function mapHeadersWithAi(array $headers, string $entityType): array
     {
         $prompt = implode("\n", [
             "Map these spreadsheet headers for a Catholic {$entityType} import to canonical field names.",
@@ -813,12 +817,12 @@ class DataImportService
             'Headers: '.json_encode($headers),
         ]);
 
-        $decoded = $this->callGeminiJson($prompt);
+        $decoded = $this->callAiJson($prompt);
 
         return is_array($decoded) ? array_filter($decoded, fn ($v) => is_string($v) && isset(self::FIELD_ALIASES[$v])) : [];
     }
 
-    private function extractRowsWithGemini(string $text, string $entityType): array
+    private function extractRowsWithAi(string $text, string $entityType): array
     {
         $prompt = implode("\n", [
             "Extract Catholic {$entityType} records from the directory text below.",
@@ -829,44 +833,15 @@ class DataImportService
             mb_substr($text, 0, 20000),
         ]);
 
-        $decoded = $this->callGeminiJson($prompt);
+        $decoded = $this->callAiJson($prompt);
 
         return is_array($decoded) ? array_values(array_filter($decoded, 'is_array')) : [];
     }
 
-    private function callGeminiJson(string $prompt): mixed
+    private function callAiJson(string $prompt): mixed
     {
-        $apiKey = config('services.gemini.api_key');
-        if (! $apiKey) {
-            return null;
-        }
-
-        $baseUrl = rtrim((string) config('services.gemini.base_url', 'https://generativelanguage.googleapis.com/v1beta'), '/');
-        $model = (string) config('services.gemini.model', 'gemini-4-hydrogen');
-
         try {
-            $response = Http::timeout(25)
-                ->withHeaders(['x-goog-api-key' => $apiKey])
-                ->post("{$baseUrl}/interactions", [
-                    'model' => $model,
-                    'input' => $prompt,
-                ]);
-
-            if (! $response->successful()) {
-                return null;
-            }
-
-            $json = $response->json();
-            $rawText = (string) (
-                data_get($json, 'outputs.0.text')
-                ?? data_get($json, 'output.0.content.0.text')
-                ?? data_get($json, 'candidates.0.content.parts.0.text')
-                ?? ''
-            );
-
-            $cleaned = trim((string) preg_replace('/^```(?:json)?\s*|\s*```$/is', '', trim($rawText)));
-
-            return json_decode($cleaned, true);
+            return $this->ai()->json($prompt, 'json');
         } catch (\Throwable) {
             return null;
         }
