@@ -68,7 +68,7 @@ class PublicFormController extends Controller
                 ->active()
                 ->where('category', '!=', RoleDefinition::CATEGORY_UNIVERSAL_HOLY_SEE)
                 ->ordered()
-                ->get(['id', 'common_name', 'category']);
+                ->get(['id', 'common_name', 'category', 'aliases']);
 
             $categoryLabels = [
                 RoleDefinition::CATEGORY_GOVERNANCE => 'Governance',
@@ -95,6 +95,7 @@ class PublicFormController extends Controller
                     'options' => $items->map(fn (RoleDefinition $role) => [
                         'value' => $role->id,
                         'label' => $role->common_name,
+                        'aliases' => $role->aliases ?? [],
                     ])->values()->all(),
                 ])
                 ->values()
@@ -102,7 +103,7 @@ class PublicFormController extends Controller
 
             $standardFieldDefinitions['role_definition_id'] = [
                 'key' => 'role_definition_id',
-                'label' => 'Canonical Role / Position',
+                'label' => 'Canonical Roles / Ministries',
                 'type' => 'role_select',
                 'required' => false,
                 'groups' => $groups,
@@ -178,14 +179,29 @@ class PublicFormController extends Controller
         if (in_array('role_definition_id', $form->fields, true)) {
             $rules['data.role_definition_id'] = [
                 'nullable',
-                'uuid',
-                Rule::exists('role_definitions', 'id')->where(function ($query) use ($form) {
-                    $query->where('is_active', true)
-                        ->where(function ($q) use ($form) {
-                            $q->whereNull('jurisdiction_id')
-                                ->orWhere('jurisdiction_id', $form->jurisdiction_id);
-                        });
-                }),
+                function (string $attribute, mixed $value, \Closure $fail) use ($form) {
+                    $ids = is_array($value) ? $value : [$value];
+                    $ids = array_values(array_filter($ids, fn ($v) => $v !== null && $v !== ''));
+                    if (empty($ids)) {
+                        return;
+                    }
+                    foreach ($ids as $id) {
+                        if (! is_string($id) || ! Str::isUuid($id)) {
+                            $fail('Each selected role must be a valid role identifier.');
+
+                            return;
+                        }
+                    }
+                    $validCount = RoleDefinition::query()
+                        ->forJurisdiction($form->jurisdiction_id)
+                        ->active()
+                        ->whereIn('id', $ids)
+                        ->count();
+
+                    if ($validCount !== count(array_unique($ids))) {
+                        $fail('One or more selected roles are invalid for this diocese.');
+                    }
+                },
             ];
         }
 

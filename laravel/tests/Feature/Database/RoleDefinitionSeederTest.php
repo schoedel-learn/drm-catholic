@@ -16,11 +16,22 @@ class RoleDefinitionSeederTest extends TestCase
     {
         $this->seed(RoleDefinitionSeeder::class);
 
-        $this->assertSame(286, RoleDefinition::system()->count());
-        $this->assertSame(243, RoleDefinition::system()->diocesan()->count());
+        $this->assertSame(292, RoleDefinition::system()->count());
+        $this->assertSame(249, RoleDefinition::system()->diocesan()->count());
         $this->assertSame(43, RoleDefinition::system()->dualOrg()->count());
         $this->assertSame(18, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_NATIONAL_USCCB)->count());
-        $this->assertSame(38, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_PARISH)->count());
+        $this->assertSame(42, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_PARISH)->count());
+
+        foreach ([
+            'parish_catechist',
+            'parish_lay_ecclesial_minister',
+            'parish_acolyte',
+            'parish_lector',
+            'diocesan_catechist',
+            'diocesan_lay_ecclesial_minister',
+        ] as $slug) {
+            $this->assertNotNull(RoleDefinition::system()->where('slug', $slug)->first(), "Missing role: {$slug}");
+        }
         $this->assertSame(30, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_SCHOOL)->count());
         $this->assertSame(12, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_RELIGIOUS_ORDER)->count());
         $this->assertSame(20, RoleDefinition::system()->where('category', RoleDefinition::CATEGORY_SEMINARY)->count());
@@ -48,7 +59,7 @@ class RoleDefinitionSeederTest extends TestCase
         $this->seed(RoleDefinitionSeeder::class);
         $this->seed(RoleDefinitionSeeder::class);
 
-        $this->assertSame(286, RoleDefinition::count());
+        $this->assertSame(292, RoleDefinition::count());
     }
 
     public function test_for_jurisdiction_scope_includes_system_and_custom_roles(): void
@@ -68,7 +79,7 @@ class RoleDefinitionSeederTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->assertSame(287, RoleDefinition::forJurisdiction($jurisdictionA->id)->count());
-        $this->assertSame(286, RoleDefinition::forJurisdiction($jurisdictionB->id)->count());
+        $this->assertSame(293, RoleDefinition::forJurisdiction($jurisdictionA->id)->count());
+        $this->assertSame(292, RoleDefinition::forJurisdiction($jurisdictionB->id)->count());
     }
 }

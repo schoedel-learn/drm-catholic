@@ -2,14 +2,11 @@
 import { computed, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 
 const props = defineProps({
     group: Object,
     members: {
-        type: Array,
-        default: () => [],
-    },
-    contacts: {
         type: Array,
         default: () => [],
     },
@@ -51,10 +48,6 @@ const editForm = useForm({
     color: props.group.color || 'indigo',
     is_active: Boolean(props.group.is_active),
 });
-
-const memberOptions = computed(() =>
-    memberForm.member_type === 'contact' ? props.contacts : props.organizations,
-);
 
 const emailsList = computed(() =>
     [...new Set(props.members.map((m) => m.email).filter(Boolean))],
@@ -241,13 +234,20 @@ const deleteGroup = () => {
                         </div>
                         <div>
                             <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Member *</label>
-                            <select
+                            <AsyncContactPicker
+                                v-if="memberForm.member_type === 'contact'"
                                 v-model="memberForm.member_id"
                                 required
-                                class="block w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                placeholder="Search contacts..."
+                            />
+                            <select
+                                v-else
+                                v-model="memberForm.member_id"
+                                required
+                                class="block min-h-[42px] w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             >
-                                <option value="">Select...</option>
-                                <option v-for="opt in memberOptions" :key="opt.id" :value="opt.id">
+                                <option value="">Select organization...</option>
+                                <option v-for="opt in organizations" :key="opt.id" :value="opt.id">
                                     {{ opt.label }}
                                 </option>
                             </select>

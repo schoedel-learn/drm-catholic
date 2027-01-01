@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class VerificationFlag extends Model
 {
@@ -129,15 +130,35 @@ class VerificationFlag extends Model
                 $this->syncLinkedFormSubmissions(FormSubmission::REVIEW_APPROVED);
             } elseif ($this->subject_type === self::SUBJECT_CONTACT && $this->field_name === 'role_definition_id') {
                 $contact = Contact::withoutGlobalScopes()->find($this->subject_id);
-                $role = RoleDefinition::query()
-                    ->forJurisdiction($contact?->owner_jurisdiction_id)
-                    ->active()
-                    ->find($this->suggested_value);
+                $rawRoleValue = $this->suggested_value;
+                $roleIds = [];
 
-                if ($contact && $role) {
-                    $contact->update(['role' => $role->common_name]);
+                if (is_string($rawRoleValue)) {
+                    $trimmed = trim($rawRoleValue);
+                    if (str_starts_with($trimmed, '[')) {
+                        $decoded = json_decode($trimmed, true);
+                        if (is_array($decoded)) {
+                            $roleIds = array_values(array_filter($decoded, fn ($id) => is_string($id) && Str::isUuid($id)));
+                        }
+                    } elseif (Str::isUuid($trimmed)) {
+                        $roleIds = [$trimmed];
+                    }
+                }
 
-                    if ($contact->organization_id) {
+                $roles = ($contact && ! empty($roleIds))
+                    ? RoleDefinition::query()
+                        ->forJurisdiction($contact->owner_jurisdiction_id)
+                        ->active()
+                        ->whereIn('id', $roleIds)
+                        ->get()
+                    : collect();
+
+                if ($contact && $roles->isNotEmpty()) {
+                    $contact->update([
+                        'role' => Str::limit($roles->pluck('common_name')->unique()->implode(', '), 255, ''),
+                    ]);
+
+                    foreach ($roles as $role) {
                         ContactPosition::firstOrCreate(
                             [
                                 'contact_id' => $contact->id,

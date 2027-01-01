@@ -4,10 +4,15 @@ namespace App\Scopes;
 
 use App\Models\Activity;
 use App\Models\CalendarEvent;
+use App\Models\CalendarEventAttendee;
 use App\Models\Contact;
+use App\Models\ContactCertification;
 use App\Models\CustomField;
 use App\Models\EntityType;
 use App\Models\Form;
+use App\Models\FormationEnrollment;
+use App\Models\FormationProgram;
+use App\Models\FormationSession;
 use App\Models\Group;
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
@@ -27,11 +32,16 @@ class TenantScope implements Scope
      */
     public const TENANT_COLUMNS = [
         Contact::class => 'owner_jurisdiction_id',
+        ContactCertification::class => 'jurisdiction_id',
         Organization::class => 'jurisdiction_id',
         CalendarEvent::class => 'jurisdiction_id',
+        CalendarEventAttendee::class => 'jurisdiction_id',
         CustomField::class => 'jurisdiction_id',
         EntityType::class => 'jurisdiction_id',
         Form::class => 'jurisdiction_id',
+        FormationProgram::class => 'jurisdiction_id',
+        FormationSession::class => 'jurisdiction_id',
+        FormationEnrollment::class => 'jurisdiction_id',
         Group::class => 'jurisdiction_id',
         Activity::class => 'jurisdiction_id',
         ImportBatch::class => 'jurisdiction_id',

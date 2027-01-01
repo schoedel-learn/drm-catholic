@@ -33,11 +33,11 @@ const props = defineProps({
     },
 });
 
-const search = ref(props.filters.search || '');
-const scope = ref(props.filters.scope || '');
-const category = ref(props.filters.category || '');
-const origin = ref(props.filters.origin || '');
-const sort = ref(props.filters.sort || 'default');
+const search = ref(typeof props.filters?.search === 'string' ? props.filters.search : '');
+const scope = ref(typeof props.filters?.scope === 'string' ? props.filters.scope : '');
+const category = ref(typeof props.filters?.category === 'string' ? props.filters.category : '');
+const origin = ref(typeof props.filters?.origin === 'string' ? props.filters.origin : '');
+const sort = ref(typeof props.filters?.sort === 'string' ? props.filters.sort : 'default');
 const showModal = ref(false);
 const editingRole = ref(null);
 

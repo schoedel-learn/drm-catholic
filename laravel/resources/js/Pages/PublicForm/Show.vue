@@ -1,5 +1,6 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
+import RoleMultiSelect from '@/Components/RoleMultiSelect.vue';
 
 const props = defineProps({
     form: Object,
@@ -8,7 +9,7 @@ const props = defineProps({
 
 const initialFieldValues = Object.fromEntries(
     (props.fields || []).map((field) => {
-        if (field.type === 'multiselect') return [field.key, []];
+        if (field.type === 'multiselect' || field.type === 'role_select') return [field.key, []];
         if (field.type === 'checkbox') return [field.key, false];
         return [field.key, ''];
     }),
@@ -247,21 +248,13 @@ const submit = () => {
                                 </option>
                             </select>
 
-                            <!-- Canonical Role Picker -->
-                            <select
+                            <!-- Canonical Roles Multi-Select -->
+                            <RoleMultiSelect
                                 v-else-if="field.type === 'role_select'"
-                                :id="field.key"
                                 v-model="formData.responses[field.key]"
-                                :required="field.required"
-                                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
-                            >
-                                <option value="">Select role or position...</option>
-                                <optgroup v-for="group in field.groups" :key="group.label" :label="group.label">
-                                    <option v-for="option in group.options" :key="option.value" :value="option.value">
-                                        {{ option.label }}
-                                    </option>
-                                </optgroup>
-                            </select>
+                                :groups="field.groups"
+                                placeholder="Select one or more roles (e.g., Catechist, Lector)..."
+                            />
 
                             <!-- Select -->
                             <select

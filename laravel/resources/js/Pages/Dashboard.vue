@@ -18,6 +18,10 @@ defineProps({
             submissions: 0,
         }),
     },
+    formationStats: {
+        type: Object,
+        default: () => ({ programs: 0, active_certifications: 0, expiring_soon: 0 }),
+    },
     todayLiturgy: {
         type: Object,
         default: null,
@@ -475,7 +479,37 @@ const formatLiturgyDate = (isoDate) => {
                     <h3 class="mb-4 text-xs font-bold tracking-wider text-slate-600 uppercase">
                         Diocesan Configuration
                     </h3>
-                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <Link
+                            :href="route('formation.index')"
+                            class="group flex items-center justify-between gap-4 rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+                        >
+                            <div class="flex items-start gap-4">
+                                <span class="rounded-lg bg-emerald-100 p-2.5 text-emerald-700">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <h4 class="font-semibold text-slate-900">Formation &amp; Certs</h4>
+                                        <span
+                                            v-if="formationStats.expiring_soon > 0"
+                                            class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-900"
+                                        >
+                                            {{ formationStats.expiring_soon }} soon
+                                        </span>
+                                    </div>
+                                    <p class="mt-1 text-sm text-slate-600">
+                                        {{ formationStats.programs }} programs · {{ formationStats.active_certifications }} active certs
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-sm font-semibold text-indigo-700 group-hover:underline">
+                                Open →
+                            </span>
+                        </Link>
+
                         <Link
                             :href="route('groups.index')"
                             class="group flex items-center justify-between gap-4 rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"

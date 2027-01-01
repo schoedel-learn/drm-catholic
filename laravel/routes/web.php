@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\EntityTypeController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\FormationController;
 use App\Http\Controllers\GlobalSearchController;
 use App\Http\Controllers\GroupController;
 use App\Http\Controllers\HolySeeController;
@@ -112,12 +113,37 @@ Route::middleware([
     Route::post('/groups/{group}/members', [GroupController::class, 'storeMember'])->name('groups.members.store');
     Route::delete('/groups/{group}/members/{membership}', [GroupController::class, 'destroyMember'])->name('groups.members.destroy');
 
+    // Formation Courses, Programs, Sessions & Certifications
+    Route::get('/formation', [FormationController::class, 'index'])->name('formation.index');
+    Route::post('/formation', [FormationController::class, 'store'])->name('formation.store');
+    Route::get('/formation/certifications/export', [FormationController::class, 'exportCertifications'])->name('formation.certifications.export');
+    Route::post('/formation/certifications', [FormationController::class, 'storeCertification'])->name('formation.certifications.store');
+    Route::patch('/formation/certifications/{certification}', [FormationController::class, 'updateCertification'])->name('formation.certifications.update');
+    Route::delete('/formation/certifications/{certification}', [FormationController::class, 'destroyCertification'])->name('formation.certifications.destroy');
+    Route::get('/formation/{program}', [FormationController::class, 'show'])->name('formation.show');
+    Route::put('/formation/{program}', [FormationController::class, 'update'])->name('formation.update');
+    Route::delete('/formation/{program}', [FormationController::class, 'destroy'])->name('formation.destroy');
+    Route::get('/formation/{program}/export', [FormationController::class, 'exportProgram'])->name('formation.export');
+    Route::post('/formation/{program}/sessions', [FormationController::class, 'storeSession'])->name('formation.sessions.store');
+    Route::delete('/formation/{program}/sessions/{session}', [FormationController::class, 'destroySession'])->name('formation.sessions.destroy');
+    Route::post('/formation/{program}/enrollments/bulk', [FormationController::class, 'bulkEnroll'])->name('formation.enrollments.bulk');
+    Route::post('/formation/{program}/enrollments/bulk-status', [FormationController::class, 'bulkUpdateEnrollments'])->name('formation.enrollments.bulk-status');
+    Route::post('/formation/{program}/enrollments', [FormationController::class, 'storeEnrollment'])->name('formation.enrollments.store');
+    Route::patch('/formation/{program}/enrollments/{enrollment}', [FormationController::class, 'updateEnrollment'])->name('formation.enrollments.update');
+    Route::delete('/formation/{program}/enrollments/{enrollment}', [FormationController::class, 'destroyEnrollment'])->name('formation.enrollments.destroy');
+
     // Calendar & Liturgical
     Route::get('/calendar', [LiturgicalCalendarController::class, 'index'])->name('calendar');
     Route::get('/api/liturgical-calendar/events', [LiturgicalCalendarController::class, 'events'])->name('liturgical.events');
     Route::get('/api/liturgical-calendar/today', [LiturgicalCalendarController::class, 'today'])->name('liturgical.today');
 
-    // Diocesan/Parish Calendar Events (CRUD)
+    // Diocesan/Parish Calendar Events (CRUD + Attendance)
+    Route::get('/api/calendar/events/{event}/attendees/export', [CalendarEventController::class, 'exportAttendees'])->name('calendar.events.attendees.export');
+    Route::post('/api/calendar/events/{event}/attendees/bulk-checkin', [CalendarEventController::class, 'bulkCheckIn'])->name('calendar.events.attendees.bulk-checkin');
+    Route::get('/api/calendar/events/{event}/attendees', [CalendarEventController::class, 'attendees'])->name('calendar.events.attendees.index');
+    Route::post('/api/calendar/events/{event}/attendees', [CalendarEventController::class, 'storeAttendees'])->name('calendar.events.attendees.store');
+    Route::patch('/api/calendar/events/{event}/attendees/{attendee}', [CalendarEventController::class, 'updateAttendee'])->name('calendar.events.attendees.update');
+    Route::delete('/api/calendar/events/{event}/attendees/{attendee}', [CalendarEventController::class, 'destroyAttendee'])->name('calendar.events.attendees.destroy');
     Route::apiResource('api/calendar/events', CalendarEventController::class)
         ->parameters(['events' => 'event']);
 

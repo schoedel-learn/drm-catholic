@@ -3,12 +3,17 @@
 namespace Database\Seeders;
 
 use App\Models\CalendarEvent;
+use App\Models\CalendarEventAttendee;
 use App\Models\Clergy;
 use App\Models\ClergyAssignment;
 use App\Models\Contact;
+use App\Models\ContactCertification;
 use App\Models\CustomField;
 use App\Models\EntityType;
 use App\Models\Form;
+use App\Models\FormationEnrollment;
+use App\Models\FormationProgram;
+use App\Models\FormationSession;
 use App\Models\FormSubmission;
 use App\Models\Group;
 use App\Models\GroupMembership;
@@ -78,6 +83,7 @@ class DemoSeeder extends Seeder
         $this->seedContactsAndClergy();
         $this->seedForms();
         $this->seedGroups();
+        $this->seedFormation($user);
         $this->seedCalendarEvents($user);
         $this->call(LiturgicalCalendarSeeder::class);
     }
@@ -608,6 +614,171 @@ class DemoSeeder extends Seeder
         );
     }
 
+    private function seedFormation(User $user): void
+    {
+        $catechist = FormationProgram::withoutGlobalScopes()->updateOrCreate(
+            ['jurisdiction_id' => self::JURISDICTION_ID, 'code' => 'CAT-101'],
+            [
+                'title' => 'Basic Catechist Certification',
+                'type' => FormationProgram::TYPE_CERTIFICATION,
+                'category' => 'Catechesis',
+                'description' => 'Foundational theology, scripture, and methodology certification for parish catechists and DREs.',
+                'credit_hours' => 18.00,
+                'validity_months' => 36,
+                'grants_certification_name' => 'Basic Catechist Certificate',
+                'default_location' => 'Diocesan Pastoral Center',
+                'sponsoring_office' => 'Office of Evangelization & Catechesis',
+                'is_active' => true,
+            ],
+        );
+
+        $teacher = FormationProgram::withoutGlobalScopes()->updateOrCreate(
+            ['jurisdiction_id' => self::JURISDICTION_ID, 'code' => 'EDU-201'],
+            [
+                'title' => 'Catholic School Teacher Religion Certification',
+                'type' => FormationProgram::TYPE_CERTIFICATION,
+                'category' => 'Catholic Schools',
+                'description' => 'Continuing formation in Catholic doctrine and pedagogy for elementary and secondary school educators.',
+                'credit_hours' => 24.00,
+                'validity_months' => 60,
+                'grants_certification_name' => 'Catholic School Religion Certificate',
+                'default_location' => 'St. Jude Catholic Academy',
+                'sponsoring_office' => 'Office of Catholic Schools',
+                'is_active' => true,
+            ],
+        );
+
+        $safeEnv = FormationProgram::withoutGlobalScopes()->updateOrCreate(
+            ['jurisdiction_id' => self::JURISDICTION_ID, 'code' => 'SE-100'],
+            [
+                'title' => 'Safe Environment & Pastoral Boundaries Refresher',
+                'type' => FormationProgram::TYPE_CONTINUING_ED,
+                'category' => 'Safe Environment',
+                'description' => 'Required USCCB Charter training renewal for parish and school employees and volunteers.',
+                'credit_hours' => 3.00,
+                'validity_months' => 36,
+                'grants_certification_name' => 'Safe Environment Renewal',
+                'default_location' => 'Diocesan Pastoral Center',
+                'sponsoring_office' => 'Office of Safe Environment',
+                'is_active' => true,
+            ],
+        );
+
+        $catSession = FormationSession::withoutGlobalScopes()->updateOrCreate(
+            ['formation_program_id' => $catechist->id, 'title' => 'Spring 2027 Cohort'],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'start_at' => now()->addDays(21)->setTime(9, 0),
+                'end_at' => now()->addDays(21)->setTime(15, 0),
+                'location' => 'Diocesan Pastoral Center',
+                'instructor' => 'Dr. Elena Morales',
+                'capacity' => 40,
+                'status' => 'scheduled',
+            ],
+        );
+
+        FormationSession::withoutGlobalScopes()->updateOrCreate(
+            ['formation_program_id' => $safeEnv->id, 'title' => 'Winter 2027 Online & In-Person Workshop'],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'start_at' => now()->addDays(12)->setTime(18, 0),
+                'end_at' => now()->addDays(12)->setTime(21, 0),
+                'location' => 'Diocesan Pastoral Center',
+                'instructor' => 'Office of Safe Environment',
+                'capacity' => 75,
+                'status' => 'scheduled',
+            ],
+        );
+
+        $enr1 = FormationEnrollment::withoutGlobalScopes()->updateOrCreate(
+            ['formation_program_id' => $catechist->id, 'contact_id' => self::CONTACT_YOUTH_ID],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'formation_session_id' => $catSession->id,
+                'status' => FormationEnrollment::STATUS_COMPLETED,
+                'enrolled_at' => now()->subMonths(6)->toDateString(),
+                'completed_at' => now()->subMonths(5)->toDateString(),
+                'hours_earned' => 18.00,
+            ],
+        );
+
+        $enr2 = FormationEnrollment::withoutGlobalScopes()->updateOrCreate(
+            ['formation_program_id' => $teacher->id, 'contact_id' => self::CONTACT_PRINCIPAL_ID],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'status' => FormationEnrollment::STATUS_COMPLETED,
+                'enrolled_at' => now()->subYears(2)->toDateString(),
+                'completed_at' => now()->subMonths(20)->toDateString(),
+                'hours_earned' => 24.00,
+            ],
+        );
+
+        $enr3 = FormationEnrollment::withoutGlobalScopes()->updateOrCreate(
+            ['formation_program_id' => $safeEnv->id, 'contact_id' => self::CONTACT_YOUTH_ID],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'status' => FormationEnrollment::STATUS_COMPLETED,
+                'enrolled_at' => now()->subMonths(35)->toDateString(),
+                'completed_at' => now()->subMonths(34)->toDateString(),
+                'hours_earned' => 3.00,
+            ],
+        );
+
+        ContactCertification::withoutGlobalScopes()->updateOrCreate(
+            ['formation_enrollment_id' => $enr1->id],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'contact_id' => self::CONTACT_YOUTH_ID,
+                'formation_program_id' => $catechist->id,
+                'name' => 'Basic Catechist Certificate',
+                'category' => 'Catechesis',
+                'issuing_body' => 'Office of Evangelization & Catechesis',
+                'certificate_number' => 'SJ-CAT-2026-041',
+                'issued_at' => now()->subMonths(5)->toDateString(),
+                'expires_at' => now()->addMonths(31)->toDateString(),
+                'credit_hours' => 18.00,
+                'status' => ContactCertification::STATUS_ACTIVE,
+                'issued_by' => $user->id,
+            ],
+        );
+
+        ContactCertification::withoutGlobalScopes()->updateOrCreate(
+            ['formation_enrollment_id' => $enr2->id],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'contact_id' => self::CONTACT_PRINCIPAL_ID,
+                'formation_program_id' => $teacher->id,
+                'name' => 'Catholic School Religion Certificate',
+                'category' => 'Catholic Schools',
+                'issuing_body' => 'Office of Catholic Schools',
+                'certificate_number' => 'SJ-EDU-2025-019',
+                'issued_at' => now()->subMonths(20)->toDateString(),
+                'expires_at' => now()->addMonths(40)->toDateString(),
+                'credit_hours' => 24.00,
+                'status' => ContactCertification::STATUS_ACTIVE,
+                'issued_by' => $user->id,
+            ],
+        );
+
+        ContactCertification::withoutGlobalScopes()->updateOrCreate(
+            ['formation_enrollment_id' => $enr3->id],
+            [
+                'jurisdiction_id' => self::JURISDICTION_ID,
+                'contact_id' => self::CONTACT_YOUTH_ID,
+                'formation_program_id' => $safeEnv->id,
+                'name' => 'Safe Environment Renewal',
+                'category' => 'Safe Environment',
+                'issuing_body' => 'Office of Safe Environment',
+                'certificate_number' => 'SJ-SE-2024-112',
+                'issued_at' => now()->subMonths(34)->toDateString(),
+                'expires_at' => now()->addDays(45)->toDateString(),
+                'credit_hours' => 3.00,
+                'status' => ContactCertification::STATUS_ACTIVE,
+                'issued_by' => $user->id,
+            ],
+        );
+    }
+
     private function seedCalendarEvents(User $user): void
     {
         $events = [
@@ -642,7 +813,7 @@ class DemoSeeder extends Seeder
         ];
 
         foreach ($events as $event) {
-            CalendarEvent::withoutGlobalScopes()->updateOrCreate(
+            $savedEvent = CalendarEvent::withoutGlobalScopes()->updateOrCreate(
                 [
                     'jurisdiction_id' => self::JURISDICTION_ID,
                     'title' => $event['title'],
@@ -654,6 +825,44 @@ class DemoSeeder extends Seeder
                     'created_by' => $user->id,
                 ],
             );
+
+            if ($event['title'] === 'Presbyteral Council Meeting') {
+                $attendees = [
+                    [
+                        'contact_id' => self::CONTACT_FR_OCONNOR_ID,
+                        'status' => CalendarEventAttendee::STATUS_ATTENDED,
+                        'checked_in_at' => now()->subMinutes(15),
+                        'notes' => 'Chairing session',
+                    ],
+                    [
+                        'contact_id' => self::CONTACT_FR_MENDOZA_ID,
+                        'status' => CalendarEventAttendee::STATUS_RSVP_YES,
+                        'checked_in_at' => null,
+                        'notes' => null,
+                    ],
+                    [
+                        'contact_id' => self::CONTACT_CHANCELLOR_ID,
+                        'status' => CalendarEventAttendee::STATUS_INVITED,
+                        'checked_in_at' => null,
+                        'notes' => 'Recording minutes',
+                    ],
+                ];
+
+                foreach ($attendees as $row) {
+                    CalendarEventAttendee::withoutGlobalScopes()->updateOrCreate(
+                        [
+                            'calendar_event_id' => $savedEvent->id,
+                            'contact_id' => $row['contact_id'],
+                        ],
+                        [
+                            'jurisdiction_id' => self::JURISDICTION_ID,
+                            'status' => $row['status'],
+                            'checked_in_at' => $row['checked_in_at'],
+                            'notes' => $row['notes'],
+                        ],
+                    );
+                }
+            }
         }
     }
 }

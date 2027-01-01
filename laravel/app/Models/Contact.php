@@ -111,6 +111,30 @@ class Contact extends Model
     }
 
     /**
+     * Diocesan course, workshop, and continuing education enrollments
+     */
+    public function formationEnrollments(): HasMany
+    {
+        return $this->hasMany(FormationEnrollment::class);
+    }
+
+    /**
+     * Issued diocesan certifications and credentials
+     */
+    public function certifications(): HasMany
+    {
+        return $this->hasMany(ContactCertification::class);
+    }
+
+    /**
+     * Diocesan calendar event invitations and attendance records
+     */
+    public function eventAttendances(): HasMany
+    {
+        return $this->hasMany(CalendarEventAttendee::class, 'contact_id');
+    }
+
+    /**
      * Check if this contact is clergy
      */
     public function isClergy(): bool

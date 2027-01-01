@@ -134,25 +134,36 @@ class FormSubmissionProcessor
         }
 
         if ($form->entity_type === 'contact' && filled($data['role_definition_id'] ?? null)) {
-            $roleDef = RoleDefinition::query()
-                ->forJurisdiction($form->jurisdiction_id)
-                ->active()
-                ->find($data['role_definition_id']);
+            $roleIds = $this->extractRoleIds($data['role_definition_id']);
+            $roleDefs = empty($roleIds)
+                ? collect()
+                : RoleDefinition::query()
+                    ->forJurisdiction($form->jurisdiction_id)
+                    ->active()
+                    ->whereIn('id', $roleIds)
+                    ->get();
 
-            if ($roleDef) {
+            if ($roleDefs->isNotEmpty()) {
                 $activePositionRoleIds = $existing->activePositions()
                     ->pluck('role_definition_id')
                     ->filter()
                     ->all();
 
-                $alreadyMatches = in_array($roleDef->id, $activePositionRoleIds, true)
-                    || ($existing->role === $roleDef->common_name && empty($activePositionRoleIds));
+                $missingRoleIds = $roleDefs->pluck('id')->diff($activePositionRoleIds)->values();
 
-                if (! $alreadyMatches) {
-                    $currentRole = $existing->activePositions()->with('roleDefinition')->first()?->roleDefinition?->common_name
-                        ?? $existing->role;
+                if ($missingRoleIds->isNotEmpty()) {
+                    $currentRoles = $existing->activePositions()->with('roleDefinition')->get()
+                        ->pluck('roleDefinition.common_name')
+                        ->filter()
+                        ->unique()
+                        ->implode(', ');
+                    $currentRole = $currentRoles !== '' ? $currentRoles : $existing->role;
 
-                    if ($this->createPendingFlag($form->jurisdiction_id, $form->entity_type, $existing->id, $subjectLabel, 'role_definition_id', $currentRole, $roleDef->id, $evidence)) {
+                    $suggestedRoleValue = $roleDefs->count() === 1
+                        ? $roleDefs->first()->id
+                        : json_encode($roleDefs->pluck('id')->values()->all());
+
+                    if ($this->createPendingFlag($form->jurisdiction_id, $form->entity_type, $existing->id, $subjectLabel, 'role_definition_id', $currentRole, $suggestedRoleValue, $evidence)) {
                         $createdFlags++;
                     }
                 }
@@ -236,15 +247,19 @@ class FormSubmissionProcessor
             }
         }
 
-        $roleDef = null;
+        $roleDefs = collect();
         if (filled($data['role_definition_id'] ?? null)) {
-            $roleDef = RoleDefinition::query()
-                ->forJurisdiction($form->jurisdiction_id)
-                ->active()
-                ->find($data['role_definition_id']);
+            $roleIds = $this->extractRoleIds($data['role_definition_id']);
+            if (! empty($roleIds)) {
+                $roleDefs = RoleDefinition::query()
+                    ->forJurisdiction($form->jurisdiction_id)
+                    ->active()
+                    ->whereIn('id', $roleIds)
+                    ->get();
 
-            if ($roleDef) {
-                $contact->role = $roleDef->common_name;
+                if ($roleDefs->isNotEmpty()) {
+                    $contact->role = Str::limit($roleDefs->pluck('common_name')->unique()->implode(', '), 255, '');
+                }
             }
         }
 
@@ -262,7 +277,7 @@ class FormSubmissionProcessor
 
         $contact->save();
 
-        if ($roleDef && $contact->organization_id) {
+        foreach ($roleDefs as $roleDef) {
             ContactPosition::firstOrCreate(
                 [
                     'contact_id' => $contact->id,
@@ -431,11 +446,19 @@ class FormSubmissionProcessor
                 ->value('name') ?? $value;
         }
 
-        if ($key === 'role_definition_id' && is_string($value)) {
-            return RoleDefinition::query()
-                ->forJurisdiction($jurisdictionId)
-                ->where('id', $value)
-                ->value('common_name') ?? $value;
+        if ($key === 'role_definition_id') {
+            $roleIds = $this->extractRoleIds($value);
+            if (! empty($roleIds)) {
+                $names = RoleDefinition::query()
+                    ->forJurisdiction($jurisdictionId)
+                    ->whereIn('id', $roleIds)
+                    ->pluck('common_name')
+                    ->unique()
+                    ->values()
+                    ->all();
+
+                return ! empty($names) ? implode(', ', $names) : (is_array($value) ? implode(', ', $value) : (string) $value);
+            }
         }
 
         if (is_array($value)) {
@@ -447,6 +470,22 @@ class FormSubmissionProcessor
         }
 
         return (string) $value;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function extractRoleIds(mixed $raw): array
+    {
+        if (is_array($raw)) {
+            return array_values(array_unique(array_filter($raw, fn ($id) => is_string($id) && Str::isUuid($id))));
+        }
+
+        if (is_string($raw) && Str::isUuid($raw)) {
+            return [$raw];
+        }
+
+        return [];
     }
 
     private function stringifyValue(mixed $value): ?string

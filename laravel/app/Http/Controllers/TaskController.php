@@ -27,28 +27,28 @@ class TaskController extends Controller
 
         $baseQuery = fn () => Activity::query()->where('type', Activity::TYPE_TASK);
 
+        $now = now()->toDateTimeString();
+        $weekStart = now()->startOfDay()->toDateTimeString();
+        $weekEnd = now()->addDays(7)->endOfDay()->toDateTimeString();
+
+        $aggregates = Activity::query()
+            ->where('type', Activity::TYPE_TASK)
+            ->selectRaw(
+                'SUM(CASE WHEN completed_at IS NULL THEN 1 ELSE 0 END) as all_open, '.
+                'SUM(CASE WHEN completed_at IS NULL AND (assigned_to = ? OR (assigned_to IS NULL AND created_by = ?)) THEN 1 ELSE 0 END) as my_open, '.
+                'SUM(CASE WHEN completed_at IS NULL AND due_at IS NOT NULL AND due_at < ? THEN 1 ELSE 0 END) as overdue, '.
+                'SUM(CASE WHEN completed_at IS NULL AND due_at IS NOT NULL AND due_at >= ? AND due_at <= ? THEN 1 ELSE 0 END) as due_this_week, '.
+                'SUM(CASE WHEN completed_at IS NOT NULL THEN 1 ELSE 0 END) as completed',
+                [$user->id, $user->id, $now, $weekStart, $weekEnd],
+            )
+            ->first();
+
         $counts = [
-            'all_open' => $baseQuery()->whereNull('completed_at')->count(),
-            'my_open' => $baseQuery()
-                ->whereNull('completed_at')
-                ->where(function ($q) use ($user) {
-                    $q->where('assigned_to', $user->id)
-                        ->orWhere(function ($sub) use ($user) {
-                            $sub->whereNull('assigned_to')->where('created_by', $user->id);
-                        });
-                })
-                ->count(),
-            'overdue' => $baseQuery()
-                ->whereNull('completed_at')
-                ->whereNotNull('due_at')
-                ->where('due_at', '<', now())
-                ->count(),
-            'due_this_week' => $baseQuery()
-                ->whereNull('completed_at')
-                ->whereNotNull('due_at')
-                ->whereBetween('due_at', [now()->startOfDay(), now()->addDays(7)->endOfDay()])
-                ->count(),
-            'completed' => $baseQuery()->whereNotNull('completed_at')->count(),
+            'all_open' => (int) ($aggregates->all_open ?? 0),
+            'my_open' => (int) ($aggregates->my_open ?? 0),
+            'overdue' => (int) ($aggregates->overdue ?? 0),
+            'due_this_week' => (int) ($aggregates->due_this_week ?? 0),
+            'completed' => (int) ($aggregates->completed ?? 0),
         ];
 
         $query = $baseQuery()->with(['subject', 'creator:id,name', 'assignee:id,name']);

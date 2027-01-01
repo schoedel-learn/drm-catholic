@@ -95,7 +95,7 @@ onBeforeUnmount(() => document.removeEventListener('click', handleClickOutside))
                     @input="onSearchInput"
                     type="search"
                     :placeholder="searchPlaceholder"
-                    class="block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white py-2 pr-9 pl-10 text-sm font-normal text-slate-900 placeholder-slate-500 shadow-sm transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none"
+                    class="block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white py-2 pr-9 pl-10 text-sm font-normal text-slate-900 placeholder-slate-500 shadow-sm transition focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
                 />
                 <button
                     v-if="modelValue"

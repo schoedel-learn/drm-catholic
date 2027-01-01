@@ -725,10 +725,89 @@ class PublicFormSubmissionTest extends TestCase
 
         $csv = $response->streamedContent();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
-        $this->assertStringContainsString('"First Name","Phone Number","Parish / Organization","Canonical Role / Position"', $csv);
+        $this->assertStringContainsString('"First Name","Phone Number","Parish / Organization","Canonical Roles / Ministries"', $csv);
         $this->assertStringContainsString("'=SUM(1+1)", $csv);
         $this->assertStringContainsString('"+1 555-0100"', $csv);
         $this->assertStringContainsString('"St. Luke Parish"', $csv);
         $this->assertStringContainsString('"St. Luke Parish",Pastor', $csv);
+    }
+
+    public function test_multi_select_roles_on_contacts_and_public_forms(): void
+    {
+        $this->seed(RoleDefinitionSeeder::class);
+        [$admin, $diocese] = $this->createTenantUser();
+
+        $catechist = RoleDefinition::system()->where('slug', 'parish_catechist')->firstOrFail();
+        $lector = RoleDefinition::system()->where('slug', 'parish_lector')->firstOrFail();
+        $acolyte = RoleDefinition::system()->where('slug', 'parish_acolyte')->firstOrFail();
+        $lem = RoleDefinition::system()->where('slug', 'diocesan_lay_ecclesial_minister')->firstOrFail();
+
+        // 1. Create unaffiliated Contact (null organization_id) with multiple roles
+        $this->actingAs($admin)->post(route('contacts.store'), [
+            'first_name' => 'Grace',
+            'last_name' => 'Kim',
+            'email' => 'grace@example.com',
+            'role_definition_ids' => [$catechist->id, $lem->id],
+        ])->assertRedirect(route('contacts.index'));
+
+        $grace = Contact::withoutGlobalScopes()->where('email', 'grace@example.com')->firstOrFail();
+        $this->assertNull($grace->organization_id);
+        $this->assertSame(2, $grace->activePositions()->count());
+        $this->assertStringContainsString('Catechist', $grace->role);
+        $this->assertStringContainsString('Lay Ecclesial Minister', $grace->role);
+
+        // Filter Contacts by role_definition_id
+        $this->actingAs($admin)
+            ->get(route('contacts.index', ['role_definition_id' => $catechist->id]))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('contacts.data', 1)
+                ->where('contacts.data.0.email', 'grace@example.com'));
+
+        // Update Contact roles: remove Catechist, add Lector & Acolyte
+        $this->actingAs($admin)->put(route('contacts.update', $grace), [
+            'first_name' => 'Grace',
+            'last_name' => 'Kim',
+            'email' => 'grace@example.com',
+            'role' => '',
+            'role_definition_ids' => [$lector->id, $acolyte->id],
+        ])->assertRedirect(route('contacts.show', $grace));
+
+        $grace->refresh();
+        $roleSlugs = $grace->activePositions()->with('roleDefinition')->get()
+            ->pluck('roleDefinition.slug')->sort()->values()->all();
+        $this->assertSame(['parish_acolyte', 'parish_lector'], $roleSlugs);
+
+        // 2. Public form with multi-select role array (auto-apply) + CSV export
+        $form = Form::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $diocese->id,
+            'name' => 'Ministry Multi-Role Intake',
+            'entity_type' => 'contact',
+            'fields' => ['role_definition_id'],
+            'token' => 'multi-role-intake-token',
+            'is_active' => true,
+        ]);
+
+        $this->post(route('public-form.submit', $form->token), [
+            'submitter_email' => 'multi@example.com',
+            'submitter_name' => 'Luke Rivera',
+            'data' => [
+                'role_definition_id' => [$catechist->id, $lector->id, $acolyte->id],
+            ],
+        ])->assertOk();
+
+        $luke = Contact::withoutGlobalScopes()->where('email', 'multi@example.com')->firstOrFail();
+        $this->assertSame(3, $luke->activePositions()->count());
+        $this->assertStringContainsString('Catechist', $luke->role);
+        $this->assertStringContainsString('Lector', $luke->role);
+        $this->assertStringContainsString('Acolyte', $luke->role);
+
+        $csv = $this->actingAs($admin)
+            ->get(route('form-builder.export', $form))
+            ->assertOk()
+            ->streamedContent();
+        $this->assertStringContainsString('Catechist', $csv);
+        $this->assertStringContainsString('Lector', $csv);
+        $this->assertStringContainsString('Acolyte', $csv);
     }
 }

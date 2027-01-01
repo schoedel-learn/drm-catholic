@@ -23,7 +23,7 @@ class VerificationFlagController extends Controller
         'website' => 'Website URL',
         'address' => 'Address',
         'organization_id' => 'Parish / Organization',
-        'role_definition_id' => 'Canonical Role / Position',
+        'role_definition_id' => 'Canonical Roles / Ministries',
     ];
 
     public function index(Request $request): Response
@@ -81,11 +81,23 @@ class VerificationFlagController extends Controller
                 }
             }
             if ($flag->field_name === 'role_definition_id') {
-                if (Str::isUuid((string) $flag->current_value)) {
-                    $roleIds[] = $flag->current_value;
-                }
-                if (Str::isUuid((string) $flag->suggested_value)) {
-                    $roleIds[] = $flag->suggested_value;
+                foreach ([$flag->current_value, $flag->suggested_value] as $raw) {
+                    if (! is_string($raw)) {
+                        continue;
+                    }
+                    $trimmed = trim($raw);
+                    if (str_starts_with($trimmed, '[')) {
+                        $decoded = json_decode($trimmed, true);
+                        if (is_array($decoded)) {
+                            foreach ($decoded as $rid) {
+                                if (is_string($rid) && Str::isUuid($rid)) {
+                                    $roleIds[] = $rid;
+                                }
+                            }
+                        }
+                    } elseif (Str::isUuid($trimmed)) {
+                        $roleIds[] = $trimmed;
+                    }
                 }
             }
         }
@@ -123,8 +135,20 @@ class VerificationFlagController extends Controller
                 if ($flag->field_name === 'organization_id' && isset($orgNames[$val])) {
                     return $orgNames[$val];
                 }
-                if ($flag->field_name === 'role_definition_id' && isset($roleNames[$val])) {
-                    return $roleNames[$val];
+                if ($flag->field_name === 'role_definition_id') {
+                    $trimmed = trim($val);
+                    if (str_starts_with($trimmed, '[')) {
+                        $decoded = json_decode($trimmed, true);
+                        if (is_array($decoded)) {
+                            return collect($decoded)
+                                ->map(fn ($id) => $roleNames[$id] ?? $id)
+                                ->unique()
+                                ->implode(', ');
+                        }
+                    }
+                    if (isset($roleNames[$val])) {
+                        return $roleNames[$val];
+                    }
                 }
                 if ($val === 'true') {
                     return 'Yes';

@@ -21,6 +21,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    roleDefinitions: {
+        type: Array,
+        default: () => [],
+    },
     savedViews: {
         type: Array,
         default: () => [],
@@ -34,6 +38,8 @@ const props = defineProps({
 const search = ref(typeof props.filters?.search === 'string' ? props.filters.search : '');
 const organizationId = ref(props.filters?.organization_id ? String(props.filters.organization_id) : '');
 const groupId = ref(props.filters?.group_id ? String(props.filters.group_id) : '');
+const roleDefinitionId = ref(props.filters?.role_definition_id ? String(props.filters.role_definition_id) : '');
+const certificationStatus = ref(typeof props.filters?.certification_status === 'string' ? props.filters.certification_status : '');
 const type = ref(typeof props.filters?.type === 'string' ? props.filters.type : '');
 const hasContact = ref(typeof props.filters?.has_contact === 'string' ? props.filters.has_contact : '');
 const sort = ref(typeof props.filters?.sort === 'string' ? props.filters.sort : 'name_asc');
@@ -60,10 +66,18 @@ const hasContactLabels = {
     both: 'Email & Phone',
 };
 
+const certificationStatusLabels = {
+    active: 'Active Certification',
+    expiring_soon: 'Expiring Soon (60d)',
+    expired: 'Expired Certification',
+};
+
 const currentFilters = computed(() => ({
     search: search.value || undefined,
     organization_id: organizationId.value || undefined,
     group_id: groupId.value || undefined,
+    role_definition_id: roleDefinitionId.value || undefined,
+    certification_status: certificationStatus.value || undefined,
     type: type.value || undefined,
     has_contact: hasContact.value || undefined,
     sort: sort.value && sort.value !== 'name_asc' ? sort.value : undefined,
@@ -178,6 +192,17 @@ const activeChips = computed(() => {
         const g = props.groups.find((x) => String(x.id) === groupId.value);
         chips.push({ key: 'group_id', label: 'Group', value: g?.name || groupId.value });
     }
+    if (roleDefinitionId.value) {
+        const r = props.roleDefinitions.find((x) => String(x.id) === roleDefinitionId.value);
+        chips.push({ key: 'role_definition_id', label: 'Role', value: r?.common_name || roleDefinitionId.value });
+    }
+    if (certificationStatus.value) {
+        chips.push({
+            key: 'certification_status',
+            label: 'Certification',
+            value: certificationStatusLabels[certificationStatus.value] || certificationStatus.value,
+        });
+    }
     if (type.value) {
         chips.push({ key: 'type', label: 'Type', value: type.value === 'clergy' ? 'Clergy' : 'Laity' });
     }
@@ -195,19 +220,23 @@ const applySavedView = (filters) => {
     search.value = filters.search || '';
     organizationId.value = filters.organization_id ? String(filters.organization_id) : '';
     groupId.value = filters.group_id ? String(filters.group_id) : '';
+    roleDefinitionId.value = filters.role_definition_id ? String(filters.role_definition_id) : '';
+    certificationStatus.value = filters.certification_status || '';
     type.value = filters.type || '';
     hasContact.value = filters.has_contact || '';
     sort.value = filters.sort || 'name_asc';
 };
 
 watch(
-    [search, organizationId, groupId, type, hasContact, sort],
+    [search, organizationId, groupId, roleDefinitionId, certificationStatus, type, hasContact, sort],
     debounce(() => applyFilters(), 250),
 );
 
 const removeFilter = (key) => {
     if (key === 'organization_id') organizationId.value = '';
     if (key === 'group_id') groupId.value = '';
+    if (key === 'role_definition_id') roleDefinitionId.value = '';
+    if (key === 'certification_status') certificationStatus.value = '';
     if (key === 'type') type.value = '';
     if (key === 'has_contact') hasContact.value = '';
 };
@@ -216,6 +245,8 @@ const clearAll = () => {
     search.value = '';
     organizationId.value = '';
     groupId.value = '';
+    roleDefinitionId.value = '';
+    certificationStatus.value = '';
     type.value = '';
     hasContact.value = '';
     sort.value = 'name_asc';
@@ -329,6 +360,34 @@ const deleteContact = (id) => {
                                     <option v-for="g in groups" :key="g.id" :value="String(g.id)">
                                         {{ g.name }}
                                     </option>
+                                </select>
+                            </div>
+                            <div v-if="roleDefinitions.length">
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">
+                                    Role / Ministry
+                                </label>
+                                <select
+                                    v-model="roleDefinitionId"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All Roles</option>
+                                    <option v-for="r in roleDefinitions" :key="r.id" :value="String(r.id)">
+                                        {{ r.common_name }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">
+                                    Certification Status
+                                </label>
+                                <select
+                                    v-model="certificationStatus"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All</option>
+                                    <option value="active">Active Certification</option>
+                                    <option value="expiring_soon">Expiring Soon (60d)</option>
+                                    <option value="expired">Expired</option>
                                 </select>
                             </div>
                         </template>

@@ -5,12 +5,17 @@ import FormSection from '@/Components/FormSection.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import RoleMultiSelect from '@/Components/RoleMultiSelect.vue';
 import TextInput from '@/Components/TextInput.vue';
 import ActionMessage from '@/Components/ActionMessage.vue';
 
 defineProps({
     customFields: Array,
     organizations: {
+        type: Array,
+        default: () => [],
+    },
+    roleDefinitions: {
         type: Array,
         default: () => [],
     },
@@ -25,6 +30,7 @@ const form = useForm({
     secondary_phone: '',
     title: '',
     role: '',
+    role_definition_ids: [],
     organization_id: '',
     notes: '',
     custom_data: {},
@@ -88,9 +94,28 @@ const submit = () => {
 
                         <!-- Role -->
                         <div class="col-span-6 sm:col-span-3">
-                            <InputLabel for="role" value="Role" />
-                            <TextInput id="role" v-model="form.role" type="text" class="mt-1 block w-full" />
+                            <InputLabel for="role" value="Display Title / Role Summary" />
+                            <TextInput
+                                id="role"
+                                v-model="form.role"
+                                type="text"
+                                placeholder="Auto-filled from selected roles if blank"
+                                class="mt-1 block w-full"
+                            />
                             <InputError :message="form.errors.role" class="mt-2" />
+                        </div>
+
+                        <!-- Canonical Roles Multi-Select -->
+                        <div class="col-span-6">
+                            <InputLabel value="Canonical Roles / Ministries (Multi-Select)" />
+                            <p class="mt-0.5 mb-1.5 text-xs text-slate-600">
+                                Select all roles that apply (e.g., Catechist, Lector, Acolyte, Lay Ecclesial Minister).
+                            </p>
+                            <RoleMultiSelect
+                                v-model="form.role_definition_ids"
+                                :roles="roleDefinitions"
+                            />
+                            <InputError :message="form.errors.role_definition_ids" class="mt-2" />
                         </div>
 
                         <!-- Email -->

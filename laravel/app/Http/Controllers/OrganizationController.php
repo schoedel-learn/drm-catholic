@@ -7,6 +7,7 @@ use App\Models\EntityType;
 use App\Models\Group;
 use App\Models\Organization;
 use App\Models\SavedView;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -56,29 +57,23 @@ class OrganizationController extends Controller
         $organizations = $this->filteredQuery($request)->get();
         $filename = 'organizations-'.now()->format('Y-m-d').'.csv';
 
-        return response()->streamDownload(function () use ($organizations) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Name', 'Entity Type', 'Email', 'Phone', 'Website', 'Street', 'City', 'State', 'ZIP']);
-
-            foreach ($organizations as $org) {
-                fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [
-                    $org->name ?? '',
-                    $org->entityType?->name ?? '',
-                    $org->email ?? '',
-                    $org->phone ?? '',
-                    $org->website ?? '',
-                    $org->address['street'] ?? '',
-                    $org->address['city'] ?? '',
-                    $org->address['state'] ?? '',
-                    $org->address['zip'] ?? '',
-                ]));
-            }
-
-            fclose($out);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
+        $rows = $organizations->map(fn (Organization $org) => [
+            $org->name ?? '',
+            $org->entityType?->name ?? '',
+            $org->email ?? '',
+            $org->phone ?? '',
+            $org->website ?? '',
+            $org->address['street'] ?? '',
+            $org->address['city'] ?? '',
+            $org->address['state'] ?? '',
+            $org->address['zip'] ?? '',
         ]);
+
+        return CsvExport::stream(
+            $filename,
+            ['Name', 'Entity Type', 'Email', 'Phone', 'Website', 'Street', 'City', 'State', 'ZIP'],
+            $rows,
+        );
     }
 
     private function filteredQuery(Request $request)
@@ -120,25 +115,6 @@ class OrganizationController extends Controller
         };
 
         return $query;
-    }
-
-    private function sanitizeCsvCell(mixed $value): string
-    {
-        $str = (string) $value;
-        if ($str === '') {
-            return '';
-        }
-
-        $first = $str[0];
-        if (in_array($first, ['=', '@', "\t", "\r"], true)) {
-            return "'{$str}";
-        }
-
-        if (in_array($first, ['+', '-'], true) && ! preg_match('/^[\+\-]\d[\d\s\-\(\)\.]+$/', $str)) {
-            return "'{$str}";
-        }
-
-        return $str;
     }
 
     /**

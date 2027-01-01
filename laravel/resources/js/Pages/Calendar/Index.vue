@@ -2,11 +2,12 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import axios from 'axios';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 
-defineProps({
+const props = defineProps({
     todayEvent: {
         type: Object,
         default: null,
@@ -22,6 +23,14 @@ defineProps({
     categoryColors: {
         type: Object,
         default: () => ({}),
+    },
+    groups: {
+        type: Array,
+        default: () => [],
+    },
+    organizations: {
+        type: Array,
+        default: () => [],
     },
     userPermissions: {
         type: Object,
@@ -43,6 +52,7 @@ const selectedDayDetail = ref(null);
 
 const showEventModal = ref(false);
 const editingEventId = ref(null);
+const modalTab = ref('details'); // 'details' | 'attendance'
 const savingEvent = ref(false);
 const eventFormError = ref('');
 const eventForm = ref({
@@ -54,6 +64,17 @@ const eventForm = ref({
     location: '',
     description: '',
 });
+
+const attendees = ref([]);
+const attendeeCounts = ref({ total: 0, attended: 0, rsvp_yes: 0, invited: 0, absent: 0 });
+const loadingAttendees = ref(false);
+const attendanceError = ref('');
+const savingAttendance = ref(false);
+const addAttendeeMode = ref('person'); // 'person' | 'group' | 'organization'
+const addAttendeeContactId = ref('');
+const addAttendeeGroupId = ref('');
+const addAttendeeOrgId = ref('');
+const addAttendeeStatus = ref('invited');
 
 const monthLabel = computed(() => {
     return new Date(currentYear.value, currentMonth.value, 1).toLocaleDateString(undefined, {
@@ -157,7 +178,10 @@ const goToday = () => {
 
 const openCreateModal = (dateIso = null) => {
     editingEventId.value = null;
+    modalTab.value = 'details';
     eventFormError.value = '';
+    attendees.value = [];
+    attendeeCounts.value = { total: 0, attended: 0, rsvp_yes: 0, invited: 0, absent: 0 };
     eventForm.value = {
         title: '',
         start_at: dateIso || monthStartIso.value,
@@ -170,9 +194,43 @@ const openCreateModal = (dateIso = null) => {
     showEventModal.value = true;
 };
 
-const openEditModal = (event) => {
+const fetchAttendees = async (eventId) => {
+    loadingAttendees.value = true;
+    attendanceError.value = '';
+    try {
+        const res = await axios.get(`/api/calendar/events/${eventId}/attendees`);
+        attendees.value = res.data?.attendees || [];
+        attendeeCounts.value = res.data?.counts || { total: 0, attended: 0, rsvp_yes: 0, invited: 0, absent: 0 };
+    } catch (error) {
+        attendanceError.value = error.response?.data?.message || 'Unable to load attendance roster.';
+    } finally {
+        loadingAttendees.value = false;
+    }
+};
+
+const syncEventCountLocally = (eventId, counts) => {
+    diocesanEvents.value = diocesanEvents.value.map((ev) =>
+        ev.id === eventId
+            ? {
+                  ...ev,
+                  extendedProps: {
+                      ...ev.extendedProps,
+                      attendees_count: counts.total,
+                      attended_count: counts.attended,
+                  },
+              }
+            : ev,
+    );
+};
+
+const openEditModal = (event, initialTab = null) => {
     editingEventId.value = event.id;
+    modalTab.value = initialTab || (props.userPermissions.canUpdate ? 'details' : 'attendance');
     eventFormError.value = '';
+    attendanceError.value = '';
+    addAttendeeContactId.value = '';
+    addAttendeeGroupId.value = '';
+    addAttendeeOrgId.value = '';
     eventForm.value = {
         title: event.title,
         start_at: event.start?.slice(0, 10) || monthStartIso.value,
@@ -183,6 +241,98 @@ const openEditModal = (event) => {
         description: event.extendedProps?.description || '',
     };
     showEventModal.value = true;
+    fetchAttendees(event.id);
+};
+
+const addAttendees = async () => {
+    if (!editingEventId.value) return;
+    const payload = { status: addAttendeeStatus.value };
+    if (addAttendeeMode.value === 'person') {
+        if (!addAttendeeContactId.value) return;
+        payload.contact_ids = [addAttendeeContactId.value];
+    } else if (addAttendeeMode.value === 'group') {
+        if (!addAttendeeGroupId.value) return;
+        payload.group_id = addAttendeeGroupId.value;
+    } else {
+        if (!addAttendeeOrgId.value) return;
+        payload.organization_id = addAttendeeOrgId.value;
+    }
+
+    savingAttendance.value = true;
+    attendanceError.value = '';
+    try {
+        const res = await axios.post(`/api/calendar/events/${editingEventId.value}/attendees`, payload);
+        attendees.value = res.data?.attendees || [];
+        attendeeCounts.value = res.data?.counts || attendeeCounts.value;
+        syncEventCountLocally(editingEventId.value, attendeeCounts.value);
+        addAttendeeContactId.value = '';
+        addAttendeeGroupId.value = '';
+        addAttendeeOrgId.value = '';
+    } catch (error) {
+        attendanceError.value = error.response?.data?.message || 'Unable to add attendees.';
+    } finally {
+        savingAttendance.value = false;
+    }
+};
+
+const updateAttendeeStatus = async (attendee, status) => {
+    if (!editingEventId.value) return;
+    attendanceError.value = '';
+    try {
+        const res = await axios.patch(`/api/calendar/events/${editingEventId.value}/attendees/${attendee.id}`, {
+            status,
+        });
+        attendees.value = res.data?.attendees || [];
+        attendeeCounts.value = res.data?.counts || attendeeCounts.value;
+        syncEventCountLocally(editingEventId.value, attendeeCounts.value);
+    } catch (error) {
+        attendanceError.value = error.response?.data?.message || 'Unable to update attendance status.';
+    }
+};
+
+const toggleCheckIn = (attendee) => {
+    const nextStatus = attendee.status === 'attended' ? 'invited' : 'attended';
+    updateAttendeeStatus(attendee, nextStatus);
+};
+
+const markAllAttended = async () => {
+    if (!editingEventId.value || !attendees.value.length) return;
+    savingAttendance.value = true;
+    attendanceError.value = '';
+    try {
+        const res = await axios.post(`/api/calendar/events/${editingEventId.value}/attendees/bulk-checkin`, {
+            status: 'attended',
+        });
+        attendees.value = res.data?.attendees || [];
+        attendeeCounts.value = res.data?.counts || attendeeCounts.value;
+        syncEventCountLocally(editingEventId.value, attendeeCounts.value);
+    } catch (error) {
+        attendanceError.value = error.response?.data?.message || 'Unable to mark all attended.';
+    } finally {
+        savingAttendance.value = false;
+    }
+};
+
+const removeAttendee = async (attendee) => {
+    if (!editingEventId.value) return;
+    try {
+        const res = await axios.delete(`/api/calendar/events/${editingEventId.value}/attendees/${attendee.id}`);
+        attendees.value = res.data?.attendees || [];
+        attendeeCounts.value = res.data?.counts || attendeeCounts.value;
+        syncEventCountLocally(editingEventId.value, attendeeCounts.value);
+    } catch (error) {
+        attendanceError.value = error.response?.data?.message || 'Unable to remove attendee.';
+    }
+};
+
+const attendeeBadgeClass = (status) => {
+    const map = {
+        attended: 'bg-emerald-100 text-emerald-800',
+        rsvp_yes: 'bg-indigo-100 text-indigo-800',
+        invited: 'bg-slate-100 text-slate-700',
+        absent: 'bg-rose-100 text-rose-800',
+    };
+    return map[status] || 'bg-slate-100 text-slate-700';
 };
 
 const saveEvent = async () => {
@@ -488,11 +638,7 @@ onMounted(fetchCalendarData);
                                                     v-for="ev in cell.events"
                                                     :key="ev.id"
                                                     type="button"
-                                                    @click="
-                                                        userPermissions.canUpdate
-                                                            ? openEditModal(ev)
-                                                            : (selectedDayDetail = cell)
-                                                    "
+                                                    @click="openEditModal(ev)"
                                                     class="block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium text-white"
                                                     :style="{ backgroundColor: ev.backgroundColor || '#4F46E5' }"
                                                 >
@@ -528,17 +674,32 @@ onMounted(fetchCalendarData);
                                                         <span v-if="ev.extendedProps?.location">
                                                             · {{ ev.extendedProps.location }}
                                                         </span>
+                                                        <span
+                                                            v-if="ev.extendedProps?.attendees_count > 0"
+                                                            class="ml-1.5 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
+                                                        >
+                                                            {{ ev.extendedProps.attended_count || 0 }}/{{ ev.extendedProps.attendees_count }} attended
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
-                                            <button
-                                                v-if="userPermissions.canUpdate"
-                                                type="button"
-                                                @click="openEditModal(ev)"
-                                                class="text-xs font-medium text-indigo-700 hover:underline"
-                                            >
-                                                Edit
-                                            </button>
+                                            <div class="flex shrink-0 items-center gap-3">
+                                                <button
+                                                    type="button"
+                                                    @click="openEditModal(ev, 'attendance')"
+                                                    class="text-xs font-medium text-emerald-700 hover:underline"
+                                                >
+                                                    Roster
+                                                </button>
+                                                <button
+                                                    v-if="userPermissions.canUpdate"
+                                                    type="button"
+                                                    @click="openEditModal(ev, 'details')"
+                                                    class="text-xs font-medium text-indigo-700 hover:underline"
+                                                >
+                                                    Edit
+                                                </button>
+                                            </div>
                                         </li>
                                     </ul>
                                     <p v-else class="text-sm text-slate-600">No diocesan events in {{ monthLabel }}.</p>
@@ -626,19 +787,34 @@ onMounted(fetchCalendarData);
                                             <span v-if="ev.extendedProps?.location">
                                                 · {{ ev.extendedProps.location }}</span
                                             >
+                                            <span
+                                                v-if="ev.extendedProps?.attendees_count > 0"
+                                                class="ml-1.5 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
+                                            >
+                                                {{ ev.extendedProps.attended_count || 0 }}/{{ ev.extendedProps.attendees_count }} attended
+                                            </span>
                                         </div>
                                         <p v-if="ev.extendedProps?.description" class="mt-1 text-xs text-slate-700">
                                             {{ ev.extendedProps.description }}
                                         </p>
                                     </div>
-                                    <button
-                                        v-if="userPermissions.canUpdate"
-                                        type="button"
-                                        @click="openEditModal(ev)"
-                                        class="text-xs font-medium text-indigo-700 hover:underline"
-                                    >
-                                        Edit
-                                    </button>
+                                    <div class="flex shrink-0 items-center gap-3">
+                                        <button
+                                            type="button"
+                                            @click="openEditModal(ev, 'attendance')"
+                                            class="text-xs font-medium text-emerald-700 hover:underline"
+                                        >
+                                            Attendance
+                                        </button>
+                                        <button
+                                            v-if="userPermissions.canUpdate"
+                                            type="button"
+                                            @click="openEditModal(ev, 'details')"
+                                            class="text-xs font-medium text-indigo-700 hover:underline"
+                                        >
+                                            Edit
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -647,97 +823,317 @@ onMounted(fetchCalendarData);
             </div>
         </div>
 
-        <!-- Event Create / Edit Modal -->
+        <!-- Event Create / Edit & Attendance Modal -->
         <div v-if="showEventModal" class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 p-4">
-            <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-                <h3 class="mb-4 text-lg font-semibold text-slate-900">
-                    {{ editingEventId ? 'Edit Event' : 'Add Calendar Event' }}
-                </h3>
-                <div v-if="eventFormError" class="mb-3 rounded bg-red-50 p-2 text-xs text-red-700">
-                    {{ eventFormError }}
-                </div>
-                <form @submit.prevent="saveEvent" class="space-y-4">
+            <div
+                :class="[
+                    'max-h-[90vh] w-full overflow-y-auto rounded-xl bg-white p-6 shadow-xl',
+                    editingEventId ? 'max-w-2xl' : 'max-w-md',
+                ]"
+            >
+                <div class="mb-4 flex items-start justify-between gap-3">
                     <div>
-                        <InputLabel for="ev_title" value="Title *" />
-                        <TextInput
-                            id="ev_title"
-                            v-model="eventForm.title"
-                            type="text"
-                            class="mt-1 block w-full"
-                            required
-                        />
+                        <h3 class="text-lg font-semibold text-slate-900">
+                            {{ editingEventId ? eventForm.title : 'Add Calendar Event' }}
+                        </h3>
+                        <p v-if="editingEventId" class="mt-0.5 text-xs text-slate-500">
+                            {{ eventForm.start_at }}
+                            <span v-if="eventForm.location"> · {{ eventForm.location }}</span>
+                        </p>
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <button
+                        type="button"
+                        @click="showEventModal = false"
+                        aria-label="Close modal"
+                        class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    >
+                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Tab Switcher when editing an existing event -->
+                <div v-if="editingEventId" class="mb-5 flex gap-2 border-b border-slate-200 pb-3">
+                    <button
+                        type="button"
+                        @click="modalTab = 'details'"
+                        :class="[
+                            'rounded-lg px-3.5 py-2 text-xs font-semibold transition',
+                            modalTab === 'details'
+                                ? 'bg-indigo-700 text-white'
+                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+                        ]"
+                    >
+                        Event Details
+                    </button>
+                    <button
+                        type="button"
+                        @click="modalTab = 'attendance'"
+                        :class="[
+                            'rounded-lg px-3.5 py-2 text-xs font-semibold transition',
+                            modalTab === 'attendance'
+                                ? 'bg-indigo-700 text-white'
+                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+                        ]"
+                    >
+                        Attendance Roster ({{ attendeeCounts.attended }}/{{ attendeeCounts.total }})
+                    </button>
+                </div>
+
+                <!-- Details Tab -->
+                <div v-show="!editingEventId || modalTab === 'details'">
+                    <div v-if="eventFormError" class="mb-3 rounded bg-red-50 p-2 text-xs text-red-700">
+                        {{ eventFormError }}
+                    </div>
+                    <form v-if="!editingEventId || userPermissions.canUpdate" @submit.prevent="saveEvent" class="space-y-4">
                         <div>
-                            <InputLabel for="ev_start" value="Start Date *" />
+                            <InputLabel for="ev_title" value="Title *" />
                             <TextInput
-                                id="ev_start"
-                                v-model="eventForm.start_at"
-                                type="date"
+                                id="ev_title"
+                                v-model="eventForm.title"
+                                type="text"
                                 class="mt-1 block w-full"
                                 required
                             />
                         </div>
-                        <div>
-                            <InputLabel for="ev_end" value="End Date" />
-                            <TextInput id="ev_end" v-model="eventForm.end_at" type="date" class="mt-1 block w-full" />
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div>
+                                <InputLabel for="ev_start" value="Start Date *" />
+                                <TextInput
+                                    id="ev_start"
+                                    v-model="eventForm.start_at"
+                                    type="date"
+                                    class="mt-1 block w-full"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <InputLabel for="ev_end" value="End Date" />
+                                <TextInput id="ev_end" v-model="eventForm.end_at" type="date" class="mt-1 block w-full" />
+                            </div>
                         </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div>
+                                <InputLabel for="ev_category" value="Category" />
+                                <select
+                                    id="ev_category"
+                                    v-model="eventForm.category"
+                                    class="mt-1 block w-full rounded-md border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option v-for="cat in categories" :key="cat" :value="cat" class="capitalize">
+                                        {{ cat }}
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <InputLabel for="ev_location" value="Location" />
+                                <TextInput
+                                    id="ev_location"
+                                    v-model="eventForm.location"
+                                    type="text"
+                                    class="mt-1 block w-full"
+                                />
+                            </div>
+                        </div>
                         <div>
-                            <InputLabel for="ev_category" value="Category" />
-                            <select
-                                id="ev_category"
-                                v-model="eventForm.category"
+                            <InputLabel for="ev_desc" value="Description" />
+                            <textarea
+                                id="ev_desc"
+                                v-model="eventForm.description"
+                                rows="2"
                                 class="mt-1 block w-full rounded-md border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
-                            >
-                                <option v-for="cat in categories" :key="cat" :value="cat" class="capitalize">
-                                    {{ cat }}
-                                </option>
-                            </select>
-                        </div>
-                        <div>
-                            <InputLabel for="ev_location" value="Location" />
-                            <TextInput
-                                id="ev_location"
-                                v-model="eventForm.location"
-                                type="text"
-                                class="mt-1 block w-full"
                             />
                         </div>
-                    </div>
-                    <div>
-                        <InputLabel for="ev_desc" value="Description" />
-                        <textarea
-                            id="ev_desc"
-                            v-model="eventForm.description"
-                            rows="2"
-                            class="mt-1 block w-full rounded-md border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
-                        />
-                    </div>
-                    <div class="flex items-center justify-between pt-2">
-                        <button
-                            v-if="editingEventId && userPermissions.canDelete"
-                            type="button"
-                            @click="deleteEvent(editingEventId)"
-                            class="text-xs font-semibold text-red-600 uppercase hover:text-red-800"
-                        >
-                            Delete
-                        </button>
-                        <div class="ml-auto flex gap-2">
+                        <div class="flex items-center justify-between pt-2">
                             <button
+                                v-if="editingEventId && userPermissions.canDelete"
                                 type="button"
-                                @click="showEventModal = false"
-                                class="rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 uppercase hover:bg-slate-100/80"
+                                @click="deleteEvent(editingEventId)"
+                                class="text-xs font-semibold text-red-600 uppercase hover:text-red-800"
                             >
-                                Cancel
+                                Delete
                             </button>
-                            <PrimaryButton :disabled="savingEvent">
-                                {{ savingEvent ? 'Saving...' : 'Save Event' }}
-                            </PrimaryButton>
+                            <div class="ml-auto flex gap-2">
+                                <button
+                                    type="button"
+                                    @click="showEventModal = false"
+                                    class="rounded-md border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 uppercase hover:bg-slate-100/80"
+                                >
+                                    Cancel
+                                </button>
+                                <PrimaryButton :disabled="savingEvent">
+                                    {{ savingEvent ? 'Saving...' : 'Save Event' }}
+                                </PrimaryButton>
+                            </div>
+                        </div>
+                    </form>
+                    <div v-else class="space-y-3 text-sm text-slate-700">
+                        <p><strong class="text-slate-900">Category:</strong> <span class="capitalize">{{ eventForm.category }}</span></p>
+                        <p v-if="eventForm.location"><strong class="text-slate-900">Location:</strong> {{ eventForm.location }}</p>
+                        <p v-if="eventForm.description">{{ eventForm.description }}</p>
+                    </div>
+                </div>
+
+                <!-- Attendance Roster Tab -->
+                <div v-if="editingEventId && modalTab === 'attendance'" class="space-y-4">
+                    <div v-if="attendanceError" class="rounded-lg bg-red-50 p-2.5 text-xs text-red-700">
+                        {{ attendanceError }}
+                    </div>
+
+                    <!-- Summary Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                            <span class="text-emerald-800">Attended: {{ attendeeCounts.attended }}</span>
+                            <span class="text-indigo-800">RSVP Yes: {{ attendeeCounts.rsvp_yes }}</span>
+                            <span class="text-slate-700">Invited: {{ attendeeCounts.invited }}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button
+                                v-if="userPermissions.canUpdate && attendees.length"
+                                type="button"
+                                :disabled="savingAttendance"
+                                @click="markAllAttended"
+                                class="rounded-md bg-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                            >
+                                Mark All Attended
+                            </button>
+                            <a
+                                :href="`/api/calendar/events/${editingEventId}/attendees/export`"
+                                class="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                            >
+                                Export Roster CSV
+                            </a>
                         </div>
                     </div>
-                </form>
+
+                    <!-- Quick Add Bar -->
+                    <div v-if="userPermissions.canUpdate" class="space-y-3 rounded-lg border border-indigo-200 bg-indigo-50/40 p-3.5">
+                        <div class="flex flex-wrap gap-1.5">
+                            <button
+                                v-for="m in [
+                                    { key: 'person', label: '+ Person' },
+                                    { key: 'group', label: '+ Group / Council' },
+                                    { key: 'organization', label: '+ Parish / Org' },
+                                ]"
+                                :key="m.key"
+                                type="button"
+                                @click="addAttendeeMode = m.key"
+                                :class="[
+                                    'rounded-full px-2.5 py-1 text-[11px] font-semibold transition',
+                                    addAttendeeMode === m.key
+                                        ? 'bg-indigo-700 text-white'
+                                        : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+                                ]"
+                            >
+                                {{ m.label }}
+                            </button>
+                        </div>
+
+                        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <div class="min-w-0 flex-1">
+                                <AsyncContactPicker
+                                    v-if="addAttendeeMode === 'person'"
+                                    v-model="addAttendeeContactId"
+                                    placeholder="Search contact to add..."
+                                />
+                                <select
+                                    v-else-if="addAttendeeMode === 'group'"
+                                    v-model="addAttendeeGroupId"
+                                    class="block min-h-[42px] w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">Select group or council...</option>
+                                    <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
+                                </select>
+                                <select
+                                    v-else
+                                    v-model="addAttendeeOrgId"
+                                    class="block min-h-[42px] w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">Select parish or organization...</option>
+                                    <option v-for="o in organizations" :key="o.id" :value="o.id">{{ o.name }}</option>
+                                </select>
+                            </div>
+                            <select
+                                v-model="addAttendeeStatus"
+                                class="min-h-[42px] rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                            >
+                                <option value="invited">Invited</option>
+                                <option value="rsvp_yes">RSVP Yes</option>
+                                <option value="attended">Attended</option>
+                            </select>
+                            <button
+                                type="button"
+                                :disabled="savingAttendance"
+                                @click="addAttendees"
+                                class="min-h-[42px] shrink-0 rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800 disabled:opacity-50"
+                            >
+                                Add
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Roster Rows -->
+                    <div v-if="loadingAttendees" class="py-6 text-center text-xs text-slate-500">
+                        Loading attendance roster...
+                    </div>
+                    <ul v-else-if="attendees.length" class="max-h-72 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200">
+                        <li
+                            v-for="a in attendees"
+                            :key="a.id"
+                            class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
+                        >
+                            <div class="min-w-0 flex-1">
+                                <div class="truncate text-sm font-semibold text-slate-900">{{ a.contact_name }}</div>
+                                <div class="truncate text-xs text-slate-500">
+                                    {{ [a.contact_role, a.organization_name].filter(Boolean).join(' · ') || a.contact_email || 'Contact' }}
+                                </div>
+                            </div>
+                            <div class="flex shrink-0 items-center gap-2">
+                                <template v-if="userPermissions.canUpdate">
+                                    <button
+                                        type="button"
+                                        @click="toggleCheckIn(a)"
+                                        :class="[
+                                            'min-h-[34px] rounded-md px-2.5 py-1 text-xs font-semibold transition',
+                                            a.status === 'attended'
+                                                ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                                                : 'border border-emerald-600 bg-white text-emerald-700 hover:bg-emerald-50',
+                                        ]"
+                                    >
+                                        {{ a.status === 'attended' ? '✓ Attended' : 'Check In' }}
+                                    </button>
+                                    <select
+                                        :value="a.status"
+                                        @change="updateAttendeeStatus(a, $event.target.value)"
+                                        class="rounded-md border-slate-300 py-1 pr-6 pl-2 text-xs font-medium focus:border-indigo-600 focus:ring-indigo-600"
+                                    >
+                                        <option value="invited">Invited</option>
+                                        <option value="rsvp_yes">RSVP Yes</option>
+                                        <option value="attended">Attended</option>
+                                        <option value="absent">Absent</option>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        @click="removeAttendee(a)"
+                                        aria-label="Remove attendee"
+                                        class="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                    >
+                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </template>
+                                <span v-else :class="['rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize', attendeeBadgeClass(a.status)]">
+                                    {{ a.status.replace('_', ' ') }}
+                                </span>
+                            </div>
+                        </li>
+                    </ul>
+                    <p v-else class="rounded-lg border border-dashed border-slate-300 py-6 text-center text-sm text-slate-500">
+                        No attendees on this roster yet. Add a person, group, or parish above.
+                    </p>
+                </div>
             </div>
         </div>
     </AppLayout>

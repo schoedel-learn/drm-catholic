@@ -114,6 +114,7 @@ const logout = () => {
                                                     route().current('roles.*') ||
                                                     route().current('tasks.*') ||
                                                     route().current('groups.*') ||
+                                                    route().current('formation.*') ||
                                                     route().current('verifications.*') ||
                                                     route().current('imports.*') ||
                                                     route().current('entity-types.*') ||
@@ -146,6 +147,7 @@ const logout = () => {
                                             </div>
                                             <DropdownLink :href="route('tasks.index')">Tasks Inbox</DropdownLink>
                                             <DropdownLink :href="route('groups.index')">Groups &amp; Councils</DropdownLink>
+                                            <DropdownLink :href="route('formation.index')">Formation &amp; Certs</DropdownLink>
                                             <div class="border-t border-slate-200" />
                                             <div class="block px-4 py-2 text-xs font-semibold text-slate-500">
                                                 Directory &amp; Schema
@@ -419,6 +421,9 @@ const logout = () => {
                             </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('groups.index')" :active="route().current('groups.*')">
                                 Groups &amp; Councils
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('formation.index')" :active="route().current('formation.*')">
+                                Formation &amp; Certs
                             </ResponsiveNavLink>
                         </div>
                         <div class="border-t border-slate-200 pt-2 pb-1">

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\CalendarEvent;
+use App\Models\Group;
 use App\Models\LiturgicalCalendarEvent;
+use App\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,6 +26,8 @@ class LiturgicalCalendarController extends Controller
             'lothRanges' => $this->getLothRanges(),
             'categories' => CalendarEvent::CATEGORIES,
             'categoryColors' => CalendarEvent::CATEGORY_COLORS,
+            'groups' => Group::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'type']),
+            'organizations' => Organization::query()->orderBy('name')->get(['id', 'name']),
             'userPermissions' => [
                 'canCreate' => $team ? $request->user()->hasTeamPermission($team, 'create') : false,
                 'canUpdate' => $team ? $request->user()->hasTeamPermission($team, 'update') : false,

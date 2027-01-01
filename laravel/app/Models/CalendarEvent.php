@@ -6,6 +6,7 @@ use App\Observers\TenantObserver;
 use App\Scopes\TenantScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CalendarEvent extends Model
 {
@@ -61,6 +62,11 @@ class CalendarEvent extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function attendees(): HasMany
+    {
+        return $this->hasMany(CalendarEventAttendee::class, 'calendar_event_id');
+    }
+
     // ── Scopes ──
 
     public function scopeForDateRange($query, string $start, string $end)
@@ -114,6 +120,8 @@ class CalendarEvent extends Model
                 'description' => $this->description,
                 'location' => $this->location,
                 'created_by' => $this->created_by,
+                'attendees_count' => isset($this->attendees_count) ? (int) $this->attendees_count : null,
+                'attended_count' => isset($this->attended_count) ? (int) $this->attended_count : null,
             ],
         ];
 

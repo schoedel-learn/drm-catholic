@@ -6,6 +6,7 @@ use App\Models\Contact;
 use App\Models\Group;
 use App\Models\GroupMembership;
 use App\Models\Organization;
+use App\Support\CsvExport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -139,11 +140,6 @@ class GroupController extends Controller
                 'is_active' => $group->is_active,
             ],
             'members' => $memberships,
-            'contacts' => Contact::query()->orderBy('last_name')->orderBy('first_name')->get(['id', 'title', 'first_name', 'last_name', 'email'])
-                ->map(fn (Contact $c) => [
-                    'id' => $c->id,
-                    'label' => trim(($c->title ? "{$c->title} " : '')."{$c->first_name} {$c->last_name}"),
-                ])->values(),
             'organizations' => Organization::query()->orderBy('name')->get(['id', 'name'])
                 ->map(fn (Organization $o) => ['id' => $o->id, 'label' => $o->name])->values(),
             'typeOptions' => $typeOptions,
@@ -234,22 +230,16 @@ class GroupController extends Controller
         $memberships = $group->memberships()->with('member')->get();
         $filename = Str::slug($group->name ?: 'group').'-roster-'.now()->format('Y-m-d').'.csv';
 
-        return response()->streamDownload(function () use ($memberships) {
-            $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF");
-            fputcsv($out, ['Type', 'Name', 'Email', 'Phone', 'Group Role', 'Start Date', 'End Date', 'Notes']);
-
-            foreach ($memberships as $m) {
+        $rows = $memberships
+            ->filter(fn (GroupMembership $m) => $m->member !== null)
+            ->map(function (GroupMembership $m) {
                 $member = $m->member;
-                if (! $member) {
-                    continue;
-                }
                 $isContact = $member instanceof Contact;
                 $name = $isContact
                     ? trim(($member->title ? "{$member->title} " : '')."{$member->first_name} {$member->last_name}")
                     : $member->name;
 
-                fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [
+                return [
                     $isContact ? 'Contact' : 'Organization',
                     $name,
                     $member->email ?? '',
@@ -258,32 +248,14 @@ class GroupController extends Controller
                     $m->start_date?->toDateString() ?? '',
                     $m->end_date?->toDateString() ?? '',
                     $m->notes ?? '',
-                ]));
-            }
+                ];
+            });
 
-            fclose($out);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
-    }
-
-    private function sanitizeCsvCell(mixed $value): string
-    {
-        $str = (string) $value;
-        if ($str === '') {
-            return '';
-        }
-
-        $first = $str[0];
-        if (in_array($first, ['=', '@', "\t", "\r"], true)) {
-            return "'{$str}";
-        }
-
-        if (in_array($first, ['+', '-'], true) && ! preg_match('/^[\+\-]\d[\d\s\-\(\)\.]+$/', $str)) {
-            return "'{$str}";
-        }
-
-        return $str;
+        return CsvExport::stream(
+            $filename,
+            ['Type', 'Name', 'Email', 'Phone', 'Group Role', 'Start Date', 'End Date', 'Notes'],
+            $rows,
+        );
     }
 
     private function getUserPermissions(Request $request): array

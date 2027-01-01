@@ -35,11 +35,11 @@ const props = defineProps({
     },
 });
 
-const search = ref(props.filters.search || '');
-const region = ref(props.filters.region || '');
-const type = ref(props.filters.type || '');
-const state = ref(props.filters.state || '');
-const sort = ref(props.filters.sort || 'name_asc');
+const search = ref(typeof props.filters?.search === 'string' ? props.filters.search : '');
+const region = ref(typeof props.filters?.region === 'string' ? props.filters.region : '');
+const type = ref(typeof props.filters?.type === 'string' ? props.filters.type : '');
+const state = ref(typeof props.filters?.state === 'string' ? props.filters.state : '');
+const sort = ref(typeof props.filters?.sort === 'string' ? props.filters.sort : 'name_asc');
 const editing = ref(null);
 
 const sortOptions = [

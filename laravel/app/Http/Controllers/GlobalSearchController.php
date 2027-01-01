@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Clergy;
 use App\Models\Contact;
+use App\Models\FormationProgram;
 use App\Models\Group;
 use App\Models\Organization;
 use App\Models\RoleDefinition;
@@ -16,6 +17,38 @@ class GlobalSearchController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $q = trim((string) $request->query('q', ''));
+        $type = $request->query('type');
+
+        if ($type === 'contacts') {
+            $contactQuery = Contact::query()->with('organization:id,name');
+
+            if ($q !== '') {
+                $pattern = '%'.mb_strtolower($q).'%';
+                $contactQuery->where(function ($sub) use ($pattern) {
+                    $sub->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(last_name) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(first_name, \'\') || \' \' || COALESCE(last_name, \'\')) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(role, \'\')) LIKE ?', [$pattern]);
+                });
+            }
+
+            $items = $contactQuery
+                ->orderBy('last_name')
+                ->orderBy('first_name')
+                ->limit($q === '' ? 10 : 15)
+                ->get()
+                ->map(fn (Contact $c) => [
+                    'id' => $c->id,
+                    'title' => trim(($c->title ? "{$c->title} " : '')."{$c->first_name} {$c->last_name}"),
+                    'subtitle' => collect([$c->role, $c->organization?->name])->filter()->implode(' · ') ?: ($c->email ?: 'Contact'),
+                    'url' => route('contacts.show', $c->id),
+                ])
+                ->values();
+
+            return response()->json(['items' => $items]);
+        }
+
         if (mb_strlen($q) < 2) {
             return response()->json(['groups' => []]);
         }
@@ -170,6 +203,30 @@ class GlobalSearchController extends Controller
                     'title' => $hs->name,
                     'subtitle' => collect([$hs->custom_data['leader_name'] ?? null, $hs->custom_data['leader_title'] ?? null])->filter()->implode(' · ') ?: 'Roman Curia',
                     'url' => route('holy-see.show', $hs->id),
+                ])->values(),
+            ];
+        }
+
+        $programs = FormationProgram::query()
+            ->where(function ($sub) use ($pattern) {
+                $sub->whereRaw('LOWER(title) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(COALESCE(code, \'\')) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(COALESCE(category, \'\')) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(COALESCE(grants_certification_name, \'\')) LIKE ?', [$pattern]);
+            })
+            ->orderBy('title')
+            ->limit(5)
+            ->get(['id', 'title', 'code', 'type', 'credit_hours']);
+
+        if ($programs->isNotEmpty()) {
+            $groups[] = [
+                'key' => 'formation_programs',
+                'label' => 'Formation & Courses',
+                'items' => $programs->map(fn (FormationProgram $p) => [
+                    'id' => $p->id,
+                    'title' => $p->title,
+                    'subtitle' => collect([$p->code, $p->type_label, $p->credit_hours ? "{$p->credit_hours} hrs" : null])->filter()->implode(' · '),
+                    'url' => route('formation.show', $p->id),
                 ])->values(),
             ];
         }

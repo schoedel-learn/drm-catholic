@@ -26,6 +26,26 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    certifications: {
+        type: Array,
+        default: () => [],
+    },
+    formationEnrollments: {
+        type: Array,
+        default: () => [],
+    },
+    availablePrograms: {
+        type: Array,
+        default: () => [],
+    },
+    totalFormationHours: {
+        type: Number,
+        default: 0,
+    },
+    eventAttendances: {
+        type: Array,
+        default: () => [],
+    },
     activities: {
         type: Array,
         default: () => [],
@@ -35,6 +55,76 @@ const props = defineProps({
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
     },
 });
+
+const showAddCert = ref(false);
+const certForm = useForm({
+    contact_id: props.contact.id,
+    formation_program_id: '',
+    name: '',
+    category: '',
+    issuing_body: '',
+    certificate_number: '',
+    issued_at: new Date().toISOString().slice(0, 10),
+    expires_at: '',
+    credit_hours: '',
+});
+
+const onSelectProgramForCert = () => {
+    const selected = props.availablePrograms.find((p) => p.id === certForm.formation_program_id);
+    if (!selected) return;
+    if (!certForm.name) certForm.name = selected.grants_certification_name || selected.title;
+    if (!certForm.category && selected.category) certForm.category = selected.category;
+    if (!certForm.issuing_body && selected.sponsoring_office) certForm.issuing_body = selected.sponsoring_office;
+    if (!certForm.credit_hours && selected.credit_hours) certForm.credit_hours = selected.credit_hours;
+    if (selected.validity_months && certForm.issued_at) {
+        const d = new Date(certForm.issued_at + 'T00:00:00');
+        d.setMonth(d.getMonth() + Number(selected.validity_months));
+        certForm.expires_at = d.toISOString().slice(0, 10);
+    }
+};
+
+const submitCertification = () => {
+    certForm.contact_id = props.contact.id;
+    certForm.post(route('formation.certifications.store'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            certForm.reset('formation_program_id', 'name', 'category', 'issuing_body', 'certificate_number', 'expires_at', 'credit_hours');
+            showAddCert.value = false;
+        },
+    });
+};
+
+const revokeCert = (cert) => {
+    if (confirm(`Revoke "${cert.name}"?`)) {
+        router.patch(route('formation.certifications.update', cert.id), { status: 'revoked' }, { preserveScroll: true });
+    }
+};
+
+const certStatusBadge = (status) => {
+    const map = {
+        active: { label: 'Active', cls: 'bg-emerald-100 text-emerald-800' },
+        expiring_soon: { label: 'Expiring Soon', cls: 'bg-amber-100 text-amber-800' },
+        expired: { label: 'Expired', cls: 'bg-red-100 text-red-800' },
+        pending_renewal: { label: 'Pending Renewal', cls: 'bg-blue-100 text-blue-800' },
+        revoked: { label: 'Revoked', cls: 'bg-slate-200 text-slate-700' },
+    };
+    return map[status] || { label: status, cls: 'bg-slate-100 text-slate-700' };
+};
+
+const attendanceBadge = (status) => {
+    const map = {
+        attended: { label: 'Attended', cls: 'bg-emerald-100 text-emerald-800' },
+        rsvp_yes: { label: 'RSVP Yes', cls: 'bg-indigo-100 text-indigo-800' },
+        invited: { label: 'Invited', cls: 'bg-slate-100 text-slate-700' },
+        absent: { label: 'Absent', cls: 'bg-rose-100 text-rose-800' },
+    };
+    return map[status] || { label: status, cls: 'bg-slate-100 text-slate-700' };
+};
+
+const formatEventDate = (iso) => {
+    if (!iso) return '';
+    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+};
 
 const showAddGroup = ref(false);
 const groupForm = useForm({
@@ -222,13 +312,12 @@ const formatCustomValue = (value) => {
                         class="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-indigo-100 bg-indigo-50/40 p-4 sm:grid-cols-2"
                     >
                         <div>
-                            <label class="block text-xs font-medium text-slate-700">Organization</label>
+                            <label class="block text-xs font-medium text-slate-700">Organization (Optional)</label>
                             <select
                                 v-model="positionForm.organization_id"
-                                required
                                 class="mt-1 block w-full rounded-md border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                             >
-                                <option value="">Select organization...</option>
+                                <option value="">Diocesan / Unassigned</option>
                                 <option v-for="org in organizations" :key="org.id" :value="org.id">
                                     {{ org.name }}
                                 </option>
@@ -315,6 +404,9 @@ const formatCustomValue = (value) => {
                                     >
                                         {{ pos.organization.name }}
                                     </Link>
+                                    <span v-else class="font-medium text-slate-600">
+                                        Diocesan / Unassigned
+                                    </span>
                                     <span v-if="pos.role_definition && pos.local_title" class="text-slate-500">
                                         · Standard: {{ pos.role_definition.common_name }}
                                     </span>
@@ -441,6 +533,134 @@ const formatCustomValue = (value) => {
                         </Link>
                     </div>
                     <p v-else class="text-sm text-slate-500">Not a member of any groups yet.</p>
+                </div>
+
+                <!-- Formation, Continuing Ed & Certifications -->
+                <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
+                    <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="text-base font-semibold text-slate-900">Formation &amp; Certifications</h3>
+                                <span v-if="totalFormationHours > 0" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+                                    {{ totalFormationHours }} CEU hrs
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600">Diocesan courses, continuing education credits, and certification dates.</p>
+                        </div>
+                        <button
+                            v-if="userPermissions.canCreate"
+                            type="button"
+                            @click="showAddCert = !showAddCert"
+                            class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                        >
+                            {{ showAddCert ? 'Cancel' : '+ Award Certification' }}
+                        </button>
+                    </div>
+
+                    <form
+                        v-if="showAddCert"
+                        @submit.prevent="submitCertification"
+                        class="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-indigo-100 bg-indigo-50/40 p-4 sm:grid-cols-2"
+                    >
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Linked Program (Optional)</label>
+                            <select v-model="certForm.formation_program_id" @change="onSelectProgramForCert" class="mt-1 block w-full rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600">
+                                <option value="">External / Manual certification</option>
+                                <option v-for="p in availablePrograms" :key="p.id" :value="p.id">{{ p.title }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Certification Name *</label>
+                            <input v-model="certForm.name" type="text" required placeholder="e.g., Basic Catechist Certificate" class="mt-1 block w-full rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Issued Date *</label>
+                            <input v-model="certForm.issued_at" type="date" required class="mt-1 block w-full rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Expiration Date</label>
+                            <input v-model="certForm.expires_at" type="date" class="mt-1 block w-full rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Certificate #</label>
+                            <input v-model="certForm.certificate_number" type="text" class="mt-1 block w-full rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-700">Credit Hours</label>
+                            <input v-model="certForm.credit_hours" type="number" step="0.25" min="0" class="mt-1 block w-full rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        </div>
+                        <div class="flex justify-end sm:col-span-2">
+                            <button type="submit" :disabled="certForm.processing" class="rounded-md bg-indigo-700 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800">
+                                Save Certification
+                            </button>
+                        </div>
+                    </form>
+
+                    <div v-if="certifications.length" class="space-y-2.5">
+                        <div v-for="cert in certifications" :key="cert.id" class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/70 px-4 py-3">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-sm font-semibold text-slate-900">{{ cert.name }}</span>
+                                    <span :class="['rounded-full px-2 py-0.5 text-[10px] font-semibold', certStatusBadge(cert.effective_status).cls]">
+                                        {{ certStatusBadge(cert.effective_status).label }}
+                                    </span>
+                                </div>
+                                <div class="mt-0.5 text-xs text-slate-600">
+                                    Issued {{ cert.issued_at }}
+                                    <span v-if="cert.expires_at"> · Expires {{ cert.expires_at }}</span>
+                                    <span v-if="cert.credit_hours"> · {{ cert.credit_hours }} hrs</span>
+                                    <span v-if="cert.certificate_number"> · #{{ cert.certificate_number }}</span>
+                                </div>
+                            </div>
+                            <button v-if="userPermissions.canUpdate && cert.status !== 'revoked'" type="button" @click="revokeCert(cert)" class="text-xs font-medium text-amber-700 hover:underline">
+                                Revoke
+                            </button>
+                        </div>
+                    </div>
+                    <p v-else class="text-sm text-slate-500">No certifications recorded yet.</p>
+
+                    <div v-if="formationEnrollments.length" class="mt-5 border-t border-slate-200 pt-4">
+                        <h4 class="mb-2 text-xs font-bold tracking-wider text-slate-600 uppercase">Course &amp; Program History</h4>
+                        <ul class="divide-y divide-slate-100">
+                            <li v-for="enr in formationEnrollments" :key="enr.id" class="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                                <div>
+                                    <Link v-if="enr.program_id" :href="route('formation.show', enr.program_id)" class="font-medium text-indigo-700 hover:underline">
+                                        {{ enr.program_title }}
+                                    </Link>
+                                    <span v-if="enr.session_title" class="text-xs text-slate-500"> · {{ enr.session_title }}</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-slate-600">
+                                    <span v-if="enr.hours_earned">{{ enr.hours_earned }} hrs</span>
+                                    <span class="rounded-full bg-slate-100 px-2 py-0.5 font-medium capitalize">{{ enr.status }}</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Diocesan Events Attended -->
+                    <div class="mt-5 border-t border-slate-200 pt-4">
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold tracking-wider text-slate-600 uppercase">Diocesan Events Attended</h4>
+                            <Link :href="route('calendar')" class="text-xs font-semibold text-indigo-700 hover:underline">
+                                Open Calendar →
+                            </Link>
+                        </div>
+                        <ul v-if="eventAttendances.length" class="divide-y divide-slate-100">
+                            <li v-for="ea in eventAttendances" :key="ea.id" class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                                <div>
+                                    <div class="font-medium text-slate-900">{{ ea.title }}</div>
+                                    <div class="text-xs text-slate-500">
+                                        {{ formatEventDate(ea.start_at) }}
+                                        <span v-if="ea.location"> · {{ ea.location }}</span>
+                                    </div>
+                                </div>
+                                <span :class="['rounded-full px-2.5 py-0.5 text-[11px] font-semibold', attendanceBadge(ea.status).cls]">
+                                    {{ attendanceBadge(ea.status).label }}
+                                </span>
+                            </li>
+                        </ul>
+                        <p v-else class="text-sm text-slate-500">No diocesan events recorded yet.</p>
+                    </div>
                 </div>
 
                 <!-- Constituent Activity Timeline -->

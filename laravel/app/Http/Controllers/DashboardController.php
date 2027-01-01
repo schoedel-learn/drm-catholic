@@ -6,8 +6,10 @@ use App\Models\Activity;
 use App\Models\CalendarEvent;
 use App\Models\Clergy;
 use App\Models\Contact;
+use App\Models\ContactCertification;
 use App\Models\EntityType;
 use App\Models\Form;
+use App\Models\FormationProgram;
 use App\Models\FormSubmission;
 use App\Models\LiturgicalCalendarEvent;
 use App\Models\Organization;
@@ -96,6 +98,22 @@ class DashboardController extends Controller
                 ];
             });
 
+        $today = now()->toDateString();
+        $soon = now()->addDays(60)->toDateString();
+        $formationStats = [
+            'programs' => FormationProgram::query()->where('is_active', true)->count(),
+            'active_certifications' => ContactCertification::query()
+                ->where('status', ContactCertification::STATUS_ACTIVE)
+                ->where(fn ($q) => $q->whereNull('expires_at')->orWhereDate('expires_at', '>=', $today))
+                ->count(),
+            'expiring_soon' => ContactCertification::query()
+                ->where('status', ContactCertification::STATUS_ACTIVE)
+                ->whereNotNull('expires_at')
+                ->whereDate('expires_at', '>=', $today)
+                ->whereDate('expires_at', '<=', $soon)
+                ->count(),
+        ];
+
         return Inertia::render('Dashboard', [
             'diocese' => $jurisdiction ? [
                 'name' => $jurisdiction->name,
@@ -104,6 +122,7 @@ class DashboardController extends Controller
                 'bishop' => $jurisdiction->bishop,
             ] : null,
             'metrics' => $metrics,
+            'formationStats' => $formationStats,
             'todayLiturgy' => $todayEvent ? $todayEvent->toTodayCard() : null,
             'upcomingLiturgy' => $upcomingLiturgy,
             'upcomingEvents' => $upcomingEvents,

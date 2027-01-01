@@ -31,7 +31,7 @@ const standardFieldLabels = {
     phone: 'Phone Number',
     website: 'Website URL',
     organization_id: 'Parish / Organization',
-    role_definition_id: 'Canonical Role / Position',
+    role_definition_id: 'Canonical Roles / Ministries',
 };
 
 const reviewStatusLabel = (status) => {
@@ -64,8 +64,13 @@ const formatFieldValue = (key, value) => {
     if (key === 'organization_id' && typeof value === 'string') {
         return props.organizationNames?.[value] || value;
     }
-    if (key === 'role_definition_id' && typeof value === 'string') {
-        return props.roleNames?.[value] || value;
+    if (key === 'role_definition_id') {
+        if (Array.isArray(value)) {
+            return [...new Set(value.map((id) => props.roleNames?.[id] || id))].join(', ');
+        }
+        if (typeof value === 'string') {
+            return props.roleNames?.[value] || value;
+        }
     }
     if (Array.isArray(value)) return value.join(', ');
     if (typeof value === 'boolean') return value ? 'Yes' : 'No';

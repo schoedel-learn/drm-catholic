@@ -7,6 +7,7 @@ use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\Organization;
 use App\Models\RoleDefinition;
+use App\Support\CsvExport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ class FormController extends Controller
         'phone' => 'Phone Number',
         'website' => 'Website URL',
         'organization_id' => 'Parish / Organization',
-        'role_definition_id' => 'Canonical Role / Position',
+        'role_definition_id' => 'Canonical Roles / Ministries',
     ];
 
     public function index(Request $request)
@@ -124,50 +125,45 @@ class FormController extends Controller
         $fieldKeys = $form->fields ?? [];
         $filename = Str::slug($form->name ?: 'form').'-submissions-'.now()->format('Y-m-d').'.csv';
 
-        return response()->streamDownload(function () use ($form, $fieldKeys, $customFields, $organizationNames, $roleNames) {
-            $output = fopen('php://output', 'w');
-            // UTF-8 BOM for Excel compatibility
-            fwrite($output, "\xEF\xBB\xBF");
+        $headers = ['Submitted At', 'Submitter Name', 'Submitter Email', 'Review Status'];
+        foreach ($fieldKeys as $key) {
+            $headers[] = $customFields->get($key)?->label
+                ?? self::STANDARD_LABELS[$key]
+                ?? Str::headline($key);
+        }
 
-            $headers = ['Submitted At', 'Submitter Name', 'Submitter Email', 'Review Status'];
+        $rows = $form->submissions->map(function (FormSubmission $submission) use ($fieldKeys, $organizationNames, $roleNames) {
+            $data = $submission->data ?? [];
+            $row = [
+                $submission->submitted_at?->toIso8601String() ?? '',
+                $submission->submitter_name ?? '',
+                $submission->submitter_email ?? '',
+                $submission->review_status ?? FormSubmission::REVIEW_APPLIED,
+            ];
+
             foreach ($fieldKeys as $key) {
-                $headers[] = $customFields->get($key)?->label
-                    ?? self::STANDARD_LABELS[$key]
-                    ?? Str::headline($key);
-            }
-            fputcsv($output, array_map([$this, 'sanitizeCsvCell'], $headers));
-
-            foreach ($form->submissions as $submission) {
-                $data = $submission->data ?? [];
-                $row = [
-                    $submission->submitted_at?->toIso8601String() ?? '',
-                    $submission->submitter_name ?? '',
-                    $submission->submitter_email ?? '',
-                    $submission->review_status ?? FormSubmission::REVIEW_APPLIED,
-                ];
-
-                foreach ($fieldKeys as $key) {
-                    $value = $data[$key] ?? '';
-                    if ($key === 'organization_id' && is_string($value) && isset($organizationNames[$value])) {
-                        $value = $organizationNames[$value];
-                    } elseif ($key === 'role_definition_id' && is_string($value) && isset($roleNames[$value])) {
+                $value = $data[$key] ?? '';
+                if ($key === 'organization_id' && is_string($value) && isset($organizationNames[$value])) {
+                    $value = $organizationNames[$value];
+                } elseif ($key === 'role_definition_id') {
+                    if (is_array($value)) {
+                        $value = collect($value)->map(fn ($id) => $roleNames[$id] ?? $id)->unique()->implode(', ');
+                    } elseif (is_string($value) && isset($roleNames[$value])) {
                         $value = $roleNames[$value];
-                    } elseif (is_array($value)) {
-                        $value = implode('; ', $value);
-                    } elseif (is_bool($value)) {
-                        $value = $value ? 'Yes' : 'No';
                     }
-
-                    $row[] = (string) $value;
+                } elseif (is_array($value)) {
+                    $value = implode('; ', $value);
+                } elseif (is_bool($value)) {
+                    $value = $value ? 'Yes' : 'No';
                 }
 
-                fputcsv($output, array_map([$this, 'sanitizeCsvCell'], $row));
+                $row[] = (string) $value;
             }
 
-            fclose($output);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+            return $row;
+        });
+
+        return CsvExport::stream($filename, $headers, $rows);
     }
 
     public function destroy(Request $request, Form $form)
@@ -216,8 +212,16 @@ class FormController extends Controller
             if (! empty($data['organization_id']) && is_string($data['organization_id'])) {
                 $orgIds[] = $data['organization_id'];
             }
-            if (! empty($data['role_definition_id']) && is_string($data['role_definition_id'])) {
-                $roleIds[] = $data['role_definition_id'];
+            if (! empty($data['role_definition_id'])) {
+                if (is_array($data['role_definition_id'])) {
+                    foreach ($data['role_definition_id'] as $rid) {
+                        if (is_string($rid)) {
+                            $roleIds[] = $rid;
+                        }
+                    }
+                } elseif (is_string($data['role_definition_id'])) {
+                    $roleIds[] = $data['role_definition_id'];
+                }
             }
         }
 
@@ -238,25 +242,6 @@ class FormController extends Controller
                 ->all();
 
         return [$organizationNames, $roleNames];
-    }
-
-    private function sanitizeCsvCell(mixed $value): string
-    {
-        $str = (string) $value;
-        if ($str === '') {
-            return '';
-        }
-
-        $first = $str[0];
-        if (in_array($first, ['=', '@', "\t", "\r"], true)) {
-            return "'{$str}";
-        }
-
-        if (in_array($first, ['+', '-'], true) && ! preg_match('/^[\+\-]\d[\d\s\-\(\)\.]+$/', $str)) {
-            return "'{$str}";
-        }
-
-        return $str;
     }
 
     private function getUserPermissions(Request $request): array
