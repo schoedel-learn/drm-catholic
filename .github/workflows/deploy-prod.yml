@@ -108,6 +108,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Immutable image tag: ${image_tag}"
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Build and push production image
         id: push
         env:
@@ -115,7 +118,8 @@ jobs:
           IMAGE_REPO: ${{ steps.image.outputs.image_repo }}
         run: |
           set -euo pipefail
-          docker build -f laravel/Dockerfile.prod -t "${IMAGE_TAG}" laravel
+          docker buildx build --load --provenance=false --sbom=false \
+            -f laravel/Dockerfile.prod -t "${IMAGE_TAG}" laravel
           docker push "${IMAGE_TAG}"
           digest="$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${IMAGE_TAG}" \
             | grep "^${IMAGE_REPO}@" | head -n 1 | sed 's/.*@//')"
