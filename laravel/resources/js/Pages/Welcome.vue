@@ -238,7 +238,7 @@ onMounted(() => {
                                     d="M13 10V3L4 14h7v7l9-11h-7z"
                                 />
                             </svg>
-                            <span>Diocesan-Owned · AI Opt-In</span>
+                            <span>AI Opt-In</span>
                         </div>
                     </div>
                 </div>
