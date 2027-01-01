@@ -26,12 +26,16 @@ class OrganizationController extends Controller
         $entityTypes = $this->organizationEntityTypes($request);
         $query = $this->filteredQuery($request);
 
+        $driver = Organization::query()->getConnection()->getDriverName();
+        $stateExpr = $driver === 'pgsql'
+            ? "address->>'state'"
+            : "json_extract(address, '$.state')";
+
         $states = Organization::query()
             ->whereNotNull('address')
-            ->get(['address'])
-            ->pluck('address.state')
-            ->filter()
-            ->unique()
+            ->selectRaw("DISTINCT {$stateExpr} as state")
+            ->pluck('state')
+            ->filter(fn ($s) => is_string($s) && trim($s) !== '')
             ->sort()
             ->values();
 

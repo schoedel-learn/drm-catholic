@@ -1,13 +1,17 @@
 <script setup>
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 
 defineProps({
-    contacts: Array,
+    hasAvailableContacts: {
+        type: Boolean,
+        default: false,
+    },
     organizations: Array,
     statusOptions: Array,
     ordinationTypeOptions: Array,
@@ -80,7 +84,7 @@ const submit = () => {
                             Create New Contact
                         </button>
                         <button
-                            v-if="contacts.length > 0"
+                            v-if="hasAvailableContacts"
                             type="button"
                             @click="form.mode = 'existing'"
                             :class="[
@@ -96,17 +100,16 @@ const submit = () => {
 
                     <div v-if="form.mode === 'existing'">
                         <InputLabel for="contact_id" value="Select Contact *" />
-                        <select
-                            id="contact_id"
-                            v-model="form.contact_id"
-                            class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
-                            required
-                        >
-                            <option value="">Choose a contact...</option>
-                            <option v-for="c in contacts" :key="c.id" :value="c.id">
-                                {{ c.first_name }} {{ c.last_name }} ({{ c.email || 'no email' }})
-                            </option>
-                        </select>
+                        <div class="mt-1">
+                            <AsyncContactPicker
+                                id="contact_id"
+                                v-model="form.contact_id"
+                                entity-type="contacts"
+                                exclude="clergy"
+                                required
+                                placeholder="Search existing non-clergy contacts..."
+                            />
+                        </div>
                         <InputError :message="form.errors.contact_id" class="mt-2" />
                     </div>
 

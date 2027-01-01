@@ -117,11 +117,7 @@ class ClergyController extends Controller
         $this->authorize('create', Clergy::class);
 
         return Inertia::render('Clergy/Create', [
-            'contacts' => Contact::query()
-                ->doesntHave('clergy')
-                ->orderBy('last_name')
-                ->orderBy('first_name')
-                ->get(['id', 'first_name', 'last_name', 'email']),
+            'hasAvailableContacts' => Contact::query()->doesntHave('clergy')->exists(),
             'organizations' => Organization::query()
                 ->orderBy('name')
                 ->get(['id', 'name']),

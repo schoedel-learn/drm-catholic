@@ -8,6 +8,7 @@ use App\Models\LiturgicalCalendarEvent;
 use App\Models\Organization;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -97,9 +98,13 @@ class LiturgicalCalendarController extends Controller
         foreach ([$year, $year + 1, $year - 1, 2026, 2027, 2028] as $candidateYear) {
             $path = database_path("seeders/data/loth_volumes_{$candidateYear}.json");
             if (file_exists($path)) {
-                $data = json_decode(file_get_contents($path), true);
+                $cacheKey = "loth_ranges:{$candidateYear}:".filemtime($path);
 
-                return $data['ranges'] ?? [];
+                return Cache::rememberForever($cacheKey, function () use ($path) {
+                    $data = json_decode(file_get_contents($path), true);
+
+                    return $data['ranges'] ?? [];
+                });
             }
         }
 

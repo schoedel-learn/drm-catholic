@@ -125,9 +125,9 @@ class PublicFormController extends Controller
             return back()->withErrors(['form' => 'This form is no longer accepting responses.']);
         }
 
-        // Rate limiting: 10 submissions per hour per IP
-        $key = 'form-submit:'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 10)) {
+        // Rate limiting: 30 submissions per hour per form per IP (avoids blocking shared parish/school NAT IPs)
+        $key = 'form-submit:'.$form->id.':'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 30)) {
             return back()->withErrors(['form' => 'Too many submissions. Please try again later.']);
         }
         RateLimiter::hit($key, 3600);

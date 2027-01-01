@@ -23,6 +23,14 @@ const props = defineProps({
         type: String,
         default: undefined,
     },
+    entityType: {
+        type: String,
+        default: 'contacts', // 'contacts' | 'organizations' | 'clergy'
+    },
+    exclude: {
+        type: String,
+        default: '',
+    },
 });
 
 const emit = defineEmits(['update:modelValue', 'select']);
@@ -52,12 +60,23 @@ watch(
     },
 );
 
+watch(
+    () => props.entityType,
+    () => {
+        results.value = [];
+        chosenLabel.value = '';
+        query.value = '';
+    },
+);
+
 const fetchContacts = async (searchText = '') => {
     loading.value = true;
     try {
-        const res = await axios.get('/api/search', {
-            params: { type: 'contacts', q: searchText },
-        });
+        const params = { type: props.entityType, q: searchText };
+        if (props.exclude) {
+            params.exclude = props.exclude;
+        }
+        const res = await axios.get('/api/search', { params });
         results.value = res.data?.items || [];
     } catch {
         results.value = [];
@@ -164,7 +183,7 @@ onBeforeUnmount(() => {
                 v-if="open"
                 class="absolute right-0 left-0 z-50 mt-1 max-h-60 overflow-y-auto rounded-lg border border-slate-200 bg-white shadow-lg"
             >
-                <div v-if="loading" class="px-3 py-2.5 text-xs text-slate-500">Searching contacts...</div>
+                <div v-if="loading" class="px-3 py-2.5 text-xs text-slate-500">Searching...</div>
                 <ul v-else-if="results.length" class="divide-y divide-slate-100">
                     <li v-for="item in results" :key="item.id">
                         <button
@@ -177,7 +196,7 @@ onBeforeUnmount(() => {
                         </button>
                     </li>
                 </ul>
-                <div v-else class="px-3 py-2.5 text-xs text-slate-500">No matching contacts found.</div>
+                <div v-else class="px-3 py-2.5 text-xs text-slate-500">No matching records found.</div>
             </div>
         </div>
     </div>

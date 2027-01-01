@@ -7,6 +7,7 @@ use App\Models\Jurisdiction;
 use App\Models\Organization;
 use App\Scopes\TenantScope;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -74,7 +75,10 @@ class HolySeeController extends Controller
 
         $cardinalsPath = database_path('seeders/data/holy_see_cardinals.json');
         $cardinals = file_exists($cardinalsPath)
-            ? (json_decode(file_get_contents($cardinalsPath), true) ?: [])
+            ? Cache::rememberForever(
+                'holy_see_cardinals:'.filemtime($cardinalsPath),
+                fn () => json_decode(file_get_contents($cardinalsPath), true) ?: [],
+            )
             : [];
 
         return Inertia::render('HolySee/Index', [

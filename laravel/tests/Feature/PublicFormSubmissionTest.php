@@ -377,9 +377,10 @@ class PublicFormSubmissionTest extends TestCase
         $this->assertDatabaseMissing('form_submissions', ['submitter_email' => 'bot@example.com']);
         $this->assertDatabaseMissing('contacts', ['email' => 'bot@example.com']);
 
-        // Rate limit blocks the 11th submission from the same IP
-        RateLimiter::clear('form-submit:127.0.0.1');
-        for ($i = 1; $i <= 10; $i++) {
+        // Rate limit blocks the 31st submission per form per IP, without blocking another form
+        $rateKey = 'form-submit:'.$form->id.':127.0.0.1';
+        RateLimiter::clear($rateKey);
+        for ($i = 1; $i <= 30; $i++) {
             $this->post(route('public-form.submit', $form->token), [
                 'submitter_email' => "user{$i}@example.com",
                 'submitter_name' => "User {$i}",
@@ -392,13 +393,30 @@ class PublicFormSubmissionTest extends TestCase
         }
 
         $this->post(route('public-form.submit', $form->token), [
-            'submitter_email' => 'user11@example.com',
-            'submitter_name' => 'User 11',
+            'submitter_email' => 'user31@example.com',
+            'submitter_name' => 'User 31',
             'data' => [
                 'consent_checked' => true,
                 'parish_code' => 'P100',
             ],
         ])->assertSessionHasErrors(['form']);
+
+        // Second form from same IP is NOT blocked
+        $otherForm = Form::create([
+            'jurisdiction_id' => $diocese->id,
+            'name' => 'Other Form',
+            'entity_type' => 'contact',
+            'fields' => ['parish_code'],
+            'token' => 'other-form-token',
+            'is_active' => true,
+        ]);
+        RateLimiter::clear('form-submit:'.$otherForm->id.':127.0.0.1');
+        $this->post(route('public-form.submit', $otherForm->token), [
+            'submitter_email' => 'other@example.com',
+            'submitter_name' => 'Other User',
+            'data' => ['parish_code' => 'P200'],
+        ])->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('PublicForm/ThankYou'));
     }
 
     public function test_form_builder_enforces_tenant_isolation(): void

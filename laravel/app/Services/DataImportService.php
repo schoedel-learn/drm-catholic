@@ -9,6 +9,7 @@ use App\Models\ImportBatch;
 use App\Models\ImportRow;
 use App\Models\Organization;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -81,23 +82,7 @@ class DataImportService
             'column_mapping' => $mapping,
         ]);
 
-        foreach ($rows as $index => $rawRow) {
-            $mapped = $this->applyMapping($rawRow, $mapping, $entityType);
-            [$status, $duplicateId, $issues] = $this->evaluateRow($mapped, $entityType, $jurisdictionId);
-
-            ImportRow::create([
-                'jurisdiction_id' => $jurisdictionId,
-                'import_batch_id' => $batch->id,
-                'row_number' => $index + 1,
-                'raw_data' => $rawRow,
-                'mapped_data' => $mapped,
-                'status' => $status,
-                'duplicate_match_id' => $duplicateId,
-                'issues' => $issues ?: null,
-            ]);
-        }
-
-        $batch->refreshCounts();
+        $this->stagePreparedRows($batch, $rows, $mapping, $entityType, $jurisdictionId);
 
         return $batch;
     }
@@ -134,24 +119,138 @@ class DataImportService
             'column_mapping' => null,
         ]);
 
-        foreach ($extracted as $index => $mapped) {
-            [$status, $duplicateId, $issues] = $this->evaluateRow($mapped, $entityType, $jurisdictionId);
+        $this->stagePreparedRows($batch, $extracted, null, $entityType, $jurisdictionId);
 
-            ImportRow::create([
+        return $batch;
+    }
+
+    /**
+     * Evaluate rows in O(1) against a preloaded duplicate lookup and chunk-insert ImportRows.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, string>|null  $mapping
+     */
+    private function stagePreparedRows(ImportBatch $batch, array $rows, ?array $mapping, string $entityType, ?string $jurisdictionId): void
+    {
+        $lookup = $this->preloadDuplicateLookup($entityType);
+        $now = now()->toDateTimeString();
+        $insertRows = [];
+
+        foreach ($rows as $index => $rawRow) {
+            $mapped = $mapping !== null
+                ? $this->applyMapping($rawRow, $mapping, $entityType)
+                : $rawRow;
+
+            [$status, $duplicateId, $issues] = $this->evaluateRowWithLookup($mapped, $entityType, $lookup);
+
+            $insertRows[] = [
                 'jurisdiction_id' => $jurisdictionId,
                 'import_batch_id' => $batch->id,
                 'row_number' => $index + 1,
-                'raw_data' => $mapped,
-                'mapped_data' => $mapped,
+                'raw_data' => json_encode($rawRow),
+                'mapped_data' => json_encode($mapped),
                 'status' => $status,
                 'duplicate_match_id' => $duplicateId,
-                'issues' => $issues ?: null,
-            ]);
+                'issues' => ! empty($issues) ? json_encode($issues) : null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
         }
 
-        $batch->refreshCounts();
+        DB::transaction(function () use ($insertRows, $batch) {
+            foreach (array_chunk($insertRows, 200) as $chunk) {
+                ImportRow::insert($chunk);
+            }
 
-        return $batch;
+            $batch->refreshCounts();
+        });
+    }
+
+    /**
+     * Preload existing tenant keys once to eliminate O(N) duplicate queries during import staging.
+     *
+     * @return array<string, array<string, array{id: string, label: string}>>
+     */
+    private function preloadDuplicateLookup(string $entityType): array
+    {
+        if ($entityType === ImportBatch::ENTITY_ORGANIZATION) {
+            $byName = [];
+            foreach (Organization::query()->get(['id', 'name']) as $org) {
+                $byName[mb_strtolower(trim($org->name))] = [
+                    'id' => (string) $org->id,
+                    'label' => $org->name,
+                ];
+            }
+
+            return ['org_name' => $byName];
+        }
+
+        $byEmail = [];
+        $byName = [];
+        foreach (Contact::query()->get(['id', 'first_name', 'last_name', 'email']) as $contact) {
+            $email = trim((string) ($contact->email ?? ''));
+            if ($email !== '') {
+                $byEmail[mb_strtolower($email)] = [
+                    'id' => (string) $contact->id,
+                    'label' => $email,
+                ];
+            }
+
+            $first = trim((string) ($contact->first_name ?? ''));
+            $last = trim((string) ($contact->last_name ?? ''));
+            if ($first !== '' && $last !== '') {
+                $byName[mb_strtolower($first).'|'.mb_strtolower($last)] = [
+                    'id' => (string) $contact->id,
+                    'label' => "{$first} {$last}",
+                ];
+            }
+        }
+
+        return ['email' => $byEmail, 'name' => $byName];
+    }
+
+    /**
+     * @return array{0: string, 1: ?string, 2: array<int, string>}
+     */
+    private function evaluateRowWithLookup(array $mapped, string $entityType, array $lookup): array
+    {
+        if ($entityType === ImportBatch::ENTITY_ORGANIZATION) {
+            $name = trim((string) ($mapped['name'] ?? ''));
+            if ($name === '') {
+                return [ImportRow::STATUS_NEEDS_REVIEW, null, ['Missing organization name']];
+            }
+
+            $match = $lookup['org_name'][mb_strtolower($name)] ?? null;
+            if ($match) {
+                return [ImportRow::STATUS_DUPLICATE, $match['id'], ["Matches existing organization: {$match['label']}"]];
+            }
+
+            return [ImportRow::STATUS_READY, null, []];
+        }
+
+        $first = trim((string) ($mapped['first_name'] ?? ''));
+        $last = trim((string) ($mapped['last_name'] ?? ''));
+        $email = trim((string) ($mapped['email'] ?? ''));
+
+        if ($first === '' && $last === '') {
+            return [ImportRow::STATUS_NEEDS_REVIEW, null, ['Missing first and last name']];
+        }
+
+        if ($email !== '') {
+            $match = $lookup['email'][mb_strtolower($email)] ?? null;
+            if ($match) {
+                return [ImportRow::STATUS_DUPLICATE, $match['id'], ["Matches existing email: {$match['label']}"]];
+            }
+        }
+
+        if ($first !== '' && $last !== '') {
+            $match = $lookup['name'][mb_strtolower($first).'|'.mb_strtolower($last)] ?? null;
+            if ($match) {
+                return [ImportRow::STATUS_DUPLICATE, $match['id'], ["Matches existing contact: {$match['label']}"]];
+            }
+        }
+
+        return [ImportRow::STATUS_READY, null, []];
     }
 
     /**
@@ -289,8 +388,15 @@ class DataImportService
             }
         }
 
-        // Read first worksheet
-        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        // Parse date cell style indexes from xl/styles.xml so Excel serial numbers convert to YYYY-MM-DD
+        $dateStyleIndexes = $this->extractXlsxDateStyles($zip->getFromName('xl/styles.xml'));
+
+        // Resolve the actual first worksheet path from workbook.xml + workbook.xml.rels
+        $firstSheetPath = $this->resolveFirstXlsxSheetPath($zip);
+        $sheetXml = $zip->getFromName($firstSheetPath);
+        if ($sheetXml === false && $firstSheetPath !== 'xl/worksheets/sheet1.xml') {
+            $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        }
         $zip->close();
 
         if ($sheetXml === false) {
@@ -309,6 +415,7 @@ class DataImportService
                 $ref = (string) $cell['r'];
                 $colIndex = $this->xlsxColToIndex($ref);
                 $type = (string) $cell['t'];
+                $styleAttr = isset($cell['s']) ? (int) $cell['s'] : null;
 
                 if ($type === 's') {
                     $idx = (int) ($cell->v ?? 0);
@@ -317,6 +424,20 @@ class DataImportService
                     $val = (string) ($cell->is->t ?? '');
                 } else {
                     $val = (string) ($cell->v ?? '');
+                    if (
+                        $val !== ''
+                        && $type !== 'b'
+                        && $styleAttr !== null
+                        && isset($dateStyleIndexes[$styleAttr])
+                        && is_numeric($val)
+                    ) {
+                        $serial = (float) $val;
+                        if ($serial > 1 && $serial < 100000) {
+                            $val = Carbon::create(1899, 12, 30, 0, 0, 0, 'UTC')
+                                ->addDays((int) floor($serial))
+                                ->toDateString();
+                        }
+                    }
                 }
 
                 $rowCells[$colIndex] = trim($val);
@@ -358,6 +479,95 @@ class DataImportService
         }
 
         return [array_values($headers), $rows];
+    }
+
+    private function resolveFirstXlsxSheetPath(\ZipArchive $zip): string
+    {
+        $workbookXml = $zip->getFromName('xl/workbook.xml');
+        $relsXml = $zip->getFromName('xl/_rels/workbook.xml.rels');
+
+        if ($workbookXml === false || $relsXml === false) {
+            return 'xl/worksheets/sheet1.xml';
+        }
+
+        $wb = @simplexml_load_string($workbookXml);
+        $rels = @simplexml_load_string($relsXml);
+
+        if ($wb === false || $rels === false) {
+            return 'xl/worksheets/sheet1.xml';
+        }
+
+        $wb->registerXPathNamespace('s', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+        $sheets = $wb->xpath('//s:sheets/s:sheet') ?: $wb->xpath('//*[local-name()="sheet"]');
+        if (empty($sheets)) {
+            return 'xl/worksheets/sheet1.xml';
+        }
+
+        $firstSheet = $sheets[0];
+        $rAttrs = $firstSheet->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships');
+        $relId = (string) ($rAttrs['id'] ?? $firstSheet['id'] ?? '');
+        if ($relId === '') {
+            return 'xl/worksheets/sheet1.xml';
+        }
+
+        $relNodes = $rels->xpath('//*[local-name()="Relationship"]') ?: [];
+        foreach ($relNodes as $rel) {
+            if ((string) $rel['Id'] === $relId) {
+                $target = ltrim(str_replace('\\', '/', (string) $rel['Target']), '/');
+                if ($target === '') {
+                    break;
+                }
+
+                return str_starts_with($target, 'xl/') ? $target : 'xl/'.$target;
+            }
+        }
+
+        return 'xl/worksheets/sheet1.xml';
+    }
+
+    /**
+     * Identify cellXfs style indexes that format values as dates.
+     *
+     * @return array<int, bool>
+     */
+    private function extractXlsxDateStyles(string|false $stylesXml): array
+    {
+        if ($stylesXml === false) {
+            return [];
+        }
+
+        $sx = @simplexml_load_string($stylesXml);
+        if ($sx === false) {
+            return [];
+        }
+
+        $customFormats = [];
+        foreach ($sx->xpath('//*[local-name()="numFmts"]/*[local-name()="numFmt"]') ?: [] as $fmt) {
+            $id = (int) $fmt['numFmtId'];
+            $customFormats[$id] = (string) $fmt['formatCode'];
+        }
+
+        $builtInDateIds = array_flip([14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47]);
+        $dateStyles = [];
+        $xfs = $sx->xpath('//*[local-name()="cellXfs"]/*[local-name()="xf"]') ?: [];
+
+        foreach ($xfs as $idx => $xf) {
+            $numFmtId = (int) $xf['numFmtId'];
+            if (isset($builtInDateIds[$numFmtId])) {
+                $dateStyles[$idx] = true;
+
+                continue;
+            }
+
+            if (isset($customFormats[$numFmtId])) {
+                $code = preg_replace('/"[^"]*"|\[[^\]]*\]|\\\\./', '', $customFormats[$numFmtId]) ?? '';
+                if (preg_match('/[ymd]/i', $code)) {
+                    $dateStyles[$idx] = true;
+                }
+            }
+        }
+
+        return $dateStyles;
     }
 
     private function xlsxColToIndex(string $cellRef): int

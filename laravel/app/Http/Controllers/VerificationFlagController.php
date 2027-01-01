@@ -17,6 +17,8 @@ class VerificationFlagController extends Controller
 {
     public function index(Request $request): Response
     {
+        $this->authorize('viewAny', VerificationFlag::class);
+
         $team = $request->user()->currentTeam;
         $tenantId = $team?->jurisdiction_id;
 
@@ -156,14 +158,27 @@ class VerificationFlagController extends Controller
             return $flag;
         });
 
+        $agg = $baseQuery()
+            ->selectRaw(
+                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as pending, '.
+                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as approved, '.
+                'SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as dismissed',
+                [
+                    VerificationFlag::STATUS_PENDING,
+                    VerificationFlag::STATUS_APPROVED,
+                    VerificationFlag::STATUS_DISMISSED,
+                ],
+            )
+            ->first();
+
         return Inertia::render('Verifications/Index', [
             'flags' => $flags,
             'status' => $status,
             'filters' => $request->only(['search']),
             'counts' => [
-                'pending' => $baseQuery()->pending()->count(),
-                'approved' => $baseQuery()->approved()->count(),
-                'dismissed' => $baseQuery()->dismissed()->count(),
+                'pending' => (int) ($agg->pending ?? 0),
+                'approved' => (int) ($agg->approved ?? 0),
+                'dismissed' => (int) ($agg->dismissed ?? 0),
             ],
             'userPermissions' => [
                 'canUpdate' => $team ? $request->user()->hasTeamPermission($team, 'update') : false,
@@ -175,8 +190,9 @@ class VerificationFlagController extends Controller
     {
         $team = $request->user()->currentTeam;
         $tenantId = $team?->jurisdiction_id;
-        abort_unless($team && $request->user()->hasTeamPermission($team, 'update'), 403);
         abort_unless($tenantId && $flag->jurisdiction_id === $tenantId, 404);
+        $this->authorize('update', $flag);
+
         abort_unless($flag->status === VerificationFlag::STATUS_PENDING, 422, 'Only pending flags can be approved.');
 
         $flag->approveAndApply($request->user());
@@ -188,8 +204,9 @@ class VerificationFlagController extends Controller
     {
         $team = $request->user()->currentTeam;
         $tenantId = $team?->jurisdiction_id;
-        abort_unless($team && $request->user()->hasTeamPermission($team, 'update'), 403);
         abort_unless($tenantId && $flag->jurisdiction_id === $tenantId, 404);
+        $this->authorize('update', $flag);
+
         abort_unless($flag->status === VerificationFlag::STATUS_PENDING, 422, 'Only pending flags can be dismissed.');
 
         $flag->dismiss($request->user());

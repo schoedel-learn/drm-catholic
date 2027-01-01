@@ -85,7 +85,31 @@ class TaskController extends Controller
         }
 
         $tasks = $query->paginate(20)->withQueryString();
-        $tasks->through(function (Activity $task) {
+
+        // Batch-load Clergy contacts and external Holy See orgs to eliminate N+1 queries
+        $taskCollection = collect($tasks->items());
+        $clergySubjects = $taskCollection->pluck('subject')->filter(fn ($s) => $s instanceof Clergy);
+        if ($clergySubjects->isNotEmpty()) {
+            (new \Illuminate\Database\Eloquent\Collection($clergySubjects->all()))
+                ->loadMissing('contact:id,title,first_name,last_name');
+        }
+
+        $missingOrgIds = $taskCollection
+            ->filter(fn (Activity $t) => ! $t->subject && $t->subject_type === Organization::class && $t->subject_id)
+            ->pluck('subject_id')
+            ->unique()
+            ->values()
+            ->all();
+
+        $externalOrgs = empty($missingOrgIds)
+            ? collect()
+            : Organization::withoutGlobalScope(TenantScope::class)
+                ->with('jurisdiction:id,type,is_external')
+                ->whereIn('id', $missingOrgIds)
+                ->get()
+                ->keyBy('id');
+
+        $tasks->through(function (Activity $task) use ($externalOrgs) {
             $subject = $task->subject;
             $subjectLabel = 'Constituent';
             $subjectTypeLabel = 'Record';
@@ -100,14 +124,11 @@ class TaskController extends Controller
                 $subjectTypeLabel = 'Organization';
                 $subjectUrl = route('organizations.show', $subject->id);
             } elseif ($subject instanceof Clergy) {
-                $subject->loadMissing('contact:id,title,first_name,last_name');
                 $subjectLabel = trim(($subject->contact?->title ? "{$subject->contact->title} " : '')."{$subject->contact?->first_name} {$subject->contact?->last_name}");
                 $subjectTypeLabel = 'Clergy';
                 $subjectUrl = route('clergy.show', $subject->id);
             } elseif (! $subject && $task->subject_type === Organization::class) {
-                $externalOrg = Organization::withoutGlobalScope(TenantScope::class)
-                    ->with('jurisdiction:id,type,is_external')
-                    ->find($task->subject_id);
+                $externalOrg = $externalOrgs->get($task->subject_id);
                 if ($externalOrg?->jurisdiction?->type === 'holy_see' && $externalOrg->jurisdiction->is_external) {
                     $subjectLabel = $externalOrg->name;
                     $subjectTypeLabel = 'Holy See';
@@ -136,22 +157,12 @@ class TaskController extends Controller
             ? $team->allUsers()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])->values()->all()
             : [];
 
-        $quickSubjects = [
-            'contact' => Contact::query()->orderBy('last_name')->orderBy('first_name')->limit(50)->get(['id', 'title', 'first_name', 'last_name'])
-                ->map(fn (Contact $c) => ['id' => $c->id, 'label' => trim(($c->title ? "{$c->title} " : '')."{$c->first_name} {$c->last_name}")])->values()->all(),
-            'organization' => Organization::query()->orderBy('name')->limit(50)->get(['id', 'name'])
-                ->map(fn (Organization $o) => ['id' => $o->id, 'label' => $o->name])->values()->all(),
-            'clergy' => Clergy::query()->whereHas('contact')->with('contact:id,title,first_name,last_name')->limit(50)->get()
-                ->map(fn (Clergy $cl) => ['id' => $cl->id, 'label' => trim(($cl->contact?->title ? "{$cl->contact->title} " : '')."{$cl->contact?->first_name} {$cl->contact?->last_name}")])->values()->all(),
-        ];
-
         return Inertia::render('Tasks/Index', [
             'tasks' => $tasks,
             'view' => $view,
             'filters' => $request->only(['search', 'assignee_id']),
             'counts' => $counts,
             'teamMembers' => $teamMembers,
-            'quickSubjects' => $quickSubjects,
             'userPermissions' => [
                 'canCreate' => $team ? $user->hasTeamPermission($team, 'create') : false,
                 'canUpdate' => $team ? $user->hasTeamPermission($team, 'update') : false,

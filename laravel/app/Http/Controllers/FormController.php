@@ -80,21 +80,27 @@ class FormController extends Controller
         $this->authorize('view', $form);
 
         $tenantId = $request->user()->currentTeam->jurisdiction_id;
-        $form->load(['submissions' => fn ($q) => $q->orderByDesc('submitted_at')]);
+        $submissions = $form->submissions()
+            ->orderByDesc('submitted_at')
+            ->paginate(25)
+            ->withQueryString();
 
-        [$organizationNames, $roleNames] = $this->resolveLookupMaps($form, $tenantId);
+        [$organizationNames, $roleNames] = $this->resolveLookupMaps($submissions->items(), $tenantId);
+
+        $pendingReviewCount = $form->submissions()
+            ->where('review_status', FormSubmission::REVIEW_PENDING)
+            ->count();
 
         return Inertia::render('Forms/Show', [
             'form' => $form,
+            'submissions' => $submissions,
             'customFields' => CustomField::where('jurisdiction_id', $tenantId)
                 ->where('entity_type', $form->entity_type)
                 ->get()
                 ->keyBy('key'),
             'organizationNames' => $organizationNames,
             'roleNames' => $roleNames,
-            'pendingReviewCount' => $form->submissions
-                ->where('review_status', FormSubmission::REVIEW_PENDING)
-                ->count(),
+            'pendingReviewCount' => $pendingReviewCount,
             'userPermissions' => $this->getUserPermissions($request),
         ]);
     }
@@ -111,7 +117,7 @@ class FormController extends Controller
             ->get()
             ->keyBy('key');
 
-        [$organizationNames, $roleNames] = $this->resolveLookupMaps($form, $tenantId);
+        [$organizationNames, $roleNames] = $this->resolveLookupMaps($form->submissions, $tenantId);
 
         $fieldKeys = $form->fields ?? [];
         $filename = Str::slug($form->name ?: 'form').'-submissions-'.now()->format('Y-m-d').'.csv';
@@ -191,14 +197,15 @@ class FormController extends Controller
     }
 
     /**
+     * @param  iterable<int, FormSubmission>  $submissions
      * @return array{0: array<string, string>, 1: array<string, string>}
      */
-    private function resolveLookupMaps(Form $form, string $tenantId): array
+    private function resolveLookupMaps(iterable $submissions, string $tenantId): array
     {
         $orgIds = [];
         $roleIds = [];
 
-        foreach ($form->submissions as $submission) {
+        foreach ($submissions as $submission) {
             $data = $submission->data ?? [];
             if (! empty($data['organization_id']) && is_string($data['organization_id'])) {
                 $orgIds[] = $data['organization_id'];

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import Pagination from '@/Components/Pagination.vue';
 import { formatUsDate } from '@/utils/dates';
 import { confirmAction } from '@/composables/useConfirm';
@@ -23,10 +24,6 @@ const props = defineProps({
     teamMembers: {
         type: Array,
         default: () => [],
-    },
-    quickSubjects: {
-        type: Object,
-        default: () => ({ contact: [], organization: [], clergy: [] }),
     },
     userPermissions: {
         type: Object,
@@ -92,7 +89,17 @@ const taskForm = useForm({
     assigned_to: '',
 });
 
-const subjectOptions = computed(() => props.quickSubjects?.[taskForm.subject_type] || []);
+const taskSubjectEntityType = computed(() => {
+    if (taskForm.subject_type === 'organization') return 'organizations';
+    if (taskForm.subject_type === 'clergy') return 'clergy';
+    return 'contacts';
+});
+
+const taskSubjectPlaceholder = computed(() => {
+    if (taskForm.subject_type === 'organization') return 'Search organizations...';
+    if (taskForm.subject_type === 'clergy') return 'Search clergy...';
+    return 'Search contacts...';
+});
 
 const tabs = computed(() => [
     { key: 'all_open', label: 'All Open', count: props.counts.all_open },
@@ -194,16 +201,12 @@ const formatDate = (iso) => formatUsDate(iso, 'No due date');
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Link to Record *</label>
-                        <select
+                        <AsyncContactPicker
                             v-model="taskForm.subject_id"
+                            :entity-type="taskSubjectEntityType"
+                            :placeholder="taskSubjectPlaceholder"
                             required
-                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
-                        >
-                            <option value="">Select constituent...</option>
-                            <option v-for="subj in subjectOptions" :key="subj.id" :value="subj.id">
-                                {{ subj.label }}
-                            </option>
-                        </select>
+                        />
                     </div>
                     <div class="sm:col-span-2">
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Task Title</label>

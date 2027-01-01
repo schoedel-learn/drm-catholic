@@ -50,18 +50,31 @@ class RoleController extends Controller
             ->orderBy('category')
             ->pluck('category');
 
+        $agg = RoleDefinition::active()
+            ->forJurisdiction($tenantId)
+            ->selectRaw(
+                'COUNT(*) as total, '.
+                'SUM(CASE WHEN scope = ? THEN 1 ELSE 0 END) as diocesan, '.
+                'SUM(CASE WHEN scope = ? THEN 1 ELSE 0 END) as dual_org, '.
+                'SUM(CASE WHEN jurisdiction_id = ? THEN 1 ELSE 0 END) as custom',
+                [
+                    RoleDefinition::SCOPE_DIOCESAN,
+                    RoleDefinition::SCOPE_DUAL_ORG,
+                    $tenantId ?? '',
+                ],
+            )
+            ->first();
+
         return Inertia::render('Roles/Index', [
             'roles' => $query->get(),
             'filters' => $request->only(['search', 'scope', 'category', 'origin', 'sort']),
             'categories' => $categories,
             'categoryLabels' => RoleDefinition::CATEGORY_LABELS,
             'counts' => [
-                'total' => RoleDefinition::active()->forJurisdiction($tenantId)->count(),
-                'diocesan' => RoleDefinition::active()->forJurisdiction($tenantId)->diocesan()->count(),
-                'dual_org' => RoleDefinition::active()->forJurisdiction($tenantId)->dualOrg()->count(),
-                'custom' => $tenantId
-                    ? RoleDefinition::active()->where('jurisdiction_id', $tenantId)->count()
-                    : 0,
+                'total' => (int) ($agg->total ?? 0),
+                'diocesan' => (int) ($agg->diocesan ?? 0),
+                'dual_org' => (int) ($agg->dual_org ?? 0),
+                'custom' => $tenantId ? (int) ($agg->custom ?? 0) : 0,
             ],
             'userPermissions' => [
                 'canCreate' => $team ? $request->user()->hasTeamPermission($team, 'create') : false,

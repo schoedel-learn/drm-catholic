@@ -2,12 +2,17 @@
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import Pagination from '@/Components/Pagination.vue';
 import { copyToClipboard } from '@/utils/clipboard';
 import { formatUsDateTime } from '@/utils/dates';
 import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     form: Object,
+    submissions: {
+        type: Object,
+        default: () => ({ data: [], total: 0, links: [] }),
+    },
     customFields: Object,
     organizationNames: {
         type: Object,
@@ -231,7 +236,7 @@ const deleteForm = async () => {
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/80 p-6">
                         <div class="flex flex-wrap items-center gap-3">
                             <h3 class="text-lg font-medium text-slate-900">
-                                Submissions ({{ form.submissions?.length || 0 }})
+                                Submissions ({{ submissions.total ?? submissions.data?.length ?? 0 }})
                             </h3>
                             <Link
                                 v-if="pendingReviewCount > 0"
@@ -242,7 +247,7 @@ const deleteForm = async () => {
                             </Link>
                         </div>
                         <a
-                            v-if="form.submissions && form.submissions.length > 0"
+                            v-if="(submissions.total ?? submissions.data?.length ?? 0) > 0"
                             :href="route('form-builder.export', form.id)"
                             class="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold tracking-wider text-slate-700 uppercase shadow-sm hover:bg-slate-100"
                         >
@@ -251,7 +256,7 @@ const deleteForm = async () => {
                     </div>
 
                     <div
-                        v-if="!form.submissions || form.submissions.length === 0"
+                        v-if="!submissions.data || submissions.data.length === 0"
                         class="p-6 text-center text-slate-600"
                     >
                         No submissions yet. Share the link above to start collecting responses.
@@ -284,7 +289,7 @@ const deleteForm = async () => {
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200 bg-white">
-                                <tr v-for="submission in form.submissions" :key="submission.id">
+                                <tr v-for="submission in submissions.data" :key="submission.id">
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="font-medium text-slate-900">{{ submission.submitter_name }}</div>
                                         <div class="text-sm text-slate-600">{{ submission.submitter_email }}</div>
@@ -311,6 +316,9 @@ const deleteForm = async () => {
                                 </tr>
                             </tbody>
                         </table>
+                        <div class="border-t border-slate-200 px-6 py-4">
+                            <Pagination :paginator="submissions" />
+                        </div>
                     </div>
                 </div>
             </div>

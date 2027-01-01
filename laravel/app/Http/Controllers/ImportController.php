@@ -18,6 +18,8 @@ class ImportController extends Controller
 
     public function index(Request $request): Response
     {
+        $this->authorize('viewAny', ImportBatch::class);
+
         $team = $request->user()->currentTeam;
 
         return Inertia::render('Imports/Index', [
@@ -36,8 +38,9 @@ class ImportController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', ImportBatch::class);
+
         $team = $request->user()->currentTeam;
-        abort_unless($team && $request->user()->hasTeamPermission($team, 'create'), 403);
 
         $validated = $request->validate([
             'entity_type' => ['required', Rule::in(ImportBatch::ENTITY_TYPES)],
@@ -71,6 +74,8 @@ class ImportController extends Controller
 
     public function show(Request $request, ImportBatch $batch): Response
     {
+        $this->authorize('view', $batch);
+
         $team = $request->user()->currentTeam;
         $batch->load(['creator:id,name', 'rows']);
 
@@ -85,8 +90,9 @@ class ImportController extends Controller
 
     public function updateRow(Request $request, ImportBatch $batch, ImportRow $row): RedirectResponse
     {
+        $this->authorize('update', $batch);
+
         $team = $request->user()->currentTeam;
-        abort_unless($team && $request->user()->hasTeamPermission($team, 'update'), 403);
         abort_unless($row->import_batch_id === $batch->id, 404);
         abort_if($batch->status === ImportBatch::STATUS_COMMITTED, 422, 'Committed batches cannot be edited.');
 
@@ -121,8 +127,10 @@ class ImportController extends Controller
 
     public function commit(Request $request, ImportBatch $batch): RedirectResponse
     {
+        $this->authorize('view', $batch);
+        $this->authorize('create', ImportBatch::class);
+
         $team = $request->user()->currentTeam;
-        abort_unless($team && $request->user()->hasTeamPermission($team, 'create'), 403);
         abort_if($batch->status === ImportBatch::STATUS_COMMITTED, 422, 'Batch already committed.');
 
         $imported = $this->importService->commitBatch($batch, $team->jurisdiction_id);
@@ -133,8 +141,8 @@ class ImportController extends Controller
 
     public function destroy(Request $request, ImportBatch $batch): RedirectResponse
     {
-        $team = $request->user()->currentTeam;
-        abort_unless($team && $request->user()->hasTeamPermission($team, 'delete'), 403);
+        $this->authorize('delete', $batch);
+
         abort_if($batch->status === ImportBatch::STATUS_COMMITTED, 422, 'Committed batches cannot be deleted.');
 
         $batch->delete();

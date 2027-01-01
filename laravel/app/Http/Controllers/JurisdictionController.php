@@ -57,17 +57,28 @@ class JurisdictionController extends Controller
 
         $team = $request->user()->currentTeam;
 
+        $agg = Jurisdiction::query()
+            ->where('type', '!=', 'holy_see')
+            ->selectRaw(
+                'COUNT(*) as total, '.
+                "SUM(CASE WHEN type = 'archdiocese' THEN 1 ELSE 0 END) as archdiocese, ".
+                "SUM(CASE WHEN type = 'diocese' THEN 1 ELSE 0 END) as diocese, ".
+                "SUM(CASE WHEN type = 'archeparchy' THEN 1 ELSE 0 END) as archeparchy, ".
+                "SUM(CASE WHEN type = 'eparchy' THEN 1 ELSE 0 END) as eparchy"
+            )
+            ->first();
+
         return Inertia::render('Jurisdictions/Index', [
             'jurisdictions' => $jurisdictions,
             'regions' => $regions,
             'states' => $states,
             'filters' => $request->only(['search', 'region', 'type', 'state', 'sort']),
             'counts' => [
-                'total' => Jurisdiction::where('type', '!=', 'holy_see')->count(),
-                'archdiocese' => Jurisdiction::where('type', 'archdiocese')->count(),
-                'diocese' => Jurisdiction::where('type', 'diocese')->count(),
-                'archeparchy' => Jurisdiction::where('type', 'archeparchy')->count(),
-                'eparchy' => Jurisdiction::where('type', 'eparchy')->count(),
+                'total' => (int) ($agg->total ?? 0),
+                'archdiocese' => (int) ($agg->archdiocese ?? 0),
+                'diocese' => (int) ($agg->diocese ?? 0),
+                'archeparchy' => (int) ($agg->archeparchy ?? 0),
+                'eparchy' => (int) ($agg->eparchy ?? 0),
             ],
             'userPermissions' => [
                 'canUpdate' => $team ? $request->user()->hasTeamPermission($team, 'update') : false,

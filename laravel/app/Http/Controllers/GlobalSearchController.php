@@ -22,6 +22,10 @@ class GlobalSearchController extends Controller
         if ($type === 'contacts') {
             $contactQuery = Contact::query()->with('organization:id,name');
 
+            if ($request->query('exclude') === 'clergy') {
+                $contactQuery->doesntHave('clergy');
+            }
+
             if ($q !== '') {
                 $pattern = '%'.mb_strtolower($q).'%';
                 $contactQuery->where(function ($sub) use ($pattern) {
@@ -43,6 +47,67 @@ class GlobalSearchController extends Controller
                     'title' => trim(($c->title ? "{$c->title} " : '')."{$c->first_name} {$c->last_name}"),
                     'subtitle' => collect([$c->role, $c->organization?->name])->filter()->implode(' · ') ?: ($c->email ?: 'Contact'),
                     'url' => route('contacts.show', $c->id),
+                ])
+                ->values();
+
+            return response()->json(['items' => $items]);
+        }
+
+        if ($type === 'organizations') {
+            $orgQuery = Organization::query()->with('entityType:id,name');
+
+            if ($q !== '') {
+                $pattern = '%'.mb_strtolower($q).'%';
+                $orgQuery->where(function ($sub) use ($pattern) {
+                    $sub->whereRaw('LOWER(name) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$pattern]);
+                });
+            }
+
+            $items = $orgQuery
+                ->orderBy('name')
+                ->limit($q === '' ? 10 : 15)
+                ->get()
+                ->map(function (Organization $o) {
+                    $location = collect([$o->address['city'] ?? null, $o->address['state'] ?? null])->filter()->implode(', ');
+
+                    return [
+                        'id' => $o->id,
+                        'title' => $o->name,
+                        'subtitle' => collect([$o->entityType?->name, $location])->filter()->implode(' · ') ?: 'Organization',
+                        'url' => route('organizations.show', $o->id),
+                    ];
+                })
+                ->values();
+
+            return response()->json(['items' => $items]);
+        }
+
+        if ($type === 'clergy') {
+            $clergyQuery = Clergy::query()
+                ->whereHas('contact')
+                ->with('contact:id,title,first_name,last_name,email');
+
+            if ($q !== '') {
+                $pattern = '%'.mb_strtolower($q).'%';
+                $clergyQuery->whereHas('contact', function ($cq) use ($pattern) {
+                    $cq->where(function ($sub) use ($pattern) {
+                        $sub->whereRaw('LOWER(first_name) LIKE ?', [$pattern])
+                            ->orWhereRaw('LOWER(last_name) LIKE ?', [$pattern])
+                            ->orWhereRaw('LOWER(COALESCE(first_name, \'\') || \' \' || COALESCE(last_name, \'\')) LIKE ?', [$pattern])
+                            ->orWhereRaw('LOWER(COALESCE(email, \'\')) LIKE ?', [$pattern]);
+                    });
+                });
+            }
+
+            $items = $clergyQuery
+                ->limit($q === '' ? 10 : 15)
+                ->get()
+                ->map(fn (Clergy $cl) => [
+                    'id' => $cl->id,
+                    'title' => trim(($cl->contact?->title ? "{$cl->contact->title} " : '')."{$cl->contact?->first_name} {$cl->contact?->last_name}"),
+                    'subtitle' => collect([str_replace('_', ' ', ucfirst((string) $cl->ordination_type)), ucfirst((string) $cl->status)])->filter()->implode(' · '),
+                    'url' => route('clergy.show', $cl->id),
                 ])
                 ->values();
 
