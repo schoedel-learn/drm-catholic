@@ -39,6 +39,7 @@ class ProductionDeploymentConfigTest extends TestCase
         $this->assertStringNotContainsString("\r", $script);
         $this->assertStringContainsString('POSTGRES_16', $script);
         $this->assertStringContainsString('github-pool', $script);
+        $this->assertStringContainsString("assertion.environment == 'production'", $script);
         $this->assertStringContainsString('drm-prod-sendgrid-api-key', $script);
     }
 

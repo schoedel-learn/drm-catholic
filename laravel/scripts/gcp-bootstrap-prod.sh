@@ -264,8 +264,8 @@ if ! gcloud iam workload-identity-pools providers describe "${WIF_PROVIDER}" --w
     --location="global" \
     --display-name="GitHub Actions OIDC" \
     --issuer-uri="https://token.actions.githubusercontent.com" \
-    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
-    --attribute-condition="assertion.repository == '${GITHUB_REPO}'" \
+    --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.environment=assertion.environment" \
+    --attribute-condition="assertion.repository == '${GITHUB_REPO}' && assertion.environment == 'production'" \
     --project "${GCP_PROJECT_ID}"
 fi
 
