@@ -1,10 +1,53 @@
 <script setup>
+import { ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 defineProps({
     forms: Array,
+    userPermissions: {
+        type: Object,
+        default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
+    },
 });
+
+const copiedId = ref(null);
+
+const isExpired = (form) => Boolean(form.expires_at && new Date(form.expires_at) < new Date());
+
+const copyToClipboard = async (text) => {
+    if (typeof window === 'undefined') return;
+    if (navigator?.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+};
+
+const copyLink = async (form) => {
+    if (typeof window === 'undefined') return;
+    const url = `${window.location.origin}/forms/${form.token}`;
+    try {
+        await copyToClipboard(url);
+        copiedId.value = form.id;
+        setTimeout(() => {
+            if (copiedId.value === form.id) {
+                copiedId.value = null;
+            }
+        }, 2000);
+    } catch (error) {
+        console.error('Failed to copy form link:', error);
+    }
+};
 </script>
 
 <template>
@@ -13,6 +56,7 @@ defineProps({
             <div class="flex items-center justify-between">
                 <h2 class="text-xl leading-tight font-semibold text-slate-800">Form Builder</h2>
                 <Link
+                    v-if="userPermissions.canCreate"
                     :href="route('form-builder.create')"
                     class="inline-flex items-center rounded-md border border-transparent bg-indigo-700 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase transition hover:bg-indigo-800"
                 >
@@ -42,6 +86,7 @@ defineProps({
                         Create your first public form to collect data from contacts or parishes.
                     </p>
                     <Link
+                        v-if="userPermissions.canCreate"
                         :href="route('form-builder.create')"
                         class="inline-flex items-center rounded-md border border-transparent bg-indigo-700 px-4 py-2 text-xs font-semibold tracking-widest text-white uppercase hover:bg-indigo-800"
                     >
@@ -106,10 +151,16 @@ defineProps({
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span
-                                        v-if="form.is_active"
+                                        v-if="form.is_active && !isExpired(form)"
                                         class="inline-flex rounded-full bg-green-100 px-2 text-xs leading-5 font-semibold text-green-800"
                                     >
                                         Active
+                                    </span>
+                                    <span
+                                        v-else-if="form.is_active && isExpired(form)"
+                                        class="inline-flex rounded-full bg-amber-100 px-2 text-xs leading-5 font-semibold text-amber-800"
+                                    >
+                                        Expired
                                     </span>
                                     <span
                                         v-else
@@ -125,14 +176,11 @@ defineProps({
                                         >View</Link
                                     >
                                     <button
-                                        @click="
-                                            navigator.clipboard.writeText(
-                                                `${window.location.origin}/forms/${form.token}`,
-                                            )
-                                        "
+                                        type="button"
+                                        @click="copyLink(form)"
                                         class="text-slate-700 hover:text-gray-900"
                                     >
-                                        Copy Link
+                                        {{ copiedId === form.id ? 'Copied!' : 'Copy Link' }}
                                     </button>
                                 </td>
                             </tr>

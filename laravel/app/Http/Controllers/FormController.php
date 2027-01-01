@@ -48,6 +48,7 @@ class FormController extends Controller
             'description' => 'nullable|string',
             'entity_type' => 'required|in:contact,organization',
             'fields' => 'required|array|min:1',
+            'fields.*' => 'string',
             'expires_at' => 'nullable|date|after:now',
         ]);
 
@@ -58,6 +59,7 @@ class FormController extends Controller
             'entity_type' => $validated['entity_type'],
             'fields' => $validated['fields'],
             'expires_at' => $validated['expires_at'] ?? null,
+            'is_active' => true,
         ]);
 
         return redirect()->route('form-builder.show', $form)

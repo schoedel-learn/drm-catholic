@@ -12,6 +12,30 @@ const props = defineProps({
     },
 });
 
+const standardFieldLabels = {
+    first_name: 'First Name',
+    last_name: 'Last Name',
+    name: 'Organization Name',
+    phone: 'Phone Number',
+    website: 'Website URL',
+};
+
+const isExpired = computed(() => Boolean(props.form.expires_at && new Date(props.form.expires_at) < new Date()));
+
+const statusLabel = computed(() => {
+    if (!props.form.is_active) return 'Inactive';
+    if (isExpired.value) return 'Expired';
+    return 'Active';
+});
+
+const statusClasses = computed(() => {
+    if (!props.form.is_active) return 'bg-slate-100 text-slate-800';
+    if (isExpired.value) return 'bg-amber-100 text-amber-800';
+    return 'bg-green-100 text-green-800';
+});
+
+const fieldLabel = (key) => props.customFields?.[key]?.label || standardFieldLabels[key] || key;
+
 const copied = ref(false);
 
 const publicUrl = computed(() => {
@@ -19,11 +43,31 @@ const publicUrl = computed(() => {
     return `${origin}/forms/${props.form.token}`;
 });
 
-const copyLink = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-        navigator.clipboard.writeText(publicUrl.value);
+const copyToClipboard = async (text) => {
+    if (typeof window === 'undefined') return;
+    if (navigator?.clipboard?.writeText && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return;
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+};
+
+const copyLink = async () => {
+    try {
+        await copyToClipboard(publicUrl.value);
         copied.value = true;
         setTimeout(() => (copied.value = false), 2000);
+    } catch (error) {
+        console.error('Failed to copy form link:', error);
     }
 };
 
@@ -46,9 +90,20 @@ const deleteForm = () => {
                     <Link :href="route('form-builder.index')" class="text-sm text-indigo-700 hover:text-indigo-800">
                         ← Form Builder
                     </Link>
-                    <h2 class="mt-1 text-xl leading-tight font-semibold text-slate-800">
-                        {{ form.name }}
-                    </h2>
+                    <div class="mt-1 flex flex-wrap items-center gap-2.5">
+                        <h2 class="text-xl leading-tight font-semibold text-slate-800">
+                            {{ form.name }}
+                        </h2>
+                        <span
+                            class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                            :class="statusClasses"
+                        >
+                            {{ statusLabel }}
+                        </span>
+                    </div>
+                    <p v-if="form.expires_at" class="mt-1 text-xs text-slate-600">
+                        Expires {{ new Date(form.expires_at).toLocaleString() }}
+                    </p>
                 </div>
                 <div class="flex gap-2">
                     <button
@@ -151,7 +206,7 @@ const deleteForm = () => {
                                     <td class="px-6 py-4">
                                         <div class="space-y-1 text-sm text-slate-900">
                                             <div v-for="(value, key) in submission.data" :key="key">
-                                                <span class="font-medium">{{ customFields[key]?.label || key }}:</span>
+                                                <span class="font-medium">{{ fieldLabel(key) }}:</span>
                                                 {{ Array.isArray(value) ? value.join(', ') : value }}
                                             </div>
                                         </div>

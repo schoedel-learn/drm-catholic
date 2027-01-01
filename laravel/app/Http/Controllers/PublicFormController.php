@@ -7,6 +7,7 @@ use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Services\FormSubmissionProcessor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 
@@ -94,22 +95,24 @@ class PublicFormController extends Controller
         $rules = [
             'submitter_email' => 'required|email',
             'submitter_name' => 'required|string|max:255',
+            'data' => 'nullable|array',
         ];
 
         foreach ($customFields as $field) {
             if ($field->required) {
-                $rules["data.{$field->key}"] = 'required';
+                $rules["data.{$field->key}"] = $field->type === 'checkbox' ? 'accepted' : 'required';
             }
         }
 
         $validated = $request->validate($rules);
+        $submittedData = Arr::only($request->input('data', []), $form->fields);
 
         // Create submission
         $submission = FormSubmission::create([
             'form_id' => $form->id,
             'submitter_email' => $validated['submitter_email'],
             'submitter_name' => $validated['submitter_name'],
-            'data' => $request->input('data', []),
+            'data' => $submittedData,
             'submitted_at' => now(),
             'ip_address' => $request->ip(),
         ]);

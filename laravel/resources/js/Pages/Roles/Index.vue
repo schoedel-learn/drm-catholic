@@ -438,7 +438,7 @@ const scopeBadge = (s) =>
                             v-model="roleForm.parent_office"
                             type="text"
                             class="mt-1 block w-full"
-                            placeholder="e.g., Chancery"
+                            placeholder="e.g., Diocesan Office"
                         />
                     </div>
 

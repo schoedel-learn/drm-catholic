@@ -1,28 +1,33 @@
 <script setup>
 import { Head, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
 
 const props = defineProps({
     form: Object,
     fields: Array,
 });
 
+const initialFieldValues = Object.fromEntries(
+    (props.fields || []).map((field) => {
+        if (field.type === 'multiselect') return [field.key, []];
+        if (field.type === 'checkbox') return [field.key, false];
+        return [field.key, ''];
+    }),
+);
+
 const formData = useForm({
     submitter_name: '',
     submitter_email: '',
-    data: {},
+    responses: initialFieldValues,
     website_url: '', // Honeypot field
 });
 
-const isSubmitting = ref(false);
-
 const submit = () => {
-    isSubmitting.value = true;
-    formData.post(route('public-form.submit', props.form.token), {
-        onFinish: () => {
-            isSubmitting.value = false;
-        },
-    });
+    formData
+        .transform(({ responses, ...rest }) => ({
+            ...rest,
+            data: responses,
+        }))
+        .post(route('public-form.submit', props.form.token));
 };
 </script>
 
@@ -130,7 +135,7 @@ const submit = () => {
                             <input
                                 v-if="field.type === 'text'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 type="text"
                                 :required="field.required"
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -140,7 +145,7 @@ const submit = () => {
                             <textarea
                                 v-else-if="field.type === 'textarea'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 :required="field.required"
                                 rows="4"
                                 class="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -150,7 +155,7 @@ const submit = () => {
                             <input
                                 v-else-if="field.type === 'number'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 type="number"
                                 :required="field.required"
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -160,7 +165,7 @@ const submit = () => {
                             <input
                                 v-else-if="field.type === 'date'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 type="date"
                                 :required="field.required"
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -170,7 +175,7 @@ const submit = () => {
                             <input
                                 v-else-if="field.type === 'email'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 type="email"
                                 :required="field.required"
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -180,7 +185,7 @@ const submit = () => {
                             <input
                                 v-else-if="field.type === 'phone'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 type="tel"
                                 :required="field.required"
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -191,7 +196,7 @@ const submit = () => {
                             <input
                                 v-else-if="field.type === 'url'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 type="url"
                                 :required="field.required"
                                 class="w-full rounded-xl border border-gray-200 px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -203,7 +208,7 @@ const submit = () => {
                                 <span class="absolute top-1/2 left-4 -translate-y-1/2 text-gray-500">$</span>
                                 <input
                                     :id="field.key"
-                                    v-model="formData.data[field.key]"
+                                    v-model="formData.responses[field.key]"
                                     type="number"
                                     step="0.01"
                                     :required="field.required"
@@ -216,7 +221,7 @@ const submit = () => {
                                 <input
                                     type="checkbox"
                                     :id="field.key"
-                                    v-model="formData.data[field.key]"
+                                    v-model="formData.responses[field.key]"
                                     class="h-5 w-5 rounded-lg border-gray-300 text-indigo-600 focus:ring-indigo-500"
                                 />
                                 <span class="text-gray-600">Yes</span>
@@ -226,7 +231,7 @@ const submit = () => {
                             <select
                                 v-else-if="field.type === 'select'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 :required="field.required"
                                 class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
                             >
@@ -240,7 +245,7 @@ const submit = () => {
                             <select
                                 v-else-if="field.type === 'multiselect'"
                                 :id="field.key"
-                                v-model="formData.data[field.key]"
+                                v-model="formData.responses[field.key]"
                                 :required="field.required"
                                 multiple
                                 class="min-h-[120px] w-full rounded-xl border border-gray-200 bg-white px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
@@ -249,6 +254,10 @@ const submit = () => {
                                     {{ option }}
                                 </option>
                             </select>
+
+                            <p v-if="formData.errors[`data.${field.key}`]" class="mt-1 text-sm text-red-500">
+                                {{ formData.errors[`data.${field.key}`] }}
+                            </p>
                         </div>
                     </div>
 

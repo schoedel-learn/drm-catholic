@@ -56,7 +56,7 @@ const deleteField = (id) => {
             <div class="py-1">
                 <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">Custom Fields</h2>
                 <p class="mt-1 text-sm font-medium text-slate-600">
-                    Extend contact and organization schemas for your chancery.
+                    Extend contact and organization schemas for your diocese.
                 </p>
             </div>
         </template>

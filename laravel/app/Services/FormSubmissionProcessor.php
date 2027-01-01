@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Contact;
+use App\Models\Form;
 use App\Models\FormSubmission;
 use App\Models\Organization;
 use App\Scopes\TenantScope;
@@ -17,15 +18,15 @@ class FormSubmissionProcessor
      */
     public function process(FormSubmission $submission): void
     {
-        $form = $submission->form;
+        $form = $submission->form()->withoutGlobalScopes()->firstOrFail();
 
         // We must perform matching within the correct jurisdiction context
         // and bypass the TenantScope which relies on auth user (since this is a guest action)
 
         DB::transaction(function () use ($submission, $form) {
             $entity = match ($form->entity_type) {
-                'contact' => $this->processContact($submission),
-                'organization' => $this->processOrganization($submission),
+                'contact' => $this->processContact($submission, $form),
+                'organization' => $this->processOrganization($submission, $form),
                 default => null,
             };
 
@@ -35,10 +36,9 @@ class FormSubmissionProcessor
         });
     }
 
-    protected function processContact(FormSubmission $submission): Model
+    protected function processContact(FormSubmission $submission, Form $form): Model
     {
-        $form = $submission->form;
-        $data = $submission->data;
+        $data = $submission->data ?? [];
         $email = $submission->submitter_email;
         $name = $submission->submitter_name;
 
@@ -65,37 +65,39 @@ class FormSubmissionProcessor
             $contact->email = $email;
         }
 
-        // 2. Update Basic Fields if present in form data
-        if (isset($data['first_name'])) {
+        // 2. Update Basic Fields if non-blank in form data
+        if (filled($data['first_name'] ?? null)) {
             $contact->first_name = $data['first_name'];
         }
-        if (isset($data['last_name'])) {
+        if (filled($data['last_name'] ?? null)) {
             $contact->last_name = $data['last_name'];
         }
-        if (isset($data['phone'])) {
+        if (filled($data['phone'] ?? null)) {
             $contact->phone = $data['phone'];
         }
 
-        // 3. Merge Custom Fields
+        // 3. Merge Custom Fields (skip blank strings/nulls; keep explicit booleans like false)
         $customData = $contact->custom_data ?? [];
         foreach ($data as $key => $value) {
             // Skip core fields we handled above
             if (in_array($key, ['first_name', 'last_name', 'phone', 'email'])) {
                 continue;
             }
+            if ($value === null || $value === '') {
+                continue;
+            }
             $customData[$key] = $value;
         }
         $contact->custom_data = $customData;
 
-        $contact->save(); // Use saveQuietly to avoid triggering Observers that might expect an auth user
+        $contact->save();
 
         return $contact;
     }
 
-    protected function processOrganization(FormSubmission $submission): Model
+    protected function processOrganization(FormSubmission $submission, Form $form): Model
     {
-        $form = $submission->form;
-        $data = $submission->data;
+        $data = $submission->data ?? [];
         $email = $submission->submitter_email; // Often the contact person's email
 
         // Search by email is weaker for Org, but if 'website' or 'name' is in data, we could use that.
@@ -111,30 +113,31 @@ class FormSubmissionProcessor
             $org = new Organization;
             $org->id = (string) Str::uuid();
             $org->jurisdiction_id = $form->jurisdiction_id;
-            $org->name = $submission->submitter_name; // Defaulting org name to submitter name if new? Or should be distinct?
-            // Usually for Org forms, there's a specific 'Organization Name' field.
-            // If the form has a field mapping to 'name', we'll overwrite this below.
+            $org->name = $submission->submitter_name; // Defaulting org name to submitter name if new
             $org->email = $email;
         }
 
-        // Update Basic Fields
-        if (isset($data['name'])) {
+        // Update Basic Fields if non-blank in form data
+        if (filled($data['name'] ?? null)) {
             $org->name = $data['name'];
         }
-        if (isset($data['phone'])) {
+        if (filled($data['phone'] ?? null)) {
             $org->phone = $data['phone'];
         }
-        if (isset($data['website'])) {
+        if (filled($data['website'] ?? null)) {
             $org->website = $data['website'];
         }
-        if (isset($data['address'])) {
+        if (filled($data['address'] ?? null)) {
             $org->address = $data['address'];
         }
 
-        // Merge Custom Fields
+        // Merge Custom Fields (skip blank strings/nulls; keep explicit booleans like false)
         $customData = $org->custom_data ?? [];
         foreach ($data as $key => $value) {
             if (in_array($key, ['name', 'phone', 'website', 'address', 'email'])) {
+                continue;
+            }
+            if ($value === null || $value === '') {
                 continue;
             }
             $customData[$key] = $value;

@@ -463,9 +463,9 @@ const formatLiturgyDate = (isoDate) => {
                 </section>
 
                 <!-- Configuration Shortcuts -->
-                <section aria-label="Chancery configuration">
+                <section aria-label="Diocesan configuration">
                     <h3 class="mb-4 text-xs font-bold tracking-wider text-slate-600 uppercase">
-                        Chancery Configuration
+                        Diocesan Configuration
                     </h3>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <Link
@@ -513,7 +513,7 @@ const formatLiturgyDate = (isoDate) => {
                                 <div>
                                     <h4 class="font-semibold text-slate-900">Custom Fields</h4>
                                     <p class="mt-1 text-sm text-slate-600">
-                                        Extend contact and organization schemas for your chancery.
+                                        Extend contact and organization schemas for your diocese.
                                     </p>
                                 </div>
                             </div>

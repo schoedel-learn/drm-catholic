@@ -106,7 +106,7 @@ const deleteOrganization = (id) => {
                 <div class="min-w-0">
                     <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">Organizations</h2>
                     <p class="mt-1 text-sm font-medium text-slate-600">
-                        Filter parishes, schools, chancery offices, and ministries.
+                        Filter parishes, schools, diocesan offices, and ministries.
                     </p>
                 </div>
                 <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">

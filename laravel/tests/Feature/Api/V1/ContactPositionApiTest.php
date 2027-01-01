@@ -26,9 +26,9 @@ class ContactPositionApiTest extends TestCase
         $user->currentTeam->forceFill(['jurisdiction_id' => $jurisdiction->id])->save();
         Sanctum::actingAs($user);
 
-        $chancery = Organization::withoutGlobalScopes()->create([
+        $diocesanOffice = Organization::withoutGlobalScopes()->create([
             'jurisdiction_id' => $jurisdiction->id,
-            'name' => 'Diocesan Chancery',
+            'name' => 'Diocesan Pastoral Center',
         ]);
         $contact = Contact::withoutGlobalScopes()->create([
             'owner_jurisdiction_id' => $jurisdiction->id,
@@ -40,7 +40,7 @@ class ContactPositionApiTest extends TestCase
         $role = RoleDefinition::system()->where('slug', 'chancellor')->firstOrFail();
 
         $created = $this->postJson("/api/v1/contacts/{$contact->id}/positions", [
-            'organization_id' => $chancery->id,
+            'organization_id' => $diocesanOffice->id,
             'role_definition_id' => $role->id,
             'local_title' => 'Archdiocesan Chancellor',
             'is_primary' => true,

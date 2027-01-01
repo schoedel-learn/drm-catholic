@@ -36,7 +36,7 @@ class DemoSeeder extends Seeder
 
     private const ACADEMY_ID = '20000000-0000-4000-8000-000000000004';
 
-    private const CHANCERY_ID = '20000000-0000-4000-8000-000000000005';
+    private const DIOCESAN_OFFICE_ID = '20000000-0000-4000-8000-000000000005';
 
     private const CONTACT_FR_OCONNOR_ID = '30000000-0000-4000-8000-000000000001';
 
@@ -91,7 +91,7 @@ class DemoSeeder extends Seeder
                 'city' => 'St. Jude',
                 'bishop' => 'Most Rev. Thomas Alvarez',
                 'website' => 'https://stjudediocese.example.invalid',
-                'email' => 'chancery@stjudediocese.example.invalid',
+                'email' => 'office@stjudediocese.example.invalid',
                 'phone' => '+1 202-555-0100',
                 'address' => [
                     'street' => '100 Cathedral Square',
@@ -142,7 +142,7 @@ class DemoSeeder extends Seeder
                 'base_entity' => EntityType::BASE_ORGANIZATION,
                 'icon' => 'briefcase',
                 'color' => 'slate',
-                'description' => 'Chancery departments and diocesan pastoral offices.',
+                'description' => 'Diocesan departments and pastoral offices.',
             ],
         ];
 
@@ -173,7 +173,7 @@ class DemoSeeder extends Seeder
         $team = $user->ownedTeams()->updateOrCreate(
             ['personal_team' => true],
             [
-                'name' => 'Diocese of St. Jude Chancery',
+                'name' => 'Diocese of St. Jude',
                 'jurisdiction_id' => $jurisdiction->id,
             ],
         );
@@ -274,13 +274,13 @@ class DemoSeeder extends Seeder
                 'custom_data' => null,
             ],
             [
-                'id' => self::CHANCERY_ID,
+                'id' => self::DIOCESAN_OFFICE_ID,
                 'entity_type_id' => self::OFFICE_TYPE_ID,
-                'name' => 'Diocesan Chancery & Pastoral Center',
+                'name' => 'Diocesan Pastoral Center',
                 'address' => ['street' => '102 Cathedral Square', 'city' => 'St. Jude', 'state' => 'EX', 'zip' => '00001'],
                 'phone' => '+1 202-555-0105',
-                'email' => 'pastoral@chancery.stjude.example.invalid',
-                'website' => 'https://chancery.stjude.example.invalid',
+                'email' => 'pastoral@stjude.example.invalid',
+                'website' => 'https://pastoral.stjude.example.invalid',
                 'custom_data' => null,
             ],
         ];
@@ -345,8 +345,8 @@ class DemoSeeder extends Seeder
                 'title' => 'Dr.',
                 'role' => 'Chancellor',
                 'entity_type_id' => null,
-                'organization_id' => self::CHANCERY_ID,
-                'email' => 'e.morales@chancery.stjude.example.invalid',
+                'organization_id' => self::DIOCESAN_OFFICE_ID,
+                'email' => 'e.morales@stjude.example.invalid',
                 'phone' => '+1 202-555-0114',
                 'notes' => 'Oversees canonical archives and diocesan administration.',
                 'custom_data' => ['safe_environment_status' => 'Compliant', 'preferred_language' => 'Spanish'],
@@ -545,7 +545,7 @@ class DemoSeeder extends Seeder
                 'title' => 'Presbyteral Council Meeting',
                 'description' => 'Quarterly gathering of the diocesan presbyteral council with Bishop Alvarez.',
                 'start_at' => now()->addDays(3)->startOfDay(),
-                'location' => 'Diocesan Chancery & Pastoral Center',
+                'location' => 'Diocesan Pastoral Center',
                 'category' => 'diocesan',
             ],
             [

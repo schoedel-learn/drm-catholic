@@ -171,7 +171,7 @@ const orderBadgeClass = (order) => {
                         >
                             <div>
                                 <p class="text-xs font-semibold tracking-wider text-indigo-200 uppercase">
-                                    Primary U.S. Chancery Channel
+                                    Primary U.S. Diocesan Channel
                                 </p>
                                 <h4 class="mt-1.5 text-lg font-bold text-white">{{ nunciature.name }}</h4>
                                 <p v-if="nunciature.leader_name" class="mt-1 text-sm font-medium text-slate-200">

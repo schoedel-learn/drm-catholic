@@ -277,7 +277,7 @@ class EntityType extends Model
                 'base_entity' => self::BASE_ORGANIZATION,
                 'icon' => 'folder',
                 'color' => 'blue',
-                'description' => 'Chancery and diocesan departments operating within a secretariat or office.',
+                'description' => 'Diocesan departments operating within a secretariat or office.',
                 'is_system' => true,
             ],
             [

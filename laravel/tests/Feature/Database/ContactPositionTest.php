@@ -20,9 +20,9 @@ class ContactPositionTest extends TestCase
         $this->seed(RoleDefinitionSeeder::class);
 
         $jurisdiction = Jurisdiction::factory()->create();
-        $chancery = Organization::create([
+        $diocesanOffice = Organization::create([
             'jurisdiction_id' => $jurisdiction->id,
-            'name' => 'Diocesan Chancery',
+            'name' => 'Diocesan Pastoral Center',
         ]);
         $contact = Contact::create([
             'owner_jurisdiction_id' => $jurisdiction->id,
@@ -36,7 +36,7 @@ class ContactPositionTest extends TestCase
 
         $position = ContactPosition::create([
             'contact_id' => $contact->id,
-            'organization_id' => $chancery->id,
+            'organization_id' => $diocesanOffice->id,
             'role_definition_id' => $cfoRole->id,
             'local_title' => 'Secretariat Director for Finance',
             'is_primary' => true,

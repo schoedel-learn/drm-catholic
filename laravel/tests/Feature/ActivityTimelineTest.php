@@ -95,7 +95,7 @@ class ActivityTimelineTest extends TestCase
             'subject_type' => Contact::class,
             'subject_id' => $contactA->id,
             'type' => 'note',
-            'body' => 'Confidential chancery note',
+            'body' => 'Confidential diocesan note',
             'created_by' => $userA->id,
         ]);
 
