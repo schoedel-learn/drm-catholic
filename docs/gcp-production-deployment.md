@@ -1,0 +1,138 @@
+# Google Cloud Production Deployment Guide (`drm.catholic.work`)
+
+This guide takes DRM Catholic from your existing Google Cloud project (currently used for Gemini) to a production hosting stack using:
+
+- **Cloud Run** (`drm-prod`) — FrankenPHP + PHP 8.4, auto-HTTPS, scales cleanly
+- **Cloud SQL for PostgreSQL 16** (`drm-prod-pg`) — persistent database with daily backups and 7-day point-in-time recovery
+- **Cloud Storage** (`<project>-drm-prod-public`) — mounted at `/app/storage/app/public` so uploaded diocesan logos persist across deploys
+- **Secret Manager** — pinned secrets (`APP_KEY`, `DB_PASSWORD`, SendGrid API key, and optional paid Gemini API key)
+- **Cloud Run Jobs + Cloud Scheduler** — safe `migrate --force` job (`drm-prod-migrate`) and weekday 7:30 AM reminders job (`drm-prod-reminders`)
+- **SendGrid SMTP** (`smtp.sendgrid.net:587`) + **GoDaddy DNS** (`drm.catholic.work`)
+- **GitHub Actions (Workload Identity Federation)** — keyless deploys via [deploy-prod.yml](../.github/workflows/deploy-prod.yml)
+
+Your existing public demo pipeline (`laravel/Dockerfile`, `laravel/scripts/start-demo.sh`, `.github/workflows/deploy-demo.yml`) remains completely untouched.
+
+---
+
+## Step 1: Confirm Billing on Your Existing GCP Project
+
+1. Open [Google Cloud Console](https://console.cloud.google.com/) and select your existing project.
+2. Confirm a **Billing Account** is linked under **Billing** (Cloud SQL and Cloud Run require billing enabled).
+3. **Important privacy check:** If you ever enable optional AI in production, confirm your Gemini API project is on a **paid/commercial billing tier** (not the free tier) so Google's no-training API terms match your Privacy Policy.
+
+---
+
+## Step 2: Configure SendGrid & GoDaddy DNS for Email
+
+1. In [SendGrid](https://app.sendgrid.com/), go to **Settings → Sender Authentication → Authenticate Your Domain**.
+2. Choose **GoDaddy** as your DNS host and enter `catholic.work` (or `drm.catholic.work`).
+3. Add the **3 CNAME records** SendGrid gives you into **GoDaddy → Domain Portfolio → `catholic.work` → DNS → Add New Record**, then click **Verify** in SendGrid.
+4. Go to **Settings → API Keys → Create API Key**:
+   - Name: `drm-catholic-production`
+   - Permissions: **Restricted Access → Mail Send (Full Access)**
+   - Copy the generated key (`SG....`) — you will paste it once into Cloud Shell in Step 3.
+
+---
+
+## Step 3: Run the One-Time Bootstrap Script in Google Cloud Shell
+
+You do **not** need to install `gcloud` on Windows. Use the browser terminal:
+
+1. In Google Cloud Console, click **Activate Cloud Shell** (`>_` icon in the top bar).
+2. Run:
+   ```bash
+   git clone https://github.com/schoedel-learn/drm-catholic.git
+   cd drm-catholic
+   export GCP_PROJECT_ID="YOUR-PROJECT-ID"
+   bash laravel/scripts/gcp-bootstrap-prod.sh
+   ```
+   *(Replace `YOUR-PROJECT-ID` with your actual GCP Project ID shown in Cloud Console.)*
+3. When prompted, paste your **SendGrid API Key** (`SG....`, input is hidden).
+4. Cloud SQL creation takes ~5–10 minutes. When complete, the script prints a table of exact values for **Step 4**.
+
+> **Optional cost note:** The default tier `db-f1-micro` keeps starter costs low (~$10–$35/mo total for the first few dioceses). When onboarding larger dioceses, upgrade easily via Cloud SQL Console to `db-g1-small` or `db-custom-2-4096`.
+
+---
+
+## Step 4: Add GitHub `production` Environment Variables
+
+1. On GitHub, open **`schoedel-learn/drm-catholic` → Settings → Environments → New environment**.
+2. Name it **`production`**.
+3. *(Recommended)* Check **Required reviewers** and add yourself so every production release gets your approval click.
+4. Under **Environment variables**, paste every variable printed by `gcp-bootstrap-prod.sh`:
+   - `GCP_PROJECT_ID`
+   - `GCP_REGION`
+   - `GCP_ARTIFACT_REPOSITORY`
+   - `GCP_WIF_PROVIDER`
+   - `GCP_DEPLOYER_SERVICE_ACCOUNT`
+   - `GCP_CLOUDSQL_CONNECTION_NAME`
+   - `GCS_PUBLIC_BUCKET`
+   - `CLOUD_RUN_SERVICE`
+   - `APP_URL` (`https://drm.catholic.work`)
+   - `MAIL_FROM_ADDRESS` (e.g., `noreply@drm.catholic.work`)
+   - `APP_KEY_SECRET_VERSION`
+   - `DB_PASSWORD_SECRET_VERSION`
+   - `SENDGRID_API_KEY_SECRET_VERSION`
+
+*(Leave `GEMINI_API_KEY_SECRET_VERSION` unset if you want production to stay 100% AI-free at the server level as well as per-diocese.)*
+
+---
+
+## Step 5: Run Your First Production Deploy
+
+1. In GitHub, go to **Actions → Deploy DRM Production → Run workflow**.
+2. Check **`seed_reference_data` = `true`** (for the initial launch only — seeds US dioceses, canonical roles, liturgical calendar, Holy See, and USCCB committees; never seeds demo users or fictional data).
+3. Click **Run workflow**.
+
+The workflow builds `laravel/Dockerfile.prod`, runs `drm-prod-migrate` (`migrate --force` + `ProductionReferenceSeeder`), updates `drm-prod-reminders`, deploys `drm-prod`, verifies `/api/v1/health`, and promotes traffic.
+
+---
+
+## Step 6: Point `drm.catholic.work` (GoDaddy) to Cloud Run
+
+In **Google Cloud Shell**, create the custom domain mapping:
+
+```bash
+gcloud beta run domain-mappings create \
+  --service drm-prod \
+  --domain drm.catholic.work \
+  --region us-central1 \
+  --project "$GCP_PROJECT_ID"
+```
+
+1. If Google asks you to verify ownership of `catholic.work`, add the shown **TXT record** in **GoDaddy DNS** and wait ~5 minutes, then re-run the command.
+2. Once verified, Google outputs the exact DNS records (typically a `CNAME` record for `drm` pointing to `ghs.googlehosted.com.`).
+3. Add that record in **GoDaddy → `catholic.work` → DNS** (delete any conflicting `A`/`CNAME` record for `drm`).
+4. Google Cloud automatically provisions and renews the **HTTPS/SSL certificate** (usually 15–60 minutes after DNS propagates).
+
+---
+
+## Step 7: Provision Your First Real Diocesan Tenant (No SSH Needed)
+
+Run this one-liner in **Google Cloud Shell** to create a real diocesan workspace bound to its jurisdiction:
+
+```bash
+gcloud run jobs execute drm-prod-migrate \
+  --region us-central1 \
+  --project "$GCP_PROJECT_ID" \
+  --args="tenant:provision,--jurisdiction=Diocese of Example,--email=chancellor@example.org,--name=Jane Doe" \
+  --wait
+```
+
+Inspect the execution logs in Cloud Console → **Cloud Run → Jobs → `drm-prod-migrate`** to retrieve the generated initial password (then ask the admin to change their password and enable 2FA right away).
+
+---
+
+## Step 8: Optional Paid Gemini API Key (If Enabling Opt-In AI Later)
+
+Even if you add a server key, every diocese still starts with **AI OFF by default (`Local Mode — No AI`)**. To make optional AI available only for dioceses that explicitly opt in via Team Settings:
+
+```bash
+printf '%s' "YOUR_PAID_GEMINI_API_KEY" | gcloud secrets create drm-prod-gemini-api-key --replication-policy=automatic --data-file=- --project "$GCP_PROJECT_ID"
+gcloud secrets add-iam-policy-binding drm-prod-gemini-api-key \
+  --member="serviceAccount:drm-prod-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com" \
+  --role="roles/secretmanager.secretAccessor" \
+  --project "$GCP_PROJECT_ID"
+```
+
+Then add `GEMINI_API_KEY_SECRET_VERSION = 1` to the GitHub `production` environment and re-run **Deploy DRM Production**.

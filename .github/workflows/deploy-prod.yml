@@ -1,0 +1,363 @@
+name: Deploy DRM Production
+
+# Deploys tagged releases (v*) or manual dispatches to Google Cloud Run backed
+# by Cloud SQL (PostgreSQL 16), Cloud Storage (GCS volume mount for diocesan
+# logos), Secret Manager, and SendGrid SMTP.
+#
+# Deployment order:
+#   1. Build immutable production image from laravel/Dockerfile.prod and push
+#   2. Update & run `drm-prod-migrate` Cloud Run Job (`migrate --force` and
+#      optional `ProductionReferenceSeeder` on initial launch)
+#   3. Update `drm-prod-reminders` Cloud Run Job (triggered by Cloud Scheduler)
+#   4. Stage `drm-prod` revision with no traffic (when updating an existing
+#      service), verify `/api/v1/health`, then promote 100% traffic
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      seed_reference_data:
+        description: 'Run ProductionReferenceSeeder (check true on initial launch)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: drm-prod-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy production
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 45
+
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION || 'us-central1' }}
+      GCP_ARTIFACT_REPOSITORY: ${{ vars.GCP_ARTIFACT_REPOSITORY || 'drm-catholic' }}
+      GCP_CLOUDSQL_CONNECTION_NAME: ${{ vars.GCP_CLOUDSQL_CONNECTION_NAME }}
+      GCS_PUBLIC_BUCKET: ${{ vars.GCS_PUBLIC_BUCKET }}
+      CLOUD_RUN_SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'drm-prod' }}
+      MIGRATE_JOB_NAME: drm-prod-migrate
+      REMINDERS_JOB_NAME: drm-prod-reminders
+      IMAGE_NAME: drm-catholic-prod
+      APP_URL: ${{ vars.APP_URL || 'https://drm.catholic.work' }}
+      DB_DATABASE: ${{ vars.DB_DATABASE || 'drm_prod' }}
+      DB_USERNAME: ${{ vars.DB_USERNAME || 'drm_app' }}
+      MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS || 'noreply@drm.catholic.work' }}
+      MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME || 'DRM Catholic' }}
+      APP_KEY_SECRET_NAME: drm-prod-app-key
+      DB_PASSWORD_SECRET_NAME: drm-prod-db-password
+      SENDGRID_API_KEY_SECRET_NAME: drm-prod-sendgrid-api-key
+      GEMINI_API_KEY_SECRET_NAME: drm-prod-gemini-api-key
+      APP_KEY_SECRET_VERSION: ${{ vars.APP_KEY_SECRET_VERSION }}
+      DB_PASSWORD_SECRET_VERSION: ${{ vars.DB_PASSWORD_SECRET_VERSION }}
+      SENDGRID_API_KEY_SECRET_VERSION: ${{ vars.SENDGRID_API_KEY_SECRET_VERSION }}
+      GEMINI_API_KEY_SECRET_VERSION: ${{ vars.GEMINI_API_KEY_SECRET_VERSION || '' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          version: '>= 502.0.0'
+
+      - name: Configure Docker for Artifact Registry
+        run: |
+          set -euo pipefail
+          gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+
+      - name: Resolve image references
+        id: image
+        run: |
+          set -euo pipefail
+          registry_host="${GCP_REGION}-docker.pkg.dev"
+          image_repo="${registry_host}/${GCP_PROJECT_ID}/${GCP_ARTIFACT_REPOSITORY}/${IMAGE_NAME}"
+          image_tag="${image_repo}:${GITHUB_SHA}"
+          {
+            echo "image_repo=${image_repo}"
+            echo "image_tag=${image_tag}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Immutable image tag: ${image_tag}"
+
+      - name: Build and push production image
+        id: push
+        env:
+          IMAGE_TAG: ${{ steps.image.outputs.image_tag }}
+          IMAGE_REPO: ${{ steps.image.outputs.image_repo }}
+        run: |
+          set -euo pipefail
+          docker build -f laravel/Dockerfile.prod -t "${IMAGE_TAG}" laravel
+          docker push "${IMAGE_TAG}"
+          digest="$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${IMAGE_TAG}" \
+            | grep "^${IMAGE_REPO}@" | head -n 1 | sed 's/.*@//')"
+          case "${digest}" in
+            sha256:*) ;;
+            *) echo "::error::Could not determine a sha256 digest for ${IMAGE_TAG}" >&2; exit 1 ;;
+          esac
+          echo "image_digest_ref=${IMAGE_REPO}@${digest}" >> "$GITHUB_OUTPUT"
+          echo "Recorded digest ${digest}"
+
+      - name: Run migrations and update Cloud Run Jobs
+        env:
+          IMAGE_DIGEST_REF: ${{ steps.push.outputs.image_digest_ref }}
+          SEED_REFERENCE_DATA: ${{ inputs.seed_reference_data || 'false' }}
+        run: |
+          set -euo pipefail
+
+          : "${GCP_PROJECT_ID:?}"
+          : "${GCP_REGION:?}"
+          : "${GCP_CLOUDSQL_CONNECTION_NAME:?}"
+          : "${APP_KEY_SECRET_VERSION:?}"
+          : "${DB_PASSWORD_SECRET_VERSION:?}"
+          : "${SENDGRID_API_KEY_SECRET_VERSION:?}"
+
+          # Reject unpinned secret versions ("latest", empty, non-numeric)
+          for pair in \
+            "APP_KEY_SECRET_VERSION=${APP_KEY_SECRET_VERSION}" \
+            "DB_PASSWORD_SECRET_VERSION=${DB_PASSWORD_SECRET_VERSION}" \
+            "SENDGRID_API_KEY_SECRET_VERSION=${SENDGRID_API_KEY_SECRET_VERSION}"; do
+            name="${pair%%=*}"; value="${pair#*=}"
+            if ! [[ "${value}" =~ ^[1-9][0-9]*$ ]]; then
+              echo "::error::${name} must be a pinned positive-integer secret version (got '${value}')" >&2
+              exit 1
+            fi
+          done
+
+          if [[ -n "${GEMINI_API_KEY_SECRET_VERSION}" ]] && ! [[ "${GEMINI_API_KEY_SECRET_VERSION}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::GEMINI_API_KEY_SECRET_VERSION must be empty or a pinned positive-integer secret version" >&2
+            exit 1
+          fi
+
+          RUNTIME_SA="drm-prod-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+          gcloud_common=(--project "${GCP_PROJECT_ID}" --region "${GCP_REGION}" --quiet)
+
+          JOB_ENV="APP_ENV=production"
+          JOB_ENV+="@@APP_DEBUG=false"
+          JOB_ENV+="@@DEMO_MODE=false"
+          JOB_ENV+="@@APP_URL=${APP_URL}"
+          JOB_ENV+="@@DB_CONNECTION=pgsql"
+          JOB_ENV+="@@DB_HOST=/cloudsql/${GCP_CLOUDSQL_CONNECTION_NAME}"
+          JOB_ENV+="@@DB_PORT=5432"
+          JOB_ENV+="@@DB_DATABASE=${DB_DATABASE}"
+          JOB_ENV+="@@DB_USERNAME=${DB_USERNAME}"
+          JOB_ENV+="@@CACHE_STORE=database"
+          JOB_ENV+="@@SESSION_DRIVER=database"
+          JOB_ENV+="@@QUEUE_CONNECTION=sync"
+          JOB_ENV+="@@LOG_CHANNEL=stderr"
+          JOB_ENV+="@@LOG_STDERR_FORMATTER=Monolog\\Formatter\\JsonFormatter"
+          JOB_ENV+="@@DEPLOYMENT_GIT_SHA=${GITHUB_SHA}"
+
+          REMINDER_ENV="${JOB_ENV}"
+          REMINDER_ENV+="@@MAIL_MAILER=smtp"
+          REMINDER_ENV+="@@MAIL_HOST=smtp.sendgrid.net"
+          REMINDER_ENV+="@@MAIL_PORT=587"
+          REMINDER_ENV+="@@MAIL_SCHEME=smtp"
+          REMINDER_ENV+="@@MAIL_USERNAME=apikey"
+          REMINDER_ENV+="@@MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}"
+          REMINDER_ENV+="@@MAIL_FROM_NAME=${MAIL_FROM_NAME}"
+
+          MIGRATE_SECRETS="APP_KEY=${APP_KEY_SECRET_NAME}:${APP_KEY_SECRET_VERSION}"
+          MIGRATE_SECRETS+=",DB_PASSWORD=${DB_PASSWORD_SECRET_NAME}:${DB_PASSWORD_SECRET_VERSION}"
+
+          REMINDER_SECRETS="${MIGRATE_SECRETS}"
+          REMINDER_SECRETS+=",MAIL_PASSWORD=${SENDGRID_API_KEY_SECRET_NAME}:${SENDGRID_API_KEY_SECRET_VERSION}"
+
+          # 1. Create/update & execute migration job
+          gcloud run jobs deploy "${MIGRATE_JOB_NAME}" \
+            "${gcloud_common[@]}" \
+            --image "${IMAGE_DIGEST_REF}" \
+            --service-account "${RUNTIME_SA}" \
+            --set-cloudsql-instances "${GCP_CLOUDSQL_CONNECTION_NAME}" \
+            --cpu 1 \
+            --memory 512Mi \
+            --task-timeout 600 \
+            --max-retries 1 \
+            --args="migrate,--force" \
+            --set-env-vars "^@@^${JOB_ENV}" \
+            --set-secrets "${MIGRATE_SECRETS}"
+
+          echo "Executing migration job..."
+          gcloud run jobs execute "${MIGRATE_JOB_NAME}" "${gcloud_common[@]}" --wait
+
+          # 2. Optional reference-catalog seed (safe & idempotent; no demo data)
+          if [[ "${SEED_REFERENCE_DATA}" == "true" ]]; then
+            echo "Seeding production reference catalogs..."
+            gcloud run jobs execute "${MIGRATE_JOB_NAME}" "${gcloud_common[@]}" \
+              --args="db:seed,--class=ProductionReferenceSeeder,--force" \
+              --wait
+          fi
+
+          # 3. Create/update scheduled weekday reminders job
+          gcloud run jobs deploy "${REMINDERS_JOB_NAME}" \
+            "${gcloud_common[@]}" \
+            --image "${IMAGE_DIGEST_REF}" \
+            --service-account "${RUNTIME_SA}" \
+            --set-cloudsql-instances "${GCP_CLOUDSQL_CONNECTION_NAME}" \
+            --cpu 1 \
+            --memory 512Mi \
+            --task-timeout 300 \
+            --max-retries 1 \
+            --args="drm:send-reminders" \
+            --set-env-vars "^@@^${REMINDER_ENV}" \
+            --set-secrets "${REMINDER_SECRETS}"
+
+      - name: Deploy candidate, verify health, and promote
+        env:
+          IMAGE_DIGEST_REF: ${{ steps.push.outputs.image_digest_ref }}
+        run: |
+          set -euo pipefail
+
+          : "${GCP_PROJECT_ID:?}"
+          : "${GCP_REGION:?}"
+          : "${GCP_CLOUDSQL_CONNECTION_NAME:?}"
+          : "${GCS_PUBLIC_BUCKET:?}"
+          : "${CLOUD_RUN_SERVICE:?}"
+          : "${IMAGE_DIGEST_REF:?}"
+
+          RUNTIME_SA="drm-prod-runtime@${GCP_PROJECT_ID}.iam.gserviceaccount.com"
+          CANDIDATE_TAG="prod-${GITHUB_SHA:0:12}"
+          gcloud_common=(--project "${GCP_PROJECT_ID}" --region "${GCP_REGION}" --quiet)
+
+          if gcloud run services describe "${CLOUD_RUN_SERVICE}" "${gcloud_common[@]}" \
+               --format='value(metadata.name)' >/dev/null 2>&1; then
+            SERVICE_EXISTS=true
+          else
+            SERVICE_EXISTS=false
+          fi
+
+          BASELINE_REVISION=""
+          SERVICE_URL=""
+          if [[ "${SERVICE_EXISTS}" == true ]]; then
+            DESCRIBE_JSON="$(gcloud run services describe "${CLOUD_RUN_SERVICE}" "${gcloud_common[@]}" --format=json)"
+            SERVICE_URL="$(jq -r '.status.url // ""' <<<"${DESCRIBE_JSON}")"
+            BASELINE_REVISION="$(jq -r 'first(.status.traffic[]? | select((.percent // 0) > 0 and (.tag == null)) | .revisionName) // ""' <<<"${DESCRIBE_JSON}")"
+            if [[ -z "${BASELINE_REVISION}" ]]; then
+              BASELINE_REVISION="$(jq -r '.status.latestReadyRevisionName // ""' <<<"${DESCRIBE_JSON}")"
+            fi
+            echo "Rollback baseline revision: ${BASELINE_REVISION:-<none>}"
+          fi
+
+          finalize() {
+            local status=$?
+            trap - EXIT
+            if [[ ${status} -eq 0 ]]; then
+              exit 0
+            fi
+            echo "::warning::Production deployment failed (exit ${status}); running rollback" >&2
+            if [[ "${SERVICE_EXISTS}" == true && -n "${BASELINE_REVISION}" ]]; then
+              gcloud run services update-traffic "${CLOUD_RUN_SERVICE}" "${gcloud_common[@]}" \
+                --to-revisions "${BASELINE_REVISION}=100" >&2 \
+                || echo "::error::Rollback to ${BASELINE_REVISION} failed; manual intervention required" >&2
+            fi
+            exit ${status}
+          }
+          trap finalize EXIT
+
+          ENV_VARS="APP_ENV=production"
+          ENV_VARS+="@@APP_DEBUG=false"
+          ENV_VARS+="@@DEMO_MODE=false"
+          ENV_VARS+="@@APP_URL=${APP_URL}"
+          ENV_VARS+="@@DB_CONNECTION=pgsql"
+          ENV_VARS+="@@DB_HOST=/cloudsql/${GCP_CLOUDSQL_CONNECTION_NAME}"
+          ENV_VARS+="@@DB_PORT=5432"
+          ENV_VARS+="@@DB_DATABASE=${DB_DATABASE}"
+          ENV_VARS+="@@DB_USERNAME=${DB_USERNAME}"
+          ENV_VARS+="@@SESSION_DRIVER=database"
+          ENV_VARS+="@@SESSION_SECURE_COOKIE=true"
+          ENV_VARS+="@@CACHE_STORE=database"
+          ENV_VARS+="@@QUEUE_CONNECTION=sync"
+          ENV_VARS+="@@MAIL_MAILER=smtp"
+          ENV_VARS+="@@MAIL_HOST=smtp.sendgrid.net"
+          ENV_VARS+="@@MAIL_PORT=587"
+          ENV_VARS+="@@MAIL_SCHEME=smtp"
+          ENV_VARS+="@@MAIL_USERNAME=apikey"
+          ENV_VARS+="@@MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS}"
+          ENV_VARS+="@@MAIL_FROM_NAME=${MAIL_FROM_NAME}"
+          ENV_VARS+="@@LOG_CHANNEL=stderr"
+          ENV_VARS+="@@LOG_STDERR_FORMATTER=Monolog\\Formatter\\JsonFormatter"
+          ENV_VARS+="@@DEPLOYMENT_GIT_SHA=${GITHUB_SHA}"
+
+          SECRET_MAPPINGS="APP_KEY=${APP_KEY_SECRET_NAME}:${APP_KEY_SECRET_VERSION}"
+          SECRET_MAPPINGS+=",DB_PASSWORD=${DB_PASSWORD_SECRET_NAME}:${DB_PASSWORD_SECRET_VERSION}"
+          SECRET_MAPPINGS+=",MAIL_PASSWORD=${SENDGRID_API_KEY_SECRET_NAME}:${SENDGRID_API_KEY_SECRET_VERSION}"
+          if [[ -n "${GEMINI_API_KEY_SECRET_VERSION}" ]]; then
+            SECRET_MAPPINGS+=",GEMINI_API_KEY=${GEMINI_API_KEY_SECRET_NAME}:${GEMINI_API_KEY_SECRET_VERSION}"
+          fi
+
+          deploy_args=(
+            "${CLOUD_RUN_SERVICE}"
+            "${gcloud_common[@]}"
+            --image "${IMAGE_DIGEST_REF}"
+            --tag "${CANDIDATE_TAG}"
+            --allow-unauthenticated
+            --port 8080
+            --cpu 1
+            --memory 512Mi
+            --concurrency 40
+            --timeout 60
+            --min-instances 0
+            --max-instances 3
+            --service-account "${RUNTIME_SA}"
+            --add-cloudsql-instances "${GCP_CLOUDSQL_CONNECTION_NAME}"
+            --add-volume "name=public-storage,type=cloud-storage,bucket=${GCS_PUBLIC_BUCKET}"
+            --add-volume-mount "volume=public-storage,mount-path=/app/storage/app/public"
+            --set-env-vars "^@@^${ENV_VARS}"
+            --set-secrets "${SECRET_MAPPINGS}"
+          )
+
+          if [[ "${SERVICE_EXISTS}" == true ]]; then
+            deploy_args+=(--no-traffic)
+          fi
+
+          gcloud run deploy "${deploy_args[@]}"
+
+          POST_JSON="$(gcloud run services describe "${CLOUD_RUN_SERVICE}" "${gcloud_common[@]}" --format=json)"
+          if [[ -z "${SERVICE_URL}" ]]; then
+            SERVICE_URL="$(jq -r '.status.url // ""' <<<"${POST_JSON}")"
+          fi
+          CANDIDATE_REVISION="$(jq -r --arg t "${CANDIDATE_TAG}" 'first(.status.traffic[]? | select(.tag == $t) | .revisionName) // ""' <<<"${POST_JSON}")"
+          CANDIDATE_URL="$(jq -r --arg t "${CANDIDATE_TAG}" 'first(.status.traffic[]? | select(.tag == $t) | .url) // ""' <<<"${POST_JSON}")"
+
+          [[ -n "${CANDIDATE_REVISION}" ]] || { echo "::error::Could not resolve candidate revision" >&2; exit 1; }
+          [[ -n "${CANDIDATE_URL}" ]] || { echo "::error::Could not resolve candidate URL" >&2; exit 1; }
+
+          echo "Probing candidate health at ${CANDIDATE_URL}/api/v1/health"
+          HEALTH_BODY=""
+          for attempt in 1 2 3 4 5 6; do
+            if HEALTH_BODY="$(curl -sfS --max-time 15 "${CANDIDATE_URL}/api/v1/health")"; then
+              break
+            fi
+            echo "Health probe attempt ${attempt} failed; retrying..."
+            sleep 5
+          done
+
+          echo "Health response: ${HEALTH_BODY}"
+          HEALTH_STATUS="$(jq -r '.status // ""' <<<"${HEALTH_BODY}")"
+          [[ "${HEALTH_STATUS}" == "ok" ]] \
+            || { echo "::error::Candidate health status was '${HEALTH_STATUS}', expected 'ok'" >&2; exit 1; }
+
+          if [[ "${SERVICE_EXISTS}" == true ]]; then
+            echo "Promoting ${CANDIDATE_REVISION} to 100% traffic"
+            gcloud run services update-traffic "${CLOUD_RUN_SERVICE}" "${gcloud_common[@]}" \
+              --to-revisions "${CANDIDATE_REVISION}=100"
+          fi
+
+          echo "Production deployment succeeded: ${CLOUD_RUN_SERVICE} serves ${GITHUB_SHA} at ${APP_URL} (${SERVICE_URL})"
