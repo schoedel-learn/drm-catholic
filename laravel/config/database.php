@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            'pooled' => env('DB_POOLED', false),
+            'direct' => env('DB_DIRECT_HOST') ? ['host' => env('DB_DIRECT_HOST')] : [],
         ],
 
         'sqlsrv' => [

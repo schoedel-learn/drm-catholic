@@ -67,6 +67,8 @@ jobs:
       DB_DATABASE: ${{ vars.DB_DATABASE || 'drm_prod' }}
       DB_USERNAME: ${{ vars.DB_USERNAME || 'drm_app' }}
       DB_SSLMODE: ${{ vars.DB_SSLMODE || 'require' }}
+      DB_POOLED: ${{ vars.DB_POOLED || 'true' }}
+      DB_DIRECT_HOST: ${{ vars.DB_DIRECT_HOST }}
       MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS || 'noreply@drm.catholic.work' }}
       MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME || 'DRM Catholic' }}
       APP_KEY_SECRET_NAME: drm-prod-app-key
@@ -146,6 +148,7 @@ jobs:
           : "${GCP_PROJECT_ID:?}"
           : "${GCP_REGION:?}"
           : "${DB_HOST:?}"
+          : "${DB_DIRECT_HOST:?}"
           : "${APP_KEY_SECRET_VERSION:?}"
           : "${DB_PASSWORD_SECRET_VERSION:?}"
           : "${SENDGRID_API_KEY_SECRET_VERSION:?}"
@@ -178,6 +181,8 @@ jobs:
           JOB_ENV+="@@DB_HOST=${DB_HOST}"
           JOB_ENV+="@@DB_PORT=${DB_PORT}"
           JOB_ENV+="@@DB_SSLMODE=${DB_SSLMODE}"
+          JOB_ENV+="@@DB_POOLED=${DB_POOLED}"
+          JOB_ENV+="@@DB_DIRECT_HOST=${DB_DIRECT_HOST}"
           JOB_ENV+="@@DB_DATABASE=${DB_DATABASE}"
           JOB_ENV+="@@DB_USERNAME=${DB_USERNAME}"
           JOB_ENV+="@@CACHE_STORE=database"
@@ -253,6 +258,7 @@ jobs:
           : "${GCP_PROJECT_ID:?}"
           : "${GCP_REGION:?}"
           : "${DB_HOST:?}"
+          : "${DB_DIRECT_HOST:?}"
           : "${GCS_PUBLIC_BUCKET:?}"
           : "${CLOUD_RUN_SERVICE:?}"
           : "${IMAGE_DIGEST_REF:?}"
@@ -304,6 +310,8 @@ jobs:
           ENV_VARS+="@@DB_HOST=${DB_HOST}"
           ENV_VARS+="@@DB_PORT=${DB_PORT}"
           ENV_VARS+="@@DB_SSLMODE=${DB_SSLMODE}"
+          ENV_VARS+="@@DB_POOLED=${DB_POOLED}"
+          ENV_VARS+="@@DB_DIRECT_HOST=${DB_DIRECT_HOST}"
           ENV_VARS+="@@DB_DATABASE=${DB_DATABASE}"
           ENV_VARS+="@@DB_USERNAME=${DB_USERNAME}"
           ENV_VARS+="@@SESSION_DRIVER=database"
