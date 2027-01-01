@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import Pagination from '@/Components/Pagination.vue';
+import { formatUsDate, todayIsoLocal } from '@/utils/dates';
 
 const props = defineProps({
     tab: {
@@ -68,7 +69,7 @@ const certForm = useForm({
     category: '',
     issuing_body: '',
     certificate_number: '',
-    issued_at: new Date().toISOString().slice(0, 10),
+    issued_at: todayIsoLocal(),
     expires_at: '',
     credit_hours: '',
     notes: '',
@@ -450,8 +451,8 @@ const deleteCert = (cert) => {
                                                 {{ [cert.certificate_number, cert.credit_hours ? `${cert.credit_hours} hrs` : null].filter(Boolean).join(' · ') || '—' }}
                                             </div>
                                         </td>
-                                        <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">{{ cert.issued_at || '—' }}</td>
-                                        <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">{{ cert.expires_at || 'Never' }}</td>
+                                        <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">{{ cert.issued_at ? formatUsDate(cert.issued_at) : '—' }}</td>
+                                        <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">{{ cert.expires_at ? formatUsDate(cert.expires_at) : 'Never' }}</td>
                                         <td class="px-4 py-3.5 whitespace-nowrap">
                                             <span :class="['rounded-full px-2.5 py-0.5 text-xs font-semibold', statusBadge(cert.effective_status).cls]">
                                                 {{ statusBadge(cert.effective_status).label }}

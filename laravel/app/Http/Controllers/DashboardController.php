@@ -51,7 +51,9 @@ class DashboardController extends Controller
             ->map(fn (CalendarEvent $event) => [
                 'id' => $event->id,
                 'title' => $event->title,
-                'start_at' => $event->start_at->toIso8601String(),
+                'start_at' => $event->all_day
+                    ? $event->start_at->toDateString()
+                    : $event->start_at->toIso8601String(),
                 'all_day' => $event->all_day,
                 'location' => $event->location,
                 'category' => $event->category,

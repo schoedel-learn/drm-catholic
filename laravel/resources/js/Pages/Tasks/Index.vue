@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import Pagination from '@/Components/Pagination.vue';
+import { formatUsDate } from '@/utils/dates';
 
 const props = defineProps({
     tasks: Object,
@@ -94,10 +95,7 @@ const submitTask = () => {
     });
 };
 
-const formatDate = (iso) => {
-    if (!iso) return 'No due date';
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-};
+const formatDate = (iso) => formatUsDate(iso, 'No due date');
 </script>
 
 <template>

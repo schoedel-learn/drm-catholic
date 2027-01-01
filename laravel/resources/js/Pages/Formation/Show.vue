@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
+import { formatUsDate, formatUsDateTime, todayIsoLocal } from '@/utils/dates';
 
 const props = defineProps({
     program: Object,
@@ -177,7 +178,7 @@ const completeAndCertify = (enrollment) => {
         route('formation.enrollments.update', [props.program.id, enrollment.id]),
         {
             status: 'completed',
-            completed_at: new Date().toISOString().slice(0, 10),
+            completed_at: todayIsoLocal(),
             issue_certification: true,
         },
         { preserveScroll: true },
@@ -198,10 +199,7 @@ const removeEnrollment = (enrollment) => {
     }
 };
 
-const formatDateTime = (iso) => {
-    if (!iso) return '—';
-    return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-};
+const formatDateTime = (iso) => formatUsDateTime(iso, '—');
 </script>
 
 <template>
@@ -576,8 +574,8 @@ const formatDateTime = (iso) => {
                                     <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-700">{{ e.hours_earned ?? '—' }}</td>
                                     <td class="px-4 py-3.5 text-xs whitespace-nowrap">
                                         <span v-if="e.certification" class="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-800">
-                                            Issued {{ e.certification.issued_at }}
-                                            <span v-if="e.certification.expires_at"> (exp. {{ e.certification.expires_at }})</span>
+                                            Issued {{ formatUsDate(e.certification.issued_at) }}
+                                            <span v-if="e.certification.expires_at"> (exp. {{ formatUsDate(e.certification.expires_at) }})</span>
                                         </span>
                                         <span v-else class="text-slate-400">Not issued</span>
                                     </td>

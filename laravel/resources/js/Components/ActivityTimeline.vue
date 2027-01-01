@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import { formatUsDate, formatUsDateTime } from '@/utils/dates';
 
 const props = defineProps({
     subjectType: {
@@ -133,25 +134,9 @@ const filteredActivities = computed(() => {
 
 const openTaskCount = computed(() => props.activities.filter((a) => a.type === 'task' && !a.completed_at).length);
 
-const formatDateTime = (iso) => {
-    if (!iso) return '';
-    return new Date(iso).toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
-};
+const formatDateTime = (iso) => formatUsDateTime(iso);
 
-const formatDateOnly = (iso) => {
-    if (!iso) return '';
-    return new Date(iso).toLocaleDateString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
-};
+const formatDateOnly = (iso) => formatUsDate(iso);
 
 const typeMeta = (type) => TYPE_META[type] || TYPE_META.note;
 </script>

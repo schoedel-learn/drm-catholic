@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { copyToClipboard } from '@/utils/clipboard';
+import { formatUsDateTime } from '@/utils/dates';
 
 const props = defineProps({
     form: Object,
@@ -100,24 +102,6 @@ const publicUrl = computed(() => {
     return `${origin}/forms/${props.form.token}`;
 });
 
-const copyToClipboard = async (text) => {
-    if (typeof window === 'undefined') return;
-    if (navigator?.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return;
-    }
-
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.left = '-9999px';
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand('copy');
-    document.body.removeChild(textarea);
-};
-
 const copyLink = async () => {
     try {
         await copyToClipboard(publicUrl.value);
@@ -173,7 +157,7 @@ const deleteForm = () => {
                         </span>
                     </div>
                     <p v-if="form.expires_at" class="mt-1 text-xs text-slate-600">
-                        Expires {{ new Date(form.expires_at).toLocaleString() }}
+                        Expires {{ formatUsDateTime(form.expires_at) }}
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -300,7 +284,7 @@ const deleteForm = () => {
                                         <div class="text-sm text-slate-600">{{ submission.submitter_email }}</div>
                                     </td>
                                     <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
-                                        {{ new Date(submission.submitted_at).toLocaleString() }}
+                                        {{ formatUsDateTime(submission.submitted_at) }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span

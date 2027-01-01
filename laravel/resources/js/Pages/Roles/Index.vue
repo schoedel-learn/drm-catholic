@@ -23,6 +23,10 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    categoryLabels: {
+        type: Object,
+        default: () => ({}),
+    },
     counts: {
         type: Object,
         default: () => ({ total: 0, diocesan: 0, dual_org: 0, custom: 0 }),
@@ -49,18 +53,10 @@ const sortOptions = [
 ];
 
 const formatCategory = (cat) => {
-    const map = {
-        clergy_tribunal: 'Clergy & Tribunal',
-        national_usccb: 'USCCB (National)',
-        dual_org: 'Dual-Org',
-        religious_order: 'Religious Order',
-        catholic_charities: 'Catholic Charities',
-        sacred_site: 'Missions & Shrines',
-        university: 'Catholic University',
-        healthcare: 'Catholic Healthcare',
-        universal_holy_see: 'Holy See & Curia',
-    };
-    return map[cat] || cat.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
+    if (props.categoryLabels?.[cat]) {
+        return props.categoryLabels[cat];
+    }
+    return cat.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
 };
 
 const activeChips = computed(() => {

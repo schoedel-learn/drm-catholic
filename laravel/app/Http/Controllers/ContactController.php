@@ -317,7 +317,7 @@ class ContactController extends Controller
             'certifications.program:id,title,code',
             'formationEnrollments.program:id,title,code',
             'formationEnrollments.session:id,title,start_at',
-            'eventAttendances.event:id,title,start_at,end_at,location,category',
+            'eventAttendances.event:id,title,start_at,end_at,all_day,location,category',
         ]);
 
         $certifications = $contact->certifications
@@ -369,7 +369,10 @@ class ContactController extends Controller
                 'id' => $a->id,
                 'event_id' => $a->calendar_event_id,
                 'title' => $a->event->title,
-                'start_at' => $a->event->start_at?->toIso8601String(),
+                'start_at' => $a->event->all_day
+                    ? $a->event->start_at?->toDateString()
+                    : $a->event->start_at?->toIso8601String(),
+                'all_day' => (bool) $a->event->all_day,
                 'location' => $a->event->location,
                 'category' => $a->event->category,
                 'status' => $a->status,

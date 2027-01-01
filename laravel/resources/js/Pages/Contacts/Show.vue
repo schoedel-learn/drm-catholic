@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import ActivityTimeline from '@/Components/ActivityTimeline.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { formatUsDate, todayIsoLocal } from '@/utils/dates';
 
 const props = defineProps({
     contact: Object,
@@ -64,7 +65,7 @@ const certForm = useForm({
     category: '',
     issuing_body: '',
     certificate_number: '',
-    issued_at: new Date().toISOString().slice(0, 10),
+    issued_at: todayIsoLocal(),
     expires_at: '',
     credit_hours: '',
 });
@@ -121,10 +122,7 @@ const attendanceBadge = (status) => {
     return map[status] || { label: status, cls: 'bg-slate-100 text-slate-700' };
 };
 
-const formatEventDate = (iso) => {
-    if (!iso) return '';
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-};
+const formatEventDate = (iso) => formatUsDate(iso);
 
 const showAddGroup = ref(false);
 const groupForm = useForm({
@@ -411,7 +409,7 @@ const formatCustomValue = (value) => {
                                         · Standard: {{ pos.role_definition.common_name }}
                                     </span>
                                     <span v-if="pos.start_date" class="text-slate-500">
-                                        · Since {{ pos.start_date }}
+                                        · Since {{ formatUsDate(pos.start_date) }}
                                     </span>
                                 </div>
                             </div>
@@ -469,9 +467,9 @@ const formatCustomValue = (value) => {
                                     </span>
                                 </p>
                                 <p class="text-xs text-slate-600">
-                                    Started {{ assignment.start_date?.substring(0, 10) }}
+                                    Started {{ formatUsDate(assignment.start_date) }}
                                     <span v-if="assignment.end_date">
-                                        · Ended {{ assignment.end_date.substring(0, 10) }}</span
+                                        · Ended {{ formatUsDate(assignment.end_date) }}</span
                                     >
                                 </p>
                             </div>
@@ -606,8 +604,8 @@ const formatCustomValue = (value) => {
                                     </span>
                                 </div>
                                 <div class="mt-0.5 text-xs text-slate-600">
-                                    Issued {{ cert.issued_at }}
-                                    <span v-if="cert.expires_at"> · Expires {{ cert.expires_at }}</span>
+                                    Issued {{ formatUsDate(cert.issued_at) }}
+                                    <span v-if="cert.expires_at"> · Expires {{ formatUsDate(cert.expires_at) }}</span>
                                     <span v-if="cert.credit_hours"> · {{ cert.credit_hours }} hrs</span>
                                     <span v-if="cert.certificate_number"> · #{{ cert.certificate_number }}</span>
                                 </div>

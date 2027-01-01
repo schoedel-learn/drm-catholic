@@ -5,6 +5,7 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 import FilterBar from '@/Components/FilterBar.vue';
 import Pagination from '@/Components/Pagination.vue';
 import SavedViewsBar from '@/Components/SavedViewsBar.vue';
+import { copyToClipboard } from '@/utils/clipboard';
 import debounce from 'lodash/debounce';
 
 const props = defineProps({
@@ -119,20 +120,8 @@ const copySelectedEmails = async () => {
                 .filter(Boolean),
         ),
     ];
-    if (!emails.length || typeof window === 'undefined') return;
-    const text = emails.join('; ');
-    if (navigator?.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-    } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-    }
+    if (!emails.length) return;
+    await copyToClipboard(emails.join('; '));
     copiedBulkEmails.value = true;
     setTimeout(() => (copiedBulkEmails.value = false), 2000);
 };

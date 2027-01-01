@@ -7,6 +7,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { formatUsDate, todayIsoLocal } from '@/utils/dates';
 
 const props = defineProps({
     clergy: Object,
@@ -27,7 +28,7 @@ const showAssignmentForm = ref(false);
 const assignmentForm = useForm({
     organization_id: '',
     role: 'Pastor',
-    start_date: new Date().toISOString().slice(0, 10),
+    start_date: todayIsoLocal(),
     end_date: '',
     is_primary: true,
     status: 'active',
@@ -43,7 +44,7 @@ const submitAssignment = () => {
             assignmentForm.role = 'Pastor';
             assignmentForm.status = 'active';
             assignmentForm.is_primary = true;
-            assignmentForm.start_date = new Date().toISOString().slice(0, 10);
+            assignmentForm.start_date = todayIsoLocal();
             showAssignmentForm.value = false;
         },
     });
@@ -123,7 +124,7 @@ const deleteClergy = () => {
                         <div>
                             <dt class="text-xs font-medium tracking-wider text-slate-600 uppercase">Ordination Date</dt>
                             <dd class="mt-1 text-sm text-slate-900">
-                                {{ clergy.ordination_date ? clergy.ordination_date.substring(0, 10) : '—' }}
+                                {{ clergy.ordination_date ? formatUsDate(clergy.ordination_date) : '—' }}
                             </dd>
                         </div>
                         <div>
@@ -303,7 +304,7 @@ const deleteClergy = () => {
                                         {{ assignment.organization.name }}
                                     </Link>
                                     <span class="text-xs text-slate-600">
-                                        · Started {{ assignment.start_date?.substring(0, 10) }}
+                                        · Started {{ formatUsDate(assignment.start_date) }}
                                         <span v-if="assignment.decree_number">
                                             · Decree {{ assignment.decree_number }}</span
                                         >

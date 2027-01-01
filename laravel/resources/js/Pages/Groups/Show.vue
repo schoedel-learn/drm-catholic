@@ -3,6 +3,8 @@ import { computed, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
+import { copyToClipboard } from '@/utils/clipboard';
+import { formatUsDate } from '@/utils/dates';
 
 const props = defineProps({
     group: Object,
@@ -55,19 +57,8 @@ const emailsList = computed(() =>
 
 const copyEmails = async () => {
     const text = emailsList.value.join('; ');
-    if (!text || typeof window === 'undefined') return;
-    if (navigator?.clipboard?.writeText && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-    } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-    }
+    if (!text) return;
+    await copyToClipboard(text);
     copiedEmails.value = true;
     setTimeout(() => (copiedEmails.value = false), 2000);
 };
@@ -321,7 +312,7 @@ const deleteGroup = () => {
                                     </td>
                                     <td class="px-6 py-4 text-xs whitespace-nowrap text-slate-600">
                                         <span v-if="m.start_date || m.end_date">
-                                            {{ m.start_date || '—' }} → {{ m.end_date || 'Present' }}
+                                            {{ m.start_date ? formatUsDate(m.start_date) : '—' }} → {{ m.end_date ? formatUsDate(m.end_date) : 'Present' }}
                                         </span>
                                         <span v-else>—</span>
                                         <span

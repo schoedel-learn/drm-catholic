@@ -70,23 +70,7 @@ class PublicFormController extends Controller
                 ->ordered()
                 ->get(['id', 'common_name', 'category', 'aliases']);
 
-            $categoryLabels = [
-                RoleDefinition::CATEGORY_GOVERNANCE => 'Governance',
-                RoleDefinition::CATEGORY_CLERGY_TRIBUNAL => 'Clergy & Tribunal',
-                RoleDefinition::CATEGORY_CONSULTATIVE => 'Consultative Bodies',
-                RoleDefinition::CATEGORY_ADMINISTRATION => 'Administration',
-                RoleDefinition::CATEGORY_PASTORAL => 'Pastoral & Ministry',
-                RoleDefinition::CATEGORY_DUAL_ORG => 'Dual-Organization Leadership',
-                RoleDefinition::CATEGORY_NATIONAL_USCCB => 'National (USCCB)',
-                RoleDefinition::CATEGORY_PARISH => 'Parish',
-                RoleDefinition::CATEGORY_SCHOOL => 'Catholic School',
-                RoleDefinition::CATEGORY_RELIGIOUS_ORDER => 'Religious Order',
-                RoleDefinition::CATEGORY_SEMINARY => 'Seminary & Formation',
-                RoleDefinition::CATEGORY_CATHOLIC_CHARITIES => 'Catholic Charities',
-                RoleDefinition::CATEGORY_SACRED_SITE => 'Shrines & Missions',
-                RoleDefinition::CATEGORY_UNIVERSITY => 'Catholic University',
-                RoleDefinition::CATEGORY_HEALTHCARE => 'Catholic Healthcare',
-            ];
+            $categoryLabels = RoleDefinition::CATEGORY_LABELS;
 
             $groups = $roles
                 ->groupBy('category')

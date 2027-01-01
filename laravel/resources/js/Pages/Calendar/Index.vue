@@ -6,6 +6,7 @@ import AsyncContactPicker from '@/Components/AsyncContactPicker.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { formatUsDate, formatUsLongDate } from '@/utils/dates';
 
 const props = defineProps({
     todayEvent: {
@@ -77,7 +78,7 @@ const addAttendeeOrgId = ref('');
 const addAttendeeStatus = ref('invited');
 
 const monthLabel = computed(() => {
-    return new Date(currentYear.value, currentMonth.value, 1).toLocaleDateString(undefined, {
+    return new Date(currentYear.value, currentMonth.value, 1).toLocaleDateString('en-US', {
         month: 'long',
         year: 'numeric',
     });
@@ -110,7 +111,12 @@ const calendarCells = computed(() => {
     for (let day = 1; day <= daysInMonth; day++) {
         const iso = `${currentYear.value}-${String(currentMonth.value + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const liturgical = liturgicalEvents.value.find((e) => e.start === iso) || null;
-        const events = diocesanEvents.value.filter((e) => e.start?.slice(0, 10) === iso);
+        const events = diocesanEvents.value.filter((e) => {
+            const startIso = e.start?.slice(0, 10);
+            if (!startIso) return false;
+            const endIso = e.extendedProps?.end_date_inclusive || startIso;
+            return iso >= startIso && iso <= endIso;
+        });
 
         cells.push({
             iso,
@@ -234,7 +240,7 @@ const openEditModal = (event, initialTab = null) => {
     eventForm.value = {
         title: event.title,
         start_at: event.start?.slice(0, 10) || monthStartIso.value,
-        end_at: event.end ? event.end.slice(0, 10) : '',
+        end_at: event.extendedProps?.end_date_inclusive || (event.end ? event.end.slice(0, 10) : ''),
         all_day: Boolean(event.allDay),
         category: event.extendedProps?.category || 'diocesan',
         location: event.extendedProps?.location || '',
@@ -515,7 +521,9 @@ onMounted(fetchCalendarData);
                                     :key="idx"
                                     class="flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
                                 >
-                                    <span class="font-medium tabular-nums">{{ range.start }} – {{ range.end }}</span>
+                                    <span class="font-medium tabular-nums">
+                                        {{ formatUsDate(range.start) }} – {{ formatUsDate(range.end) }}
+                                    </span>
                                     <span class="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-800">
                                         Vol. {{ range.loth_volume }}
                                     </span>
@@ -670,7 +678,15 @@ onMounted(fetchCalendarData);
                                                 <div>
                                                     <div class="text-sm font-medium text-slate-900">{{ ev.title }}</div>
                                                     <div class="text-xs text-slate-600">
-                                                        {{ ev.start?.slice(0, 10) }}
+                                                        {{ formatUsDate(ev.start) }}
+                                                        <span
+                                                            v-if="
+                                                                ev.extendedProps?.end_date_inclusive &&
+                                                                ev.extendedProps.end_date_inclusive !== ev.start?.slice(0, 10)
+                                                            "
+                                                        >
+                                                            – {{ formatUsDate(ev.extendedProps.end_date_inclusive) }}
+                                                        </span>
                                                         <span v-if="ev.extendedProps?.location">
                                                             · {{ ev.extendedProps.location }}
                                                         </span>
@@ -720,7 +736,7 @@ onMounted(fetchCalendarData);
                                                     class="h-2.5 w-2.5 rounded-full"
                                                     :style="liturgicalDotStyle(lit.color)"
                                                 />
-                                                <span class="font-mono text-xs text-slate-600">{{ lit.start }}</span>
+                                                <span class="font-mono text-xs text-slate-600">{{ formatUsDate(lit.start) }}</span>
                                                 <span class="font-medium text-slate-800">{{ lit.title }}</span>
                                             </div>
                                             <span class="text-xs text-slate-600 capitalize">
@@ -738,7 +754,9 @@ onMounted(fetchCalendarData);
                             class="rounded-xl border border-indigo-200 bg-white p-5 shadow-sm"
                         >
                             <div class="flex items-center justify-between">
-                                <h4 class="text-base font-semibold text-slate-900">{{ selectedDayDetail.iso }}</h4>
+                                <h4 class="text-base font-semibold text-slate-900">
+                                    {{ formatUsLongDate(selectedDayDetail.iso, { weekday: 'long' }) }}
+                                </h4>
                                 <div class="flex items-center gap-3">
                                     <button
                                         v-if="userPermissions.canCreate"
@@ -837,7 +855,10 @@ onMounted(fetchCalendarData);
                             {{ editingEventId ? eventForm.title : 'Add Calendar Event' }}
                         </h3>
                         <p v-if="editingEventId" class="mt-0.5 text-xs text-slate-500">
-                            {{ eventForm.start_at }}
+                            {{ formatUsDate(eventForm.start_at) }}
+                            <span v-if="eventForm.end_at && eventForm.end_at !== eventForm.start_at">
+                                – {{ formatUsDate(eventForm.end_at) }}
+                            </span>
                             <span v-if="eventForm.location"> · {{ eventForm.location }}</span>
                         </p>
                     </div>

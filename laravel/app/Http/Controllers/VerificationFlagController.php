@@ -6,6 +6,7 @@ use App\Models\CustomField;
 use App\Models\Organization;
 use App\Models\RoleDefinition;
 use App\Models\VerificationFlag;
+use App\Support\FormFieldLabels;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,18 +15,6 @@ use Inertia\Response;
 
 class VerificationFlagController extends Controller
 {
-    private const STANDARD_FIELD_LABELS = [
-        'new_record' => 'New Record',
-        'first_name' => 'First Name',
-        'last_name' => 'Last Name',
-        'name' => 'Organization Name',
-        'phone' => 'Phone Number',
-        'website' => 'Website URL',
-        'address' => 'Address',
-        'organization_id' => 'Parish / Organization',
-        'role_definition_id' => 'Canonical Roles / Ministries',
-    ];
-
     public function index(Request $request): Response
     {
         $team = $request->user()->currentTeam;
@@ -124,7 +113,7 @@ class VerificationFlagController extends Controller
                 $displayFieldName = $customFieldLabels->get("{$flag->subject_type}:{$key}")
                     ?? Str::headline($key);
             } else {
-                $displayFieldName = self::STANDARD_FIELD_LABELS[$flag->field_name]
+                $displayFieldName = FormFieldLabels::STANDARD[$flag->field_name]
                     ?? Str::headline($flag->field_name);
             }
 

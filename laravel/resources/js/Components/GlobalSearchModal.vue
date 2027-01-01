@@ -17,6 +17,14 @@ const groups = ref([]);
 const loading = ref(false);
 const activeIndex = ref(0);
 const inputRef = ref(null);
+let activeController = null;
+
+const abortPendingSearch = () => {
+    if (activeController) {
+        activeController.abort();
+        activeController = null;
+    }
+};
 
 const flatItems = computed(() =>
     groups.value.flatMap((group) =>
@@ -30,26 +38,36 @@ const flatItems = computed(() =>
 const runSearch = debounce(async (term) => {
     const trimmed = term.trim();
     if (trimmed.length < 2) {
+        abortPendingSearch();
         groups.value = [];
         loading.value = false;
         return;
     }
 
+    abortPendingSearch();
+    const controller = new AbortController();
+    activeController = controller;
     loading.value = true;
     try {
         const res = await fetch(`${route('global-search')}?q=${encodeURIComponent(trimmed)}`, {
             headers: { Accept: 'application/json' },
             credentials: 'same-origin',
+            signal: controller.signal,
         });
-        if (res.ok) {
+        if (res.ok && activeController === controller) {
             const payload = await res.json();
             groups.value = payload.groups || [];
             activeIndex.value = 0;
         }
     } catch (error) {
-        console.error('Global search failed:', error);
+        if (error?.name !== 'AbortError') {
+            console.error('Global search failed:', error);
+        }
     } finally {
-        loading.value = false;
+        if (activeController === controller) {
+            activeController = null;
+            loading.value = false;
+        }
     }
 }, 200);
 
@@ -70,6 +88,7 @@ watch(
             await nextTick();
             inputRef.value?.focus();
         } else {
+            abortPendingSearch();
             query.value = '';
             groups.value = [];
             activeIndex.value = 0;
@@ -110,7 +129,11 @@ const itemFlatIndex = (groupKey, itemId) =>
     flatItems.value.findIndex((i) => i.id === itemId && groups.value.find((g) => g.key === groupKey)?.items.some((x) => x.id === itemId));
 
 onMounted(() => document.addEventListener('keydown', onKeydown));
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
+onBeforeUnmount(() => {
+    abortPendingSearch();
+    runSearch.cancel();
+    document.removeEventListener('keydown', onKeydown);
+});
 </script>
 
 <template>

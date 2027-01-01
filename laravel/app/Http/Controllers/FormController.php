@@ -8,6 +8,7 @@ use App\Models\FormSubmission;
 use App\Models\Organization;
 use App\Models\RoleDefinition;
 use App\Support\CsvExport;
+use App\Support\FormFieldLabels;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -15,16 +16,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FormController extends Controller
 {
-    private const STANDARD_LABELS = [
-        'first_name' => 'First Name',
-        'last_name' => 'Last Name',
-        'name' => 'Organization Name',
-        'phone' => 'Phone Number',
-        'website' => 'Website URL',
-        'organization_id' => 'Parish / Organization',
-        'role_definition_id' => 'Canonical Roles / Ministries',
-    ];
-
     public function index(Request $request)
     {
         $this->authorize('viewAny', Form::class);
@@ -128,7 +119,7 @@ class FormController extends Controller
         $headers = ['Submitted At', 'Submitter Name', 'Submitter Email', 'Review Status'];
         foreach ($fieldKeys as $key) {
             $headers[] = $customFields->get($key)?->label
-                ?? self::STANDARD_LABELS[$key]
+                ?? FormFieldLabels::STANDARD[$key]
                 ?? Str::headline($key);
         }
 

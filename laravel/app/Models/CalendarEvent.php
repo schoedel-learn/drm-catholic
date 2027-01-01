@@ -120,6 +120,7 @@ class CalendarEvent extends Model
                 'description' => $this->description,
                 'location' => $this->location,
                 'created_by' => $this->created_by,
+                'end_date_inclusive' => $this->end_at?->toDateString(),
                 'attendees_count' => isset($this->attendees_count) ? (int) $this->attendees_count : null,
                 'attended_count' => isset($this->attended_count) ? (int) $this->attended_count : null,
             ],

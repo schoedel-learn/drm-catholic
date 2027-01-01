@@ -81,6 +81,30 @@ class RoleDefinition extends Model
 
     public const CATEGORY_UNIVERSAL_HOLY_SEE = 'universal_holy_see';
 
+    /**
+     * Human-readable labels for canonical role categories.
+     *
+     * @var array<string, string>
+     */
+    public const CATEGORY_LABELS = [
+        self::CATEGORY_GOVERNANCE => 'Governance',
+        self::CATEGORY_CLERGY_TRIBUNAL => 'Clergy & Tribunal',
+        self::CATEGORY_CONSULTATIVE => 'Consultative Bodies',
+        self::CATEGORY_ADMINISTRATION => 'Administration',
+        self::CATEGORY_PASTORAL => 'Pastoral & Ministry',
+        self::CATEGORY_DUAL_ORG => 'Dual-Org',
+        self::CATEGORY_NATIONAL_USCCB => 'USCCB (National)',
+        self::CATEGORY_PARISH => 'Parish',
+        self::CATEGORY_SCHOOL => 'Catholic School',
+        self::CATEGORY_RELIGIOUS_ORDER => 'Religious Order',
+        self::CATEGORY_SEMINARY => 'Seminary & Formation',
+        self::CATEGORY_CATHOLIC_CHARITIES => 'Catholic Charities',
+        self::CATEGORY_SACRED_SITE => 'Missions & Shrines',
+        self::CATEGORY_UNIVERSITY => 'Catholic University',
+        self::CATEGORY_HEALTHCARE => 'Catholic Healthcare',
+        self::CATEGORY_UNIVERSAL_HOLY_SEE => 'Holy See & Curia',
+    ];
+
     protected static function booted(): void
     {
         static::creating(function (self $role): void {

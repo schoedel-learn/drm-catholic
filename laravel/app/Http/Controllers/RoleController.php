@@ -31,7 +31,8 @@ class RoleController extends Controller
                     $sub->whereRaw('LOWER(common_name) LIKE ?', [$pattern])
                         ->orWhereRaw('LOWER(slug) LIKE ?', [$pattern])
                         ->orWhereRaw('LOWER(COALESCE(parent_office, \'\')) LIKE ?', [$pattern])
-                        ->orWhereRaw('LOWER(COALESCE(canonical_name, \'\')) LIKE ?', [$pattern]);
+                        ->orWhereRaw('LOWER(COALESCE(canonical_name, \'\')) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(aliases, \'\')) LIKE ?', [$pattern]);
                 });
             });
 
@@ -53,6 +54,7 @@ class RoleController extends Controller
             'roles' => $query->get(),
             'filters' => $request->only(['search', 'scope', 'category', 'origin', 'sort']),
             'categories' => $categories,
+            'categoryLabels' => RoleDefinition::CATEGORY_LABELS,
             'counts' => [
                 'total' => RoleDefinition::active()->forJurisdiction($tenantId)->count(),
                 'diocesan' => RoleDefinition::active()->forJurisdiction($tenantId)->diocesan()->count(),

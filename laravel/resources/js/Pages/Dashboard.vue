@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { formatUsDate, formatUsEventDate, formatUsLongDate } from '@/utils/dates';
 
 defineProps({
     diocese: {
@@ -40,18 +41,7 @@ defineProps({
     },
 });
 
-const formatEventDate = (isoString, allDay) => {
-    const date = new Date(isoString);
-    if (allDay) {
-        return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-    }
-    return date.toLocaleString(undefined, {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    });
-};
+const formatEventDate = (isoString, allDay) => formatUsEventDate(isoString, allDay);
 
 const liturgicalAccentClass = (color) => {
     const map = {
@@ -86,15 +76,7 @@ const liturgicalDotClass = (color) => {
     return map[color] || 'bg-slate-300';
 };
 
-const formatLiturgyDate = (isoDate) => {
-    if (!isoDate) return '';
-    const [y, m, d] = isoDate.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(undefined, {
-        weekday: 'short',
-        month: 'short',
-        day: 'numeric',
-    });
-};
+const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'short', year: undefined });
 </script>
 
 <template>
@@ -447,14 +429,7 @@ const formatLiturgyDate = (isoDate) => {
                                     <p class="mt-0.5 text-xs font-medium text-slate-600">
                                         {{ task.subject_label }}
                                         <span v-if="task.due_at">
-                                            · Due
-                                            {{
-                                                new Date(task.due_at).toLocaleDateString(undefined, {
-                                                    month: 'short',
-                                                    day: 'numeric',
-                                                    year: 'numeric',
-                                                })
-                                            }}
+                                            · Due {{ formatUsDate(task.due_at) }}
                                         </span>
                                     </p>
                                 </div>
