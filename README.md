@@ -155,7 +155,7 @@ The Laravel app also exposes an MCP server with tools for parish and Google Plac
 DRM Catholic uses one deliberate pipeline: **Local workstation (Dev) → GitHub `main` (Staging / CI Gate + demo preview) → Google Cloud Run (Production)**, backed by an external managed PostgreSQL database (Neon free plan; no Cloud SQL), Cloud Storage (persistent diocesan logos), Secret Manager, Cloud Scheduler, and SendGrid SMTP.
 
 - **Development** happens in the workstation checkout on feature branches.
-- **`main`** is the staging/review branch: protected, PR-only, gated by CI, and every merge refreshes the disposable Cloud Run demo preview.
+- **`main`** is the staging/review branch: protected, PR-only, gated by CI, and every merge refreshes the disposable Cloud Run demo preview. The demo preview always runs with AI disabled (`DEMO_MODE=true` forces the null AI driver), so public demo traffic can never spend Ollama Cloud credits.
 - **Production (`drm.catholic.work`)** is never deployed automatically from `main`. Release it on purpose with a `v*` tag or a manual **Run workflow** dispatch; the workflow pauses at the `production` GitHub Environment for the required reviewer approval.
 
 Full setup instructions (including GoDaddy DNS for `drm.catholic.work` and Stripe webhooks) are in [`docs/gcp-production-deployment.md`](docs/gcp-production-deployment.md).

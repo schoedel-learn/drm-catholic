@@ -41,6 +41,12 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AiJsonClient::class, function () {
+            // Public demo deployments never call AI, even if a key were configured:
+            // the demo is open to the internet, so there is nothing to spend.
+            if ((bool) config('demo.enabled')) {
+                return new NullAiJsonClient;
+            }
+
             $driver = config('ai_verification.driver', 'ollama');
 
             return match ($driver) {
@@ -62,6 +68,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->app->bind(WebsiteExtractorInterface::class, function () {
+            if ((bool) config('demo.enabled')) {
+                return new NullWebsiteExtractor;
+            }
+
             $driver = config('ai_verification.driver', 'ollama');
 
             return match ($driver) {

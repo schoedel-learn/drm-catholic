@@ -216,4 +216,26 @@ class PrivacyAndAiControlTest extends TestCase
 
         Http::assertNothingSent();
     }
+
+    public function test_demo_mode_disables_ai_even_when_the_server_has_a_key_and_a_tenant_opted_in(): void
+    {
+        $this->configureOllamaAi();
+        config()->set('demo.enabled', true);
+        Http::fake();
+
+        [$user] = $this->createTenantUser(true);
+        $this->actingAs($user);
+
+        $this->get(route('imports.index'))->assertOk();
+
+        $response = $this->post(route('imports.store'), [
+            'entity_type' => 'contact',
+            'source_type' => 'paste',
+            'text' => 'Fr. John Doe, St. Jude Parish, john@stjude.example',
+        ]);
+
+        $response->assertSessionHasErrors('file');
+        $this->assertDatabaseCount('import_batches', 0);
+        Http::assertNothingSent();
+    }
 }
