@@ -249,7 +249,7 @@ onMounted(() => {
                 <div class="mx-auto max-w-7xl px-6 lg:px-8">
                     <div class="mb-16 text-center">
                         <h2 id="features-heading" class="mb-4 text-3xl font-bold text-white lg:text-4xl">
-                            Everything you need to manage your diocese
+                            Everything you need to manage pastoral relationships
                         </h2>
                         <p class="mx-auto max-w-2xl text-lg text-slate-400">
                             A unified platform for contacts, organizations, and communications.
