@@ -89,7 +89,9 @@ class DeployDemoWorkflowTest extends TestCase
     public function test_image_is_built_once_and_smoke_tested_before_push(): void
     {
         $build = self::stepByName('Build demo image');
-        $this->assertStringContainsString('docker build -f laravel/Dockerfile', $build['run']);
+        $this->assertStringContainsString('docker buildx build --load --provenance=false --sbom=false', $build['run']);
+        $this->assertStringContainsString('-f laravel/Dockerfile', $build['run']);
+        $this->assertNotNull(self::stepUsing('docker/setup-buildx-action@v3'));
 
         // The smoke test must run the exact tag that will be pushed (no rebuild).
         $smoke = self::stepByName('Smoke-test the built image');
