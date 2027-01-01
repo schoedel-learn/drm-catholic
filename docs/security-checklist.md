@@ -35,10 +35,10 @@
 ## Access & Auth
 - [x] Single admin collaborator (`schoedel-learn`)
 - [x] Private vulnerability reporting enabled
-- [ ] Verify **Fork pull request workflows** is set to *Require approval for all outside collaborators* (`https://github.com/schoedel-learn/drm-catholic/settings/actions`)
+- [x] **Fork pull request workflows** set to `all_external_contributors` (requires approval for all outside collaborators)
 - [ ] Confirm 2FA is active on your GitHub account
 
 ## Secrets Management
 - [x] No real secrets in current `HEAD` (verified via regex scan)
-- [ ] Review/resolve historical Secret Scanning Alert #1 (`google_api_key` in historical Velzon template commit `92cb6d74` — `laravel/resources/views/velzon/maps-google.blade.php`)
+- [x] Historical Secret Scanning Alert #1 resolved as `false_positive` (stock Velzon template Google Maps demo key in deleted `maps-google.blade.php`; 0 open alerts)
 - [x] Production secrets stored in Google Cloud Secret Manager (pinned versions only)
