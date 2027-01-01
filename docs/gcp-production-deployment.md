@@ -24,6 +24,8 @@ Once set up, every change flows through one continuous pipeline:
 
 *(Manual **Run workflow** dispatch and `v*` git tags remain available for initial `seed_reference_data = true` setup or manual re-deploys.)*
 
+> **Automatic Holy See Reference Checks:** Every Monday at 13:00 UTC, [sync-holy-see.yml](../.github/workflows/sync-holy-see.yml) deterministically checks official `vatican.va`, `press.vatican.va`, `*.va`, and `nuntiususa.org` sources and opens a **Pull Request** only when a validated change is detected. Merging a reviewed PR runs `CI` and automatically syncs `HolySeeSeeder` into production Cloud SQL.
+
 ---
 
 ## Step 1: Confirm Billing on Your Existing GCP Project

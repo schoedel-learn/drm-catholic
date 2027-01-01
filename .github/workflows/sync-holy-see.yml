@@ -1,0 +1,145 @@
+name: Sync Holy See Reference Catalog
+
+# Carefully checks official Holy See (vatican.va / press.vatican.va / *.va)
+# and Apostolic Nunciature (nuntiususa.org) sources once per week and opens
+# a Pull Request if deterministic, validated changes are detected.
+#
+# Never pushes directly to `main`. Every change requires human PR review and
+# passing CI tests before merging into `main`, after which deploy-prod.yml
+# automatically runs `HolySeeSeeder` in production.
+
+on:
+  schedule:
+    - cron: '0 13 * * 1' # Mondays 13:00 UTC (~7-8 AM Central)
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Subset to check'
+        required: false
+        type: choice
+        default: all
+        options:
+          - all
+          - pope
+          - nuncio
+          - curia
+          - cardinals
+      dry_run:
+        description: 'Run without modifying files or opening a PR'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-holy-see
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check official Vatican & Nunciature sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      SYNC_SCOPE: ${{ inputs.only || 'all' }}
+      DRY_RUN: ${{ inputs.dry_run || 'false' }}
+      PR_BRANCH: chore/sync-holy-see-catalog
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring xml ctype fileinfo pdo pdo_sqlite
+          coverage: none
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        working-directory: laravel
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('laravel/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install Composer dependencies
+        working-directory: laravel
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare Laravel environment
+        working-directory: laravel
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run Holy See official-sources checker
+        working-directory: laravel
+        run: |
+          set -euo pipefail
+          WRITE_FLAG="--write"
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            WRITE_FLAG=""
+          fi
+          php artisan holy-see:sync-catalog \
+            --only="${SYNC_SCOPE}" \
+            ${WRITE_FLAG} \
+            --report=/tmp/holy-see-report.md
+
+      - name: Validate Holy See catalog and seeder tests
+        working-directory: laravel
+        run: php artisan test --filter="HolySee"
+
+      - name: Check for catalog diffs
+        id: diff
+        run: |
+          set -euo pipefail
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "Dry run requested — skipping PR creation."
+            exit 0
+          fi
+          if git diff --quiet laravel/database/seeders/data/holy_see_curia.json laravel/database/seeders/data/holy_see_cardinals.json; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+            echo "No catalog changes detected."
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            echo "Catalog changes detected — preparing Pull Request."
+          fi
+
+      - name: Open or update review Pull Request
+        if: steps.diff.outputs.has_changes == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "${PR_BRANCH}"
+          git add laravel/database/seeders/data/holy_see_curia.json laravel/database/seeders/data/holy_see_cardinals.json
+          git commit -m "Update Holy See, Roman Curia & Cardinals reference catalog"
+          git push --force origin "${PR_BRANCH}"
+
+          EXISTING_PR="$(gh pr list --head "${PR_BRANCH}" --state open --json number --jq '.[0].number // ""')"
+          if [[ -n "${EXISTING_PR}" ]]; then
+            gh pr edit "${EXISTING_PR}" --body-file /tmp/holy-see-report.md
+            echo "Updated existing PR #${EXISTING_PR}"
+          else
+            gh pr create \
+              --base main \
+              --head "${PR_BRANCH}" \
+              --title "Update Holy See, Roman Curia & Cardinals reference catalog" \
+              --body-file /tmp/holy-see-report.md
+          fi

@@ -211,6 +211,11 @@ jobs:
           echo "Executing migration job..."
           gcloud run jobs execute "${MIGRATE_JOB_NAME}" "${gcloud_common[@]}" --wait
 
+          echo "Syncing read-only Holy See reference catalog..."
+          gcloud run jobs execute "${MIGRATE_JOB_NAME}" "${gcloud_common[@]}" \
+            --args="db:seed,--class=HolySeeSeeder,--force" \
+            --wait
+
           # 2. Optional reference-catalog seed (safe & idempotent; no demo data)
           if [[ "${SEED_REFERENCE_DATA}" == "true" ]]; then
             echo "Seeding production reference catalogs..."
