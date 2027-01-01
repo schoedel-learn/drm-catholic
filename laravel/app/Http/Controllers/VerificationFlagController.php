@@ -2,16 +2,35 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CustomField;
+use App\Models\Organization;
+use App\Models\RoleDefinition;
 use App\Models\VerificationFlag;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class VerificationFlagController extends Controller
 {
+    private const STANDARD_FIELD_LABELS = [
+        'new_record' => 'New Record',
+        'first_name' => 'First Name',
+        'last_name' => 'Last Name',
+        'name' => 'Organization Name',
+        'phone' => 'Phone Number',
+        'website' => 'Website URL',
+        'address' => 'Address',
+        'organization_id' => 'Parish / Organization',
+        'role_definition_id' => 'Canonical Role / Position',
+    ];
+
     public function index(Request $request): Response
     {
+        $team = $request->user()->currentTeam;
+        $tenantId = $team?->jurisdiction_id;
+
         $status = $request->input('status', VerificationFlag::STATUS_PENDING);
         if (! in_array($status, [
             VerificationFlag::STATUS_PENDING,
@@ -21,7 +40,14 @@ class VerificationFlagController extends Controller
             $status = VerificationFlag::STATUS_PENDING;
         }
 
-        $flags = VerificationFlag::query()
+        $baseQuery = fn () => VerificationFlag::query()
+            ->when(
+                $tenantId,
+                fn ($q) => $q->where('jurisdiction_id', $tenantId),
+                fn ($q) => $q->whereRaw('1 = 0'),
+            );
+
+        $flags = $baseQuery()
             ->with(['reviewer:id,name'])
             ->where('status', $status)
             ->when($request->input('search'), function ($q, $search) {
@@ -36,16 +62,95 @@ class VerificationFlagController extends Controller
             ->paginate(25)
             ->withQueryString();
 
-        $team = $request->user()->currentTeam;
+        $customFieldLabels = $tenantId
+            ? CustomField::withoutGlobalScopes()
+                ->where('jurisdiction_id', $tenantId)
+                ->get(['entity_type', 'key', 'label'])
+                ->mapWithKeys(fn (CustomField $field) => ["{$field->entity_type}:{$field->key}" => $field->label])
+            : collect();
+
+        $orgIds = [];
+        $roleIds = [];
+        foreach ($flags->items() as $flag) {
+            if ($flag->field_name === 'organization_id') {
+                if (Str::isUuid((string) $flag->current_value)) {
+                    $orgIds[] = $flag->current_value;
+                }
+                if (Str::isUuid((string) $flag->suggested_value)) {
+                    $orgIds[] = $flag->suggested_value;
+                }
+            }
+            if ($flag->field_name === 'role_definition_id') {
+                if (Str::isUuid((string) $flag->current_value)) {
+                    $roleIds[] = $flag->current_value;
+                }
+                if (Str::isUuid((string) $flag->suggested_value)) {
+                    $roleIds[] = $flag->suggested_value;
+                }
+            }
+        }
+
+        $orgNames = ($tenantId && ! empty($orgIds))
+            ? Organization::withoutGlobalScopes()
+                ->where('jurisdiction_id', $tenantId)
+                ->whereIn('id', array_unique($orgIds))
+                ->pluck('name', 'id')
+                ->all()
+            : [];
+
+        $roleNames = ($tenantId && ! empty($roleIds))
+            ? RoleDefinition::query()
+                ->forJurisdiction($tenantId)
+                ->whereIn('id', array_unique($roleIds))
+                ->pluck('common_name', 'id')
+                ->all()
+            : [];
+
+        $flags->through(function (VerificationFlag $flag) use ($customFieldLabels, $orgNames, $roleNames) {
+            if (str_starts_with($flag->field_name, 'custom:')) {
+                $key = substr($flag->field_name, 7);
+                $displayFieldName = $customFieldLabels->get("{$flag->subject_type}:{$key}")
+                    ?? Str::headline($key);
+            } else {
+                $displayFieldName = self::STANDARD_FIELD_LABELS[$flag->field_name]
+                    ?? Str::headline($flag->field_name);
+            }
+
+            $formatValue = function (?string $val) use ($flag, $orgNames, $roleNames): ?string {
+                if ($val === null || $val === '') {
+                    return null;
+                }
+                if ($flag->field_name === 'organization_id' && isset($orgNames[$val])) {
+                    return $orgNames[$val];
+                }
+                if ($flag->field_name === 'role_definition_id' && isset($roleNames[$val])) {
+                    return $roleNames[$val];
+                }
+                if ($val === 'true') {
+                    return 'Yes';
+                }
+                if ($val === 'false') {
+                    return 'No';
+                }
+
+                return $val;
+            };
+
+            $flag->setAttribute('display_field_name', $displayFieldName);
+            $flag->setAttribute('display_current_value', $formatValue($flag->current_value));
+            $flag->setAttribute('display_suggested_value', $formatValue($flag->suggested_value));
+
+            return $flag;
+        });
 
         return Inertia::render('Verifications/Index', [
             'flags' => $flags,
             'status' => $status,
             'filters' => $request->only(['search']),
             'counts' => [
-                'pending' => VerificationFlag::pending()->count(),
-                'approved' => VerificationFlag::approved()->count(),
-                'dismissed' => VerificationFlag::dismissed()->count(),
+                'pending' => $baseQuery()->pending()->count(),
+                'approved' => $baseQuery()->approved()->count(),
+                'dismissed' => $baseQuery()->dismissed()->count(),
             ],
             'userPermissions' => [
                 'canUpdate' => $team ? $request->user()->hasTeamPermission($team, 'update') : false,
@@ -56,7 +161,9 @@ class VerificationFlagController extends Controller
     public function approve(Request $request, VerificationFlag $flag): RedirectResponse
     {
         $team = $request->user()->currentTeam;
+        $tenantId = $team?->jurisdiction_id;
         abort_unless($team && $request->user()->hasTeamPermission($team, 'update'), 403);
+        abort_unless($tenantId && $flag->jurisdiction_id === $tenantId, 404);
         abort_unless($flag->status === VerificationFlag::STATUS_PENDING, 422, 'Only pending flags can be approved.');
 
         $flag->approveAndApply($request->user());
@@ -67,7 +174,9 @@ class VerificationFlagController extends Controller
     public function dismiss(Request $request, VerificationFlag $flag): RedirectResponse
     {
         $team = $request->user()->currentTeam;
+        $tenantId = $team?->jurisdiction_id;
         abort_unless($team && $request->user()->hasTeamPermission($team, 'update'), 403);
+        abort_unless($tenantId && $flag->jurisdiction_id === $tenantId, 404);
         abort_unless($flag->status === VerificationFlag::STATUS_PENDING, 422, 'Only pending flags can be dismissed.');
 
         $flag->dismiss($request->user());

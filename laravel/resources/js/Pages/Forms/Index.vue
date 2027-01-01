@@ -128,7 +128,15 @@ const copyLink = async (form) => {
                         <tbody class="divide-y divide-slate-200 bg-white">
                             <tr v-for="form in forms" :key="form.id">
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="font-medium text-slate-900">{{ form.name }}</div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="font-medium text-slate-900">{{ form.name }}</span>
+                                        <span
+                                            v-if="form.requires_review"
+                                            class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                                        >
+                                            Review Queue
+                                        </span>
+                                    </div>
                                     <div class="text-sm text-slate-600">
                                         {{ form.description?.substring(0, 50)
                                         }}{{ form.description?.length > 50 ? '...' : '' }}

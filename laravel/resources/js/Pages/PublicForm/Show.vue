@@ -74,7 +74,13 @@ const submit = () => {
                 <!-- Form Header -->
                 <div class="bg-gradient-to-r from-indigo-500 to-purple-600 px-6 py-5">
                     <h2 class="text-lg font-semibold text-white">Your Information</h2>
-                    <p class="mt-1 text-sm text-indigo-100">Please fill out the fields below</p>
+                    <p class="mt-1 text-sm text-indigo-100">
+                        {{
+                            form.requires_review
+                                ? 'Submissions are reviewed by diocesan staff before updating the directory.'
+                                : 'Please fill out the fields below'
+                        }}
+                    </p>
                 </div>
 
                 <div class="space-y-6 p-6">
@@ -226,6 +232,36 @@ const submit = () => {
                                 />
                                 <span class="text-gray-600">Yes</span>
                             </label>
+
+                            <!-- Parish / Organization Picker -->
+                            <select
+                                v-else-if="field.type === 'entity_select'"
+                                :id="field.key"
+                                v-model="formData.responses[field.key]"
+                                :required="field.required"
+                                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                            >
+                                <option value="">Select parish or organization...</option>
+                                <option v-for="option in field.options" :key="option.value" :value="option.value">
+                                    {{ option.label }}
+                                </option>
+                            </select>
+
+                            <!-- Canonical Role Picker -->
+                            <select
+                                v-else-if="field.type === 'role_select'"
+                                :id="field.key"
+                                v-model="formData.responses[field.key]"
+                                :required="field.required"
+                                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 transition-all duration-200 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                            >
+                                <option value="">Select role or position...</option>
+                                <optgroup v-for="group in field.groups" :key="group.label" :label="group.label">
+                                    <option v-for="option in group.options" :key="option.value" :value="option.value">
+                                        {{ option.label }}
+                                    </option>
+                                </optgroup>
+                            </select>
 
                             <!-- Select -->
                             <select

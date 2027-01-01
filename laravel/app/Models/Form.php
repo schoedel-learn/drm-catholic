@@ -25,12 +25,14 @@ class Form extends Model
         'token',
         'expires_at',
         'is_active',
+        'requires_review',
     ];
 
     protected $casts = [
         'fields' => 'array',
         'expires_at' => 'datetime',
         'is_active' => 'boolean',
+        'requires_review' => 'boolean',
     ];
 
     protected static function booted(): void

@@ -78,6 +78,8 @@ Route::middleware([
         ->parameters(['form-builder' => 'form'])
         ->except(['edit', 'update']);
     Route::post('/form-builder/{form}/toggle', [FormController::class, 'toggleActive'])->name('form-builder.toggle');
+    Route::post('/form-builder/{form}/toggle-review', [FormController::class, 'toggleReview'])->name('form-builder.toggle-review');
+    Route::get('/form-builder/{form}/export', [FormController::class, 'export'])->name('form-builder.export');
 
     // Entity types
     Route::resource('entity-types', EntityTypeController::class)->except(['create', 'show', 'edit']);

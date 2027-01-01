@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\FormSubmissionProcessor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -46,13 +47,15 @@ class VerificationFlag extends Model
 
     public const SUBJECT_CONTACT = 'contact';
 
+    public const SUBJECT_FORM_SUBMISSION = 'form_submission';
+
     /**
      * Fields that may be automatically applied on human approval.
      */
     public const ALLOWED_FIELDS = [
         self::SUBJECT_JURISDICTION => ['bishop', 'email', 'secondary_email', 'phone', 'secondary_phone', 'website', 'address'],
         self::SUBJECT_ORGANIZATION => ['name', 'email', 'secondary_email', 'phone', 'secondary_phone', 'website', 'address'],
-        self::SUBJECT_CONTACT => ['title', 'role', 'email', 'secondary_email', 'phone', 'secondary_phone'],
+        self::SUBJECT_CONTACT => ['first_name', 'last_name', 'title', 'role', 'email', 'secondary_email', 'phone', 'secondary_phone', 'organization_id'],
     ];
 
     public function jurisdiction(): BelongsTo
@@ -86,26 +89,106 @@ class VerificationFlag extends Model
     public function approveAndApply(User $reviewer): void
     {
         DB::transaction(function () use ($reviewer) {
-            $allowed = self::ALLOWED_FIELDS[$this->subject_type] ?? [];
+            if ($this->subject_type === self::SUBJECT_FORM_SUBMISSION) {
+                $submission = FormSubmission::query()->find($this->subject_id);
+                if ($submission) {
+                    app(FormSubmissionProcessor::class)->applySubmission($submission);
+                    $submission->update(['review_status' => FormSubmission::REVIEW_APPROVED]);
+                }
+            } elseif (
+                in_array($this->subject_type, [self::SUBJECT_ORGANIZATION, self::SUBJECT_CONTACT], true)
+                && str_starts_with($this->field_name, 'custom:')
+            ) {
+                $customKey = substr($this->field_name, 7);
+                $target = $this->subject_type === self::SUBJECT_ORGANIZATION
+                    ? Organization::withoutGlobalScopes()->find($this->subject_id)
+                    : Contact::withoutGlobalScopes()->find($this->subject_id);
 
-            if (in_array($this->field_name, $allowed, true)) {
-                $target = match ($this->subject_type) {
-                    self::SUBJECT_JURISDICTION => Jurisdiction::query()->find($this->subject_id),
-                    self::SUBJECT_ORGANIZATION => Organization::withoutGlobalScopes()->find($this->subject_id),
-                    self::SUBJECT_CONTACT => Contact::withoutGlobalScopes()->find($this->subject_id),
-                    default => null,
-                };
-
-                if ($target) {
+                if ($target && $customKey !== '') {
                     $value = $this->suggested_value;
-
-                    if ($this->field_name === 'address' && is_string($value)) {
-                        $decoded = json_decode($value, true);
-                        $value = is_array($decoded) ? $decoded : $target->address;
+                    if (is_string($value)) {
+                        $trimmed = trim($value);
+                        if ($trimmed === 'true') {
+                            $value = true;
+                        } elseif ($trimmed === 'false') {
+                            $value = false;
+                        } elseif (str_starts_with($trimmed, '[') || str_starts_with($trimmed, '{')) {
+                            $decoded = json_decode($trimmed, true);
+                            if (json_last_error() === JSON_ERROR_NONE) {
+                                $value = $decoded;
+                            }
+                        }
                     }
 
-                    $target->update([$this->field_name => $value]);
+                    $customData = $target->custom_data ?? [];
+                    $customData[$customKey] = $value;
+                    $target->custom_data = $customData;
+                    $target->save();
                 }
+
+                $this->syncLinkedFormSubmissions(FormSubmission::REVIEW_APPROVED);
+            } elseif ($this->subject_type === self::SUBJECT_CONTACT && $this->field_name === 'role_definition_id') {
+                $contact = Contact::withoutGlobalScopes()->find($this->subject_id);
+                $role = RoleDefinition::query()
+                    ->forJurisdiction($contact?->owner_jurisdiction_id)
+                    ->active()
+                    ->find($this->suggested_value);
+
+                if ($contact && $role) {
+                    $contact->update(['role' => $role->common_name]);
+
+                    if ($contact->organization_id) {
+                        ContactPosition::firstOrCreate(
+                            [
+                                'contact_id' => $contact->id,
+                                'organization_id' => $contact->organization_id,
+                                'role_definition_id' => $role->id,
+                                'status' => ContactPosition::STATUS_ACTIVE,
+                                'end_date' => null,
+                            ],
+                            [
+                                'is_primary' => ! $contact->activePositions()->exists(),
+                            ],
+                        );
+                    }
+                }
+
+                $this->syncLinkedFormSubmissions(FormSubmission::REVIEW_APPROVED);
+            } else {
+                $allowed = self::ALLOWED_FIELDS[$this->subject_type] ?? [];
+
+                if (in_array($this->field_name, $allowed, true)) {
+                    $target = match ($this->subject_type) {
+                        self::SUBJECT_JURISDICTION => Jurisdiction::query()->find($this->subject_id),
+                        self::SUBJECT_ORGANIZATION => Organization::withoutGlobalScopes()->find($this->subject_id),
+                        self::SUBJECT_CONTACT => Contact::withoutGlobalScopes()->find($this->subject_id),
+                        default => null,
+                    };
+
+                    if ($target) {
+                        $value = $this->suggested_value;
+
+                        if ($this->field_name === 'address' && is_string($value)) {
+                            $decoded = json_decode($value, true);
+                            $value = is_array($decoded) ? $decoded : $target->address;
+                        }
+
+                        if ($this->subject_type === self::SUBJECT_CONTACT && $this->field_name === 'organization_id') {
+                            $orgExists = Organization::withoutGlobalScopes()
+                                ->where('id', $value)
+                                ->where('jurisdiction_id', $target->owner_jurisdiction_id)
+                                ->exists();
+
+                            if (! $orgExists) {
+                                $value = $target->organization_id;
+                            }
+                        }
+
+                        $target->update([$this->field_name => $value]);
+                    }
+                }
+
+                $this->syncLinkedFormSubmissions(FormSubmission::REVIEW_APPROVED);
             }
 
             $this->update([
@@ -118,10 +201,66 @@ class VerificationFlag extends Model
 
     public function dismiss(User $reviewer): void
     {
-        $this->update([
-            'status' => self::STATUS_DISMISSED,
-            'reviewed_by' => $reviewer->id,
-            'reviewed_at' => now(),
-        ]);
+        DB::transaction(function () use ($reviewer) {
+            if ($this->subject_type === self::SUBJECT_FORM_SUBMISSION) {
+                $submission = FormSubmission::query()->find($this->subject_id);
+                if ($submission) {
+                    $submission->update(['review_status' => FormSubmission::REVIEW_DISMISSED]);
+                }
+            }
+
+            $this->update([
+                'status' => self::STATUS_DISMISSED,
+                'reviewed_by' => $reviewer->id,
+                'reviewed_at' => now(),
+            ]);
+
+            if ($this->subject_type !== self::SUBJECT_FORM_SUBMISSION) {
+                $this->syncLinkedFormSubmissions(FormSubmission::REVIEW_DISMISSED);
+            }
+        });
+    }
+
+    /**
+     * When all pending flags for an existing entity from a form submission have been reviewed,
+     * update the linked FormSubmission review_status.
+     */
+    private function syncLinkedFormSubmissions(string $fallbackStatus): void
+    {
+        if (! in_array($this->subject_type, [self::SUBJECT_CONTACT, self::SUBJECT_ORGANIZATION], true)) {
+            return;
+        }
+
+        $stillPending = self::query()
+            ->where('subject_type', $this->subject_type)
+            ->where('subject_id', $this->subject_id)
+            ->where('id', '!=', $this->id)
+            ->where('status', self::STATUS_PENDING)
+            ->exists();
+
+        if ($stillPending) {
+            return;
+        }
+
+        $pendingSubmissions = FormSubmission::query()
+            ->where('entity_id', $this->subject_id)
+            ->where('review_status', FormSubmission::REVIEW_PENDING)
+            ->get();
+
+        if ($pendingSubmissions->isEmpty()) {
+            return;
+        }
+
+        $hasAnyApproved = $fallbackStatus === FormSubmission::REVIEW_APPROVED || self::query()
+            ->where('subject_type', $this->subject_type)
+            ->where('subject_id', $this->subject_id)
+            ->where('status', self::STATUS_APPROVED)
+            ->exists();
+
+        $nextStatus = $hasAnyApproved ? FormSubmission::REVIEW_APPROVED : FormSubmission::REVIEW_DISMISSED;
+
+        foreach ($pendingSubmissions as $submission) {
+            $submission->update(['review_status' => $nextStatus]);
+        }
     }
 }

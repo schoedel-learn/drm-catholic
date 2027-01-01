@@ -6,6 +6,18 @@ import AppLayout from '@/Layouts/AppLayout.vue';
 const props = defineProps({
     form: Object,
     customFields: Object,
+    organizationNames: {
+        type: Object,
+        default: () => ({}),
+    },
+    roleNames: {
+        type: Object,
+        default: () => ({}),
+    },
+    pendingReviewCount: {
+        type: Number,
+        default: 0,
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
@@ -18,6 +30,46 @@ const standardFieldLabels = {
     name: 'Organization Name',
     phone: 'Phone Number',
     website: 'Website URL',
+    organization_id: 'Parish / Organization',
+    role_definition_id: 'Canonical Role / Position',
+};
+
+const reviewStatusLabel = (status) => {
+    switch (status) {
+        case 'pending_review':
+            return 'Pending Review';
+        case 'approved':
+            return 'Approved';
+        case 'dismissed':
+            return 'Dismissed';
+        default:
+            return 'Applied';
+    }
+};
+
+const reviewStatusClasses = (status) => {
+    switch (status) {
+        case 'pending_review':
+            return 'bg-amber-100 text-amber-800';
+        case 'approved':
+            return 'bg-emerald-100 text-emerald-800';
+        case 'dismissed':
+            return 'bg-slate-200 text-slate-700';
+        default:
+            return 'bg-blue-100 text-blue-800';
+    }
+};
+
+const formatFieldValue = (key, value) => {
+    if (key === 'organization_id' && typeof value === 'string') {
+        return props.organizationNames?.[value] || value;
+    }
+    if (key === 'role_definition_id' && typeof value === 'string') {
+        return props.roleNames?.[value] || value;
+    }
+    if (Array.isArray(value)) return value.join(', ');
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    return value;
 };
 
 const isExpired = computed(() => Boolean(props.form.expires_at && new Date(props.form.expires_at) < new Date()));
@@ -75,6 +127,10 @@ const toggleActive = () => {
     router.post(route('form-builder.toggle', props.form.id));
 };
 
+const toggleReview = () => {
+    router.post(route('form-builder.toggle-review', props.form.id));
+};
+
 const deleteForm = () => {
     if (confirm('Are you sure you want to delete this form? All submissions will be permanently deleted.')) {
         router.delete(route('form-builder.destroy', props.form.id));
@@ -100,12 +156,29 @@ const deleteForm = () => {
                         >
                             {{ statusLabel }}
                         </span>
+                        <span
+                            class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                            :class="
+                                form.requires_review
+                                    ? 'bg-indigo-100 text-indigo-800'
+                                    : 'bg-slate-100 text-slate-700'
+                            "
+                        >
+                            {{ form.requires_review ? 'Review Required' : 'Auto-Apply' }}
+                        </span>
                     </div>
                     <p v-if="form.expires_at" class="mt-1 text-xs text-slate-600">
                         Expires {{ new Date(form.expires_at).toLocaleString() }}
                     </p>
                 </div>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        v-if="userPermissions.canUpdate"
+                        @click="toggleReview"
+                        class="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                        {{ form.requires_review ? 'Switch to Auto-Apply' : 'Require Review' }}
+                    </button>
                     <button
                         v-if="userPermissions.canUpdate"
                         @click="toggleActive"
@@ -160,10 +233,26 @@ const deleteForm = () => {
 
                 <!-- Submissions -->
                 <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                    <div class="border-b border-slate-300/80 p-6">
-                        <h3 class="text-lg font-medium text-slate-900">
-                            Submissions ({{ form.submissions?.length || 0 }})
-                        </h3>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/80 p-6">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <h3 class="text-lg font-medium text-slate-900">
+                                Submissions ({{ form.submissions?.length || 0 }})
+                            </h3>
+                            <Link
+                                v-if="pendingReviewCount > 0"
+                                :href="route('verifications.index')"
+                                class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-200"
+                            >
+                                Review Pending ({{ pendingReviewCount }}) →
+                            </Link>
+                        </div>
+                        <a
+                            v-if="form.submissions && form.submissions.length > 0"
+                            :href="route('form-builder.export', form.id)"
+                            class="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-semibold tracking-wider text-slate-700 uppercase shadow-sm hover:bg-slate-100"
+                        >
+                            Export CSV
+                        </a>
                     </div>
 
                     <div
@@ -190,6 +279,11 @@ const deleteForm = () => {
                                     <th
                                         class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
                                     >
+                                        Status
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Data
                                     </th>
                                 </tr>
@@ -203,11 +297,19 @@ const deleteForm = () => {
                                     <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
                                         {{ new Date(submission.submitted_at).toLocaleString() }}
                                     </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span
+                                            class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                            :class="reviewStatusClasses(submission.review_status)"
+                                        >
+                                            {{ reviewStatusLabel(submission.review_status) }}
+                                        </span>
+                                    </td>
                                     <td class="px-6 py-4">
                                         <div class="space-y-1 text-sm text-slate-900">
                                             <div v-for="(value, key) in submission.data" :key="key">
                                                 <span class="font-medium">{{ fieldLabel(key) }}:</span>
-                                                {{ Array.isArray(value) ? value.join(', ') : value }}
+                                                {{ formatFieldValue(key, value) }}
                                             </div>
                                         </div>
                                     </td>

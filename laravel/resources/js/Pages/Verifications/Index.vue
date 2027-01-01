@@ -63,11 +63,10 @@ const confidenceClass = (score) => {
         <template #header>
             <div class="py-1">
                 <h2 class="text-2xl leading-tight font-bold tracking-tight text-slate-900">
-                    Website Verification Queue
+                    Data Verification Queue
                 </h2>
                 <p class="mt-1 text-sm font-medium text-slate-600">
-                    Review AI-detected mismatches between live diocese/organization websites and your database before
-                    updating records.
+                    Review AI-detected website changes and public form submissions before updating your directory.
                 </p>
             </div>
         </template>
@@ -125,7 +124,7 @@ const confidenceClass = (score) => {
                                         {{ flag.subject_type }}
                                     </span>
                                     <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
-                                        {{ flag.field_name }}
+                                        {{ flag.display_field_name || flag.field_name }}
                                     </span>
                                     <span
                                         :class="[
@@ -174,16 +173,16 @@ const confidenceClass = (score) => {
                                 <div class="text-[11px] font-semibold tracking-wider text-slate-600 uppercase">
                                     Current Value
                                 </div>
-                                <div class="mt-1 break-words text-sm text-slate-800">
-                                    {{ flag.current_value || '—' }}
+                                <div class="mt-1 break-words whitespace-pre-line text-sm text-slate-800">
+                                    {{ flag.display_current_value ?? flag.current_value ?? '—' }}
                                 </div>
                             </div>
                             <div class="rounded-lg border border-emerald-100 bg-emerald-50/50 p-3">
                                 <div class="text-[11px] font-semibold tracking-wider text-emerald-700 uppercase">
                                     Suggested Value
                                 </div>
-                                <div class="mt-1 break-words text-sm font-medium text-emerald-950">
-                                    {{ flag.suggested_value || '—' }}
+                                <div class="mt-1 break-words whitespace-pre-line text-sm font-medium text-emerald-950">
+                                    {{ flag.display_suggested_value ?? flag.suggested_value ?? '—' }}
                                 </div>
                             </div>
                         </div>

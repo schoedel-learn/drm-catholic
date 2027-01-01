@@ -20,6 +20,7 @@ const form = useForm({
     entity_type: 'contact',
     fields: [],
     expires_at: '',
+    requires_review: false,
 });
 
 const standardFieldOptions = computed(() => {
@@ -35,6 +36,8 @@ const standardFieldOptions = computed(() => {
         { key: 'first_name', label: 'First Name' },
         { key: 'last_name', label: 'Last Name' },
         { key: 'phone', label: 'Phone Number' },
+        { key: 'organization_id', label: 'Parish / Organization' },
+        { key: 'role_definition_id', label: 'Canonical Role / Position' },
     ];
 });
 
@@ -201,6 +204,24 @@ const submit = () => {
                         </div>
 
                         <InputError :message="form.errors.fields" class="mt-2" />
+                    </div>
+
+                    <div class="rounded-lg border border-slate-300/80 bg-slate-50/70 p-4">
+                        <label class="flex cursor-pointer items-start gap-3">
+                            <input
+                                type="checkbox"
+                                v-model="form.requires_review"
+                                class="mt-0.5 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
+                            />
+                            <div>
+                                <div class="text-sm font-semibold text-slate-900">Review before applying</div>
+                                <p class="mt-0.5 text-xs text-slate-600">
+                                    When enabled, submissions route to
+                                    <span class="font-medium text-slate-800">Admin → Verifications</span>
+                                    for staff approval before creating or updating directory records.
+                                </p>
+                            </div>
+                        </label>
                     </div>
 
                     <div>

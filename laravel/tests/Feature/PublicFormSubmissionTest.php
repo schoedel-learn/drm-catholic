@@ -3,11 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\Contact;
+use App\Models\ContactPosition;
 use App\Models\CustomField;
 use App\Models\Form;
+use App\Models\FormSubmission;
 use App\Models\Jurisdiction;
 use App\Models\Organization;
+use App\Models\RoleDefinition;
 use App\Models\User;
+use App\Models\VerificationFlag;
+use Database\Seeders\RoleDefinitionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -426,5 +431,304 @@ class PublicFormSubmissionTest extends TestCase
         $this->actingAs($userA)
             ->get(route('form-builder.show', $formA))
             ->assertOk();
+    }
+
+    public function test_contact_form_with_parish_and_role_creates_contact_position_and_rejects_cross_tenant_org(): void
+    {
+        $this->seed(RoleDefinitionSeeder::class);
+
+        $dioceseA = Jurisdiction::factory()->create();
+        $dioceseB = Jurisdiction::factory()->create();
+
+        $parishA = Organization::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'name' => 'St. Joseph Parish',
+        ]);
+        $parishB = Organization::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseB->id,
+            'name' => 'Foreign Parish',
+        ]);
+        $role = RoleDefinition::system()->where('slug', 'parish_dre')->firstOrFail();
+
+        $form = Form::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'name' => 'Ministry Roster Update',
+            'entity_type' => 'contact',
+            'fields' => ['phone', 'organization_id', 'role_definition_id'],
+            'token' => 'parish-role-token',
+            'is_active' => true,
+        ]);
+
+        // Public form resolves Parish and Role dropdown data
+        $this->get(route('public-form.show', $form->token))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('PublicForm/Show')
+                ->where('fields.1.type', 'entity_select')
+                ->where('fields.1.options.0.value', $parishA->id)
+                ->where('fields.2.type', 'role_select')
+                ->has('fields.2.groups'));
+
+        // Cross-tenant organization_id must fail validation
+        $this->post(route('public-form.submit', $form->token), [
+            'submitter_email' => 'dre@example.com',
+            'submitter_name' => 'Claire Thomas',
+            'data' => [
+                'phone' => '555-4000',
+                'organization_id' => $parishB->id,
+                'role_definition_id' => $role->id,
+            ],
+        ])->assertSessionHasErrors(['data.organization_id']);
+
+        // Valid parish and role create Contact + active ContactPosition
+        $this->post(route('public-form.submit', $form->token), [
+            'submitter_email' => 'dre@example.com',
+            'submitter_name' => 'Claire Thomas',
+            'data' => [
+                'phone' => '555-4000',
+                'organization_id' => $parishA->id,
+                'role_definition_id' => $role->id,
+            ],
+        ])->assertOk();
+
+        $contact = Contact::withoutGlobalScopes()
+            ->where('owner_jurisdiction_id', $dioceseA->id)
+            ->where('email', 'dre@example.com')
+            ->firstOrFail();
+
+        $this->assertSame($parishA->id, $contact->organization_id);
+        $this->assertSame($role->common_name, $contact->role);
+
+        $this->assertDatabaseHas('contact_positions', [
+            'contact_id' => $contact->id,
+            'organization_id' => $parishA->id,
+            'role_definition_id' => $role->id,
+            'status' => ContactPosition::STATUS_ACTIVE,
+        ]);
+    }
+
+    public function test_review_mode_queues_new_contact_until_approved_or_dismissed(): void
+    {
+        $this->seed(RoleDefinitionSeeder::class);
+        [$admin, $diocese] = $this->createTenantUser();
+
+        $parish = Organization::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $diocese->id,
+            'name' => 'Sacred Heart Parish',
+        ]);
+        $role = RoleDefinition::system()->where('slug', 'parish_volunteer')->firstOrFail();
+
+        $form = Form::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $diocese->id,
+            'name' => 'Volunteer Intake',
+            'entity_type' => 'contact',
+            'fields' => ['phone', 'organization_id', 'role_definition_id'],
+            'token' => 'review-new-contact-token',
+            'is_active' => true,
+            'requires_review' => true,
+        ]);
+
+        // Submit new contact #1 -> approve
+        $this->post(route('public-form.submit', $form->token), [
+            'submitter_email' => 'new-volunteer@example.com',
+            'submitter_name' => 'Sam Volunteer',
+            'data' => [
+                'phone' => '555-7777',
+                'organization_id' => $parish->id,
+                'role_definition_id' => $role->id,
+            ],
+        ])->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('PublicForm/ThankYou')
+                ->where('requiresReview', true));
+
+        $this->assertDatabaseMissing('contacts', ['email' => 'new-volunteer@example.com']);
+        $submission1 = FormSubmission::where('submitter_email', 'new-volunteer@example.com')->firstOrFail();
+        $this->assertSame(FormSubmission::REVIEW_PENDING, $submission1->review_status);
+
+        $flag1 = VerificationFlag::where('subject_type', VerificationFlag::SUBJECT_FORM_SUBMISSION)
+            ->where('subject_id', $submission1->id)
+            ->firstOrFail();
+
+        $this->actingAs($admin)->post(route('verifications.approve', $flag1))->assertRedirect();
+
+        $contact = Contact::withoutGlobalScopes()
+            ->where('owner_jurisdiction_id', $diocese->id)
+            ->where('email', 'new-volunteer@example.com')
+            ->firstOrFail();
+        $this->assertSame('555-7777', $contact->phone);
+        $this->assertSame($parish->id, $contact->organization_id);
+        $this->assertSame(FormSubmission::REVIEW_APPROVED, $submission1->fresh()->review_status);
+        $this->assertDatabaseHas('contact_positions', [
+            'contact_id' => $contact->id,
+            'organization_id' => $parish->id,
+            'role_definition_id' => $role->id,
+        ]);
+
+        // Submit new contact #2 -> dismiss
+        $this->post(route('public-form.submit', $form->token), [
+            'submitter_email' => 'dismiss-me@example.com',
+            'submitter_name' => 'Dismissed User',
+            'data' => ['phone' => '555-8888'],
+        ])->assertOk();
+
+        $submission2 = FormSubmission::where('submitter_email', 'dismiss-me@example.com')->firstOrFail();
+        $flag2 = VerificationFlag::where('subject_type', VerificationFlag::SUBJECT_FORM_SUBMISSION)
+            ->where('subject_id', $submission2->id)
+            ->firstOrFail();
+
+        $this->actingAs($admin)->post(route('verifications.dismiss', $flag2))->assertRedirect();
+
+        $this->assertDatabaseMissing('contacts', ['email' => 'dismiss-me@example.com']);
+        $this->assertSame(FormSubmission::REVIEW_DISMISSED, $submission2->fresh()->review_status);
+    }
+
+    public function test_review_mode_queues_existing_contact_field_diffs_and_enforces_tenant_isolation(): void
+    {
+        $this->seed(RoleDefinitionSeeder::class);
+        [$adminA, $dioceseA] = $this->createTenantUser();
+        [$adminB] = $this->createTenantUser();
+
+        $parishA = Organization::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'name' => 'St. Paul Parish',
+        ]);
+        $role = RoleDefinition::system()->where('slug', 'parish_director_music')->firstOrFail();
+
+        CustomField::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'entity_type' => 'contact',
+            'key' => 'preferred_language',
+            'label' => 'Preferred Language',
+            'type' => 'text',
+            'required' => false,
+            'order' => 1,
+        ]);
+
+        $existing = Contact::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'owner_jurisdiction_id' => $dioceseA->id,
+            'first_name' => 'Paul',
+            'last_name' => 'Martin',
+            'role' => 'Volunteer',
+            'email' => 'paul@example.com',
+            'phone' => '555-1111',
+            'custom_data' => ['preferred_language' => 'English'],
+        ]);
+
+        $form = Form::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'name' => 'Contact Refresh',
+            'entity_type' => 'contact',
+            'fields' => ['phone', 'organization_id', 'role_definition_id', 'preferred_language'],
+            'token' => 'review-existing-token',
+            'is_active' => true,
+            'requires_review' => true,
+        ]);
+
+        $this->post(route('public-form.submit', $form->token), [
+            'submitter_email' => 'paul@example.com',
+            'submitter_name' => 'Paul Martin',
+            'data' => [
+                'phone' => '555-9999',
+                'organization_id' => $parishA->id,
+                'role_definition_id' => $role->id,
+                'preferred_language' => 'Spanish',
+            ],
+        ])->assertOk();
+
+        // Live record remains untouched until staff approve
+        $existing->refresh();
+        $this->assertSame('555-1111', $existing->phone);
+        $this->assertNull($existing->organization_id);
+        $this->assertSame('Volunteer', $existing->role);
+        $this->assertSame('English', $existing->custom_data['preferred_language']);
+
+        $flags = VerificationFlag::where('subject_type', VerificationFlag::SUBJECT_CONTACT)
+            ->where('subject_id', $existing->id)
+            ->where('status', VerificationFlag::STATUS_PENDING)
+            ->get();
+        $this->assertCount(4, $flags);
+
+        // Tenant B cannot see or approve Tenant A's verification flags
+        $this->actingAs($adminB)
+            ->get(route('verifications.index'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->has('flags.data', 0));
+
+        $this->actingAs($adminB)
+            ->post(route('verifications.approve', $flags->first()))
+            ->assertNotFound();
+
+        // Approve all 4 flags as Tenant A (order org before role so ContactPosition is created)
+        $orderedFlags = $flags->sortBy(fn (VerificationFlag $f) => $f->field_name === 'role_definition_id' ? 1 : 0);
+        foreach ($orderedFlags as $flag) {
+            $this->actingAs($adminA)->post(route('verifications.approve', $flag))->assertRedirect();
+        }
+
+        $existing->refresh();
+        $this->assertSame('555-9999', $existing->phone);
+        $this->assertSame($parishA->id, $existing->organization_id);
+        $this->assertSame($role->common_name, $existing->role);
+        $this->assertSame('Spanish', $existing->custom_data['preferred_language']);
+        $this->assertDatabaseHas('contact_positions', [
+            'contact_id' => $existing->id,
+            'organization_id' => $parishA->id,
+            'role_definition_id' => $role->id,
+        ]);
+
+        $submission = $form->submissions()->firstOrFail();
+        $this->assertSame(FormSubmission::REVIEW_APPROVED, $submission->review_status);
+    }
+
+    public function test_csv_export_streams_resolved_labels_sanitizes_formulas_and_enforces_tenant_isolation(): void
+    {
+        $this->seed(RoleDefinitionSeeder::class);
+        [$adminA, $dioceseA] = $this->createTenantUser();
+        [$adminB] = $this->createTenantUser();
+
+        $parish = Organization::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'name' => 'St. Luke Parish',
+        ]);
+        $role = RoleDefinition::system()->where('slug', 'parish_pastor')->firstOrFail();
+
+        $form = Form::withoutGlobalScopes()->create([
+            'jurisdiction_id' => $dioceseA->id,
+            'name' => 'Parish Export Test',
+            'entity_type' => 'contact',
+            'fields' => ['first_name', 'phone', 'organization_id', 'role_definition_id'],
+            'token' => 'csv-export-token',
+            'is_active' => true,
+        ]);
+
+        $this->post(route('public-form.submit', $form->token), [
+            'submitter_email' => 'pastor@stluke.example.com',
+            'submitter_name' => 'Fr. Mark',
+            'data' => [
+                'first_name' => '=SUM(1+1)',
+                'phone' => '+1 555-0100',
+                'organization_id' => $parish->id,
+                'role_definition_id' => $role->id,
+            ],
+        ])->assertOk();
+
+        // Cross-tenant export blocked
+        $this->actingAs($adminB)
+            ->get(route('form-builder.export', $form))
+            ->assertNotFound();
+
+        $response = $this->actingAs($adminA)->get(route('form-builder.export', $form));
+        $response->assertOk();
+        $contentType = (string) $response->headers->get('Content-Type');
+        $this->assertStringContainsString('text/csv', $contentType);
+
+        $csv = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $this->assertStringContainsString('"First Name","Phone Number","Parish / Organization","Canonical Role / Position"', $csv);
+        $this->assertStringContainsString("'=SUM(1+1)", $csv);
+        $this->assertStringContainsString('"+1 555-0100"', $csv);
+        $this->assertStringContainsString('"St. Luke Parish"', $csv);
+        $this->assertStringContainsString('"St. Luke Parish",Pastor', $csv);
     }
 }

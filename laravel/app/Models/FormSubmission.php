@@ -10,6 +10,14 @@ class FormSubmission extends Model
 {
     use HasUuids;
 
+    public const REVIEW_APPLIED = 'applied';
+
+    public const REVIEW_PENDING = 'pending_review';
+
+    public const REVIEW_APPROVED = 'approved';
+
+    public const REVIEW_DISMISSED = 'dismissed';
+
     protected $fillable = [
         'form_id',
         'entity_id',
@@ -18,6 +26,7 @@ class FormSubmission extends Model
         'data',
         'submitted_at',
         'ip_address',
+        'review_status',
     ];
 
     protected $casts = [

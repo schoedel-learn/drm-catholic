@@ -3,6 +3,10 @@ import { Head } from '@inertiajs/vue3';
 
 defineProps({
     formName: String,
+    requiresReview: {
+        type: Boolean,
+        default: false,
+    },
 });
 </script>
 
@@ -28,8 +32,12 @@ defineProps({
             <div class="rounded-2xl border border-gray-100 bg-white p-8 shadow-xl shadow-gray-200/50">
                 <h1 class="mb-3 text-2xl font-bold text-gray-900">Thank You!</h1>
                 <p class="mb-6 text-gray-600">
-                    Your response to <span class="font-semibold text-gray-900">{{ formName }}</span> has been submitted
-                    successfully.
+                    Your response to <span class="font-semibold text-gray-900">{{ formName }}</span> has been
+                    {{
+                        requiresReview
+                            ? 'received and queued for review by diocesan staff.'
+                            : 'submitted successfully.'
+                    }}
                 </p>
                 <div class="mx-auto h-1 w-16 rounded-full bg-gradient-to-r from-green-400 to-emerald-500"></div>
             </div>
