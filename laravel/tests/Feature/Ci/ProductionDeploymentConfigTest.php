@@ -37,13 +37,14 @@ class ProductionDeploymentConfigTest extends TestCase
         $script = $this->readProjectFile('laravel/scripts/gcp-bootstrap-prod.sh');
 
         $this->assertStringNotContainsString("\r", $script);
-        $this->assertStringContainsString('POSTGRES_16', $script);
+        $this->assertStringNotContainsString('gcloud sql instances create', $script);
+        $this->assertStringContainsString('external PostgreSQL at ${DB_HOST}', $script);
         $this->assertStringContainsString('github-pool', $script);
         $this->assertStringContainsString("assertion.environment == 'production'", $script);
         $this->assertStringContainsString('drm-prod-sendgrid-api-key', $script);
     }
 
-    public function test_production_workflow_uses_wif_cloud_sql_gcs_and_sendgrid(): void
+    public function test_production_workflow_uses_wif_external_postgres_gcs_and_sendgrid(): void
     {
         $workflow = $this->readProjectFile('.github/workflows/deploy-prod.yml');
 
@@ -61,7 +62,11 @@ class ProductionDeploymentConfigTest extends TestCase
         $this->assertStringContainsString('drm-prod-migrate', $workflow);
         $this->assertStringContainsString('drm-prod-reminders', $workflow);
         $this->assertStringContainsString('ProductionReferenceSeeder', $workflow);
-        $this->assertStringContainsString('--add-cloudsql-instances', $workflow);
+        $this->assertStringContainsString('DB_HOST: ${{ vars.DB_HOST }}', $workflow);
+        $this->assertStringContainsString("DB_SSLMODE || 'require'", $workflow);
+        $this->assertStringContainsString('--max-instances 2', $workflow);
+        $this->assertStringNotContainsString('--add-cloudsql-instances', $workflow);
+        $this->assertStringNotContainsString('/cloudsql/', $workflow);
         $this->assertStringContainsString('type=cloud-storage', $workflow);
         $this->assertStringContainsString('mount-path=/app/storage/app/public', $workflow);
         $this->assertStringContainsString('smtp.sendgrid.net', $workflow);

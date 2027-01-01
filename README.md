@@ -152,7 +152,7 @@ The Laravel app also exposes an MCP server with tools for parish and Google Plac
 
 ## Continuous Delivery & Google Cloud Production
 
-DRM Catholic uses one deliberate pipeline: **Local workstation (Dev) → GitHub `main` (Staging / CI Gate + demo preview) → Google Cloud Run (Production)**, backed by Cloud SQL (PostgreSQL 16), Cloud Storage (persistent diocesan logos), Secret Manager, Cloud Scheduler, and SendGrid SMTP.
+DRM Catholic uses one deliberate pipeline: **Local workstation (Dev) → GitHub `main` (Staging / CI Gate + demo preview) → Google Cloud Run (Production)**, backed by an external managed PostgreSQL database (Neon free plan; no Cloud SQL), Cloud Storage (persistent diocesan logos), Secret Manager, Cloud Scheduler, and SendGrid SMTP.
 
 - **Development** happens in the workstation checkout on feature branches.
 - **`main`** is the staging/review branch: protected, PR-only, gated by CI, and every merge refreshes the disposable Cloud Run demo preview.
@@ -211,7 +211,7 @@ drm-catholic/
 - [x] Mobile-first UI with US date formatting and accessible confirmation dialogs
 
 ### Planned Next
-- [ ] First production launch on `drm.catholic.work` (GCP Cloud SQL + SendGrid + Stripe live keys)
+- [ ] First production launch on `drm.catholic.work` (GCP Cloud Run + Neon PostgreSQL + SendGrid + Stripe live keys)
 - [ ] Expanded diocesan reporting & analytics dashboards
 - [ ] Deeper USCCB & parish directory integration workflows
 - [ ] Expanded REST API endpoints for authorized external integrations
