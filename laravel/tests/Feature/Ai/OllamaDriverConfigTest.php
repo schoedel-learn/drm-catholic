@@ -4,6 +4,7 @@ namespace Tests\Feature\Ai;
 
 use App\Contracts\AiJsonClient;
 use App\Contracts\WebsiteExtractorInterface;
+use App\Services\Ai\NullAiJsonClient;
 use App\Services\Ai\OllamaJsonClient;
 use App\Services\Extractors\NullWebsiteExtractor;
 use App\Services\Extractors\OllamaWebsiteExtractor;
@@ -48,6 +49,18 @@ class OllamaDriverConfigTest extends TestCase
         );
 
         $this->assertTrue($client->configured());
+    }
+
+    public function test_demo_mode_forces_ai_off_even_when_an_api_key_is_configured(): void
+    {
+        config()->set('demo.enabled', true);
+        config()->set('ai_verification.driver', 'ollama');
+        config()->set('ai_verification.ollama.base_url', 'https://ollama.com');
+        config()->set('ai_verification.ollama.api_key', 'test-ollama-key');
+
+        $this->assertInstanceOf(NullAiJsonClient::class, app(AiJsonClient::class));
+        $this->assertFalse(app(AiJsonClient::class)->configured());
+        $this->assertInstanceOf(NullWebsiteExtractor::class, app(WebsiteExtractorInterface::class));
     }
 
     public function test_json_decoder_handles_fences_and_prose(): void
