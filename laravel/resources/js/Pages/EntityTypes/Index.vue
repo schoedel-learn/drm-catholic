@@ -6,6 +6,7 @@ import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { confirmAction } from '@/composables/useConfirm';
 
 defineProps({
     entityTypes: Array,
@@ -63,8 +64,13 @@ const submitEdit = () => {
     });
 };
 
-const deleteType = (type) => {
-    if (confirm(`Delete "${type.name}"? This cannot be undone.`)) {
+const deleteType = async (type) => {
+    const ok = await confirmAction({
+        title: 'Delete Entity Type',
+        message: `Delete "${type.name}"? This cannot be undone.`,
+        confirmText: 'Delete Type',
+    });
+    if (ok) {
         router.delete(route('entity-types.destroy', type.id));
     }
 };

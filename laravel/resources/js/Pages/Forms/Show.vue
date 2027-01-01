@@ -203,7 +203,7 @@ const deleteForm = async () => {
         </template>
 
         <div class="py-10">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
                 <!-- Form Link Card -->
                 <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
                     <h3 class="mb-4 text-lg font-medium text-slate-900">Public Form Link</h3>
@@ -262,7 +262,46 @@ const deleteForm = async () => {
                         No submissions yet. Share the link above to start collecting responses.
                     </div>
 
-                    <div v-else class="overflow-x-auto">
+                    <div v-else>
+                        <div class="divide-y divide-slate-200 md:hidden">
+                            <div
+                                v-for="submission in submissions.data"
+                                :key="`mobile-${submission.id}`"
+                                class="space-y-3 p-4"
+                            >
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0 flex-1">
+                                        <div class="font-semibold text-slate-900">
+                                            {{ submission.submitter_name }}
+                                        </div>
+                                        <div class="text-sm break-all text-slate-600">
+                                            {{ submission.submitter_email }}
+                                        </div>
+                                        <div class="mt-0.5 text-xs text-slate-500">
+                                            {{ formatUsDateTime(submission.submitted_at) }}
+                                        </div>
+                                    </div>
+                                    <span
+                                        class="inline-flex shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                                        :class="reviewStatusClasses(submission.review_status)"
+                                    >
+                                        {{ reviewStatusLabel(submission.review_status) }}
+                                    </span>
+                                </div>
+                                <div class="space-y-1.5 rounded-lg bg-slate-50 p-3 text-sm text-slate-900">
+                                    <div
+                                        v-for="(value, key) in submission.data"
+                                        :key="key"
+                                        class="break-words"
+                                    >
+                                        <span class="font-medium text-slate-700">{{ fieldLabel(key) }}:</span>
+                                        {{ formatFieldValue(key, value) }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
@@ -316,7 +355,8 @@ const deleteForm = async () => {
                                 </tr>
                             </tbody>
                         </table>
-                        <div class="border-t border-slate-200 px-6 py-4">
+                        </div>
+                        <div class="border-t border-slate-200 px-4 py-4 sm:px-6">
                             <Pagination :paginator="submissions" />
                         </div>
                     </div>

@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
+import { confirmAction } from '@/composables/useConfirm';
 
 const props = defineProps({
     entityType: {
@@ -65,8 +66,13 @@ const saveCurrentView = () => {
     });
 };
 
-const deleteView = (view) => {
-    if (confirm(`Delete saved view "${view.name}"?`)) {
+const deleteView = async (view) => {
+    const ok = await confirmAction({
+        title: 'Delete Saved View',
+        message: `Delete saved view "${view.name}"?`,
+        confirmText: 'Delete View',
+    });
+    if (ok) {
         router.delete(route('saved-views.destroy', view.id), { preserveScroll: true });
     }
 };

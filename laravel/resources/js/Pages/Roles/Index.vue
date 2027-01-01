@@ -8,6 +8,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
+import { confirmAction } from '@/composables/useConfirm';
 import debounce from 'lodash/debounce';
 
 const props = defineProps({
@@ -128,8 +129,13 @@ const submitRole = () => {
     }
 };
 
-const deleteRole = (role) => {
-    if (confirm(`Delete custom role "${role.common_name}"?`)) {
+const deleteRole = async (role) => {
+    const ok = await confirmAction({
+        title: 'Delete Custom Role',
+        message: `Delete custom role "${role.common_name}"?`,
+        confirmText: 'Delete Role',
+    });
+    if (ok) {
         router.delete(route('roles.destroy', role.id), { preserveScroll: true });
     }
 };
@@ -248,8 +254,91 @@ const scopeBadge = (s) =>
                 </div>
 
                 <!-- Table -->
-                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                    <div class="overflow-x-auto">
+                <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-sm">
+                    <div class="divide-y divide-slate-200 md:hidden">
+                        <div v-if="!roles.length" class="px-4 py-10 text-center text-sm text-slate-600">
+                            No roles matched your filters.
+                        </div>
+                        <div v-for="role in roles" :key="`mobile-${role.id}`" class="space-y-2.5 p-4">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span
+                                            v-if="role.importance_rank != null"
+                                            class="inline-flex rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700"
+                                        >
+                                            #{{ role.importance_rank }}
+                                        </span>
+                                        <span class="font-semibold text-slate-900">{{ role.common_name }}</span>
+                                        <span
+                                            v-if="!role.is_system"
+                                            class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
+                                        >
+                                            Custom
+                                        </span>
+                                    </div>
+                                </div>
+                                <span
+                                    :class="[
+                                        'inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium',
+                                        scopeBadge(role.scope),
+                                    ]"
+                                >
+                                    {{ role.scope === 'dual_org' ? 'Dual-Org' : 'Diocesan' }}
+                                </span>
+                            </div>
+                            <p v-if="role.description" class="text-xs text-slate-600 break-words">
+                                {{ role.description }}
+                            </p>
+                            <div class="space-y-1 text-xs text-slate-700">
+                                <div v-if="role.parent_office">
+                                    <span class="font-medium text-slate-600">Office:</span> {{ role.parent_office }}
+                                </div>
+                                <div v-if="role.canonical_name || role.canon_reference" class="break-words">
+                                    <span v-if="role.canonical_name" class="italic">{{ role.canonical_name }}</span>
+                                    <span v-if="role.canonical_name && role.canon_reference"> · </span>
+                                    <span v-if="role.canon_reference" class="text-slate-600">{{
+                                        role.canon_reference
+                                    }}</span>
+                                </div>
+                                <div v-if="role.typical_affiliated_org" class="font-medium text-amber-800">
+                                    {{ role.typical_affiliated_org }}
+                                </div>
+                                <div v-if="role.aliases?.length" class="break-words text-slate-600">
+                                    <span class="font-medium text-slate-600">Aliases:</span>
+                                    {{ role.aliases.join(', ') }}
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-end gap-2 pt-1">
+                                <template v-if="!role.is_system">
+                                    <button
+                                        v-if="userPermissions.canUpdate"
+                                        type="button"
+                                        @click="openEdit(role)"
+                                        class="inline-flex min-h-[34px] items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        v-if="userPermissions.canDelete"
+                                        type="button"
+                                        @click="deleteRole(role)"
+                                        class="inline-flex min-h-[34px] items-center rounded-lg border border-red-200 bg-red-50 px-3 text-xs font-semibold text-red-700 hover:bg-red-100"
+                                    >
+                                        Delete
+                                    </button>
+                                </template>
+                                <span
+                                    v-else
+                                    class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500"
+                                >
+                                    System
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>

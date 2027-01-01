@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import { confirmAction } from '@/composables/useConfirm';
 
 defineProps({
     batches: {
@@ -43,8 +44,13 @@ const submitImport = () => {
     });
 };
 
-const discardBatch = (batchId) => {
-    if (confirm('Discard this draft import batch?')) {
+const discardBatch = async (batchId) => {
+    const ok = await confirmAction({
+        title: 'Discard Import Batch',
+        message: 'Discard this draft import batch? Staged rows will be permanently removed.',
+        confirmText: 'Discard Batch',
+    });
+    if (ok) {
         router.delete(route('imports.destroy', batchId), { preserveScroll: true });
     }
 };

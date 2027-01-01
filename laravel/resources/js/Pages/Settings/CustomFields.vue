@@ -9,6 +9,7 @@ import TextInput from '@/Components/TextInput.vue';
 import ActionMessage from '@/Components/ActionMessage.vue';
 import DangerButton from '@/Components/DangerButton.vue';
 import Checkbox from '@/Components/Checkbox.vue';
+import { confirmAction } from '@/composables/useConfirm';
 
 defineProps({
     customFields: Array,
@@ -41,9 +42,14 @@ const submit = () => {
     });
 };
 
-const deleteField = (id) => {
-    if (confirm('Are you sure? Data stored in this field for existing contacts will be lost.')) {
-        router.delete(route('custom-fields.destroy', id), {
+const deleteField = async (field) => {
+    const ok = await confirmAction({
+        title: 'Delete Custom Field',
+        message: `Delete "${field.label}"? Data stored in this field for existing records will be lost.`,
+        confirmText: 'Delete Field',
+    });
+    if (ok) {
+        router.delete(route('custom-fields.destroy', field.id), {
             preserveScroll: true,
         });
     }
@@ -156,7 +162,55 @@ const deleteField = (id) => {
                 <div class="overflow-hidden bg-white p-6 shadow-xl sm:rounded-lg">
                     <h3 class="mb-4 text-lg font-medium text-slate-900">Existing Fields</h3>
 
-                    <div class="overflow-x-auto">
+                    <div class="divide-y divide-slate-200 md:hidden">
+                        <div
+                            v-if="customFields.length === 0"
+                            class="py-6 text-center text-sm text-slate-600"
+                        >
+                            No custom fields defined.
+                        </div>
+                        <div
+                            v-for="field in customFields"
+                            :key="`mobile-${field.id}`"
+                            class="space-y-3 py-4 first:pt-1 last:pb-1"
+                        >
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-semibold text-slate-900">{{ field.label }}</div>
+                                    <code
+                                        class="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-xs break-all text-slate-700"
+                                    >
+                                        {{ field.key }}
+                                    </code>
+                                </div>
+                                <span
+                                    v-if="field.required"
+                                    class="inline-flex shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-800"
+                                >
+                                    Required
+                                </span>
+                                <span
+                                    v-else
+                                    class="inline-flex shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+                                >
+                                    Optional
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex flex-wrap items-center gap-2 text-xs">
+                                    <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 font-medium text-indigo-700 capitalize">
+                                        {{ field.entity_type }}
+                                    </span>
+                                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+                                        {{ field.type }}
+                                    </span>
+                                </div>
+                                <DangerButton @click="deleteField(field)"> Delete </DangerButton>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
@@ -205,11 +259,11 @@ const deleteField = (id) => {
                                         <span v-else class="text-slate-500">No</span>
                                     </td>
                                     <td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
-                                        <DangerButton @click="deleteField(field.id)"> Delete </DangerButton>
+                                        <DangerButton @click="deleteField(field)"> Delete </DangerButton>
                                     </td>
                                 </tr>
                                 <tr v-if="customFields.length === 0">
-                                    <td colspan="5" class="px-6 py-4 text-center text-sm text-slate-600">
+                                    <td colspan="6" class="px-6 py-4 text-center text-sm text-slate-600">
                                         No custom fields defined.
                                     </td>
                                 </tr>

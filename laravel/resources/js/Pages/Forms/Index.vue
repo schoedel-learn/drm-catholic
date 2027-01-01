@@ -49,7 +49,7 @@ const copyLink = async (form) => {
         </template>
 
         <div class="py-12">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div
                     v-if="forms.length === 0"
                     class="overflow-hidden bg-white p-12 text-center shadow-sm sm:rounded-lg"
@@ -77,7 +77,81 @@ const copyLink = async (form) => {
                     </Link>
                 </div>
 
-                <div v-else class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
+                <div v-else class="overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-sm">
+                    <div class="divide-y divide-slate-200 md:hidden">
+                        <div v-for="form in forms" :key="`mobile-${form.id}`" class="space-y-3 p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <Link
+                                            :href="route('form-builder.show', form.id)"
+                                            class="font-semibold text-slate-900 hover:text-indigo-700"
+                                        >
+                                            {{ form.name }}
+                                        </Link>
+                                        <span
+                                            v-if="form.requires_review"
+                                            class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                                        >
+                                            Review Queue
+                                        </span>
+                                    </div>
+                                    <p v-if="form.description" class="mt-1 text-sm text-slate-600 break-words">
+                                        {{ form.description.substring(0, 80)
+                                        }}{{ form.description.length > 80 ? '...' : '' }}
+                                    </p>
+                                </div>
+                                <span
+                                    v-if="form.is_active && !isExpired(form)"
+                                    class="inline-flex shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs leading-5 font-semibold text-green-800"
+                                >
+                                    Active
+                                </span>
+                                <span
+                                    v-else-if="form.is_active && isExpired(form)"
+                                    class="inline-flex shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs leading-5 font-semibold text-amber-800"
+                                >
+                                    Expired
+                                </span>
+                                <span
+                                    v-else
+                                    class="inline-flex shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs leading-5 font-semibold text-slate-800"
+                                >
+                                    Inactive
+                                </span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                                <span
+                                    class="inline-flex rounded-full px-2 py-0.5 font-semibold capitalize"
+                                    :class="
+                                        form.entity_type === 'contact'
+                                            ? 'bg-blue-100 text-blue-800'
+                                            : 'bg-purple-100 text-purple-800'
+                                    "
+                                >
+                                    {{ form.entity_type }}
+                                </span>
+                                <span>{{ form.submissions_count }} responses</span>
+                            </div>
+                            <div class="flex items-center gap-2 pt-1">
+                                <Link
+                                    :href="route('form-builder.show', form.id)"
+                                    class="inline-flex min-h-[36px] flex-1 items-center justify-center rounded-lg bg-indigo-700 px-3 text-xs font-semibold text-white hover:bg-indigo-800"
+                                >
+                                    View
+                                </Link>
+                                <button
+                                    type="button"
+                                    @click="copyLink(form)"
+                                    class="inline-flex min-h-[36px] flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                >
+                                    {{ copiedId === form.id ? 'Copied!' : 'Copy Link' }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                     <table class="min-w-full divide-y divide-slate-200">
                         <thead class="bg-slate-50">
                             <tr>
@@ -177,6 +251,7 @@ const copyLink = async (form) => {
                             </tr>
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>

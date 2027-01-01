@@ -241,8 +241,73 @@ const typeBadge = (t) => {
                 </div>
 
                 <!-- Table -->
-                <div class="overflow-hidden bg-white shadow-sm sm:rounded-lg">
-                    <div class="overflow-x-auto">
+                <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-sm">
+                    <div class="divide-y divide-slate-200 md:hidden">
+                        <div
+                            v-if="!jurisdictions.data.length"
+                            class="px-4 py-10 text-center text-sm text-slate-600"
+                        >
+                            No jurisdictions matched your filters.
+                        </div>
+                        <div v-for="j in jurisdictions.data" :key="`mobile-${j.id}`" class="space-y-2.5 p-4">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-semibold text-slate-900">{{ j.name }}</div>
+                                    <div class="mt-1 flex flex-wrap items-center gap-2">
+                                        <span
+                                            :class="[
+                                                'inline-flex rounded-full px-2 py-0.5 text-[11px] font-medium capitalize',
+                                                typeBadge(j.type),
+                                            ]"
+                                        >
+                                            {{ j.type }}
+                                        </span>
+                                        <span v-if="j.bishop" class="text-xs text-slate-600">{{ j.bishop }}</span>
+                                    </div>
+                                </div>
+                                <button
+                                    v-if="userPermissions.canUpdate"
+                                    type="button"
+                                    @click="openEdit(j)"
+                                    class="inline-flex min-h-[34px] shrink-0 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-50"
+                                >
+                                    Edit
+                                </button>
+                            </div>
+                            <div class="text-xs text-slate-600">
+                                {{ j.region || '—' }} · {{ j.province || '—' }}
+                            </div>
+                            <div class="space-y-1 text-xs text-slate-700">
+                                <div v-if="j.email" class="break-all">{{ j.email }}</div>
+                                <div v-if="j.secondary_email" class="break-all text-slate-600">
+                                    {{ j.secondary_email }}
+                                </div>
+                                <div v-if="j.phone">{{ j.phone }}</div>
+                                <div v-if="j.secondary_phone" class="text-slate-600">{{ j.secondary_phone }}</div>
+                                <a
+                                    v-if="googleMapsUrl(j)"
+                                    :href="googleMapsUrl(j)"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="block break-words text-indigo-700 hover:text-indigo-800 hover:underline"
+                                >
+                                    {{ formatAddress(j) }} ↗
+                                </a>
+                                <div v-else-if="formatAddress(j)" class="break-words">{{ formatAddress(j) }}</div>
+                                <a
+                                    v-if="j.website"
+                                    :href="j.website"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="block break-all text-slate-600 hover:text-indigo-700"
+                                >
+                                    {{ j.website }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hidden overflow-x-auto md:block">
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
@@ -340,7 +405,7 @@ const typeBadge = (t) => {
                         </table>
                     </div>
 
-                    <div class="px-6 pb-4">
+                    <div class="px-4 pb-4 sm:px-6">
                         <Pagination :paginator="jurisdictions" />
                     </div>
                 </div>
