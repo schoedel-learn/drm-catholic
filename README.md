@@ -1,475 +1,220 @@
 # DRM Catholic
 
-Diocesan Relationship Manager (DRM) for Catholic Dioceses and Archdioceses in the United States.
+**Diocesan Relationship Manager (DRM)** built specifically for Catholic dioceses, archdioceses, eparchies, parishes, schools, and ministries in the United States.
 
-## Overview
+DRM Catholic lives inside [`laravel/`](laravel/) and runs on **Laravel 13**, **PHP 8.4**, **Inertia.js + Vue 3**, **Tailwind CSS v4**, **Jetstream Teams** (multi-tenant workspaces), **Laravel Cashier (Stripe)**, **FrankenPHP**, and **PostgreSQL 16** (production) / **SQLite** (local development).
 
-DRM Catholic is a comprehensive relationship management system designed specifically for Catholic dioceses and archdioceses in the United States. It provides tools to manage:
+---
 
-- **Dioceses & Archdioceses**: Track all diocesan information including location, leadership, and statistics
-  - Support for tracking external dioceses (contacts from other dioceses)
-  - Ecclesiastical province tracking with metropolitan archdiocese
-- **Regions**: Manage regions within a diocese (groupings of deaneries or parishes)
-  - Regional/Episcopal vicar tracking
-- **Deaneries**: Manage groups of parishes for coordination and support
-  - Dean (vicar forane) tracking
-- **Parishes**: Manage parish data within each diocese
-  - Support for different canonical statuses (parish, quasi-parish, personal parish, national parish)
-  - **Sacred Site Designations**: Cathedrals, Basilicas (major/minor), Shrines (national/diocesan), Pilgrimage Sites
-- **Missions**: Track mission churches, chapels, and other worship sites
-  - Mission churches, chapels, oratories
-  - Campus, hospital, prison, military chapels
-  - Shrines and pilgrimage sites (non-parish sacred sites)
-- **Schools**: Track Catholic schools (elementary, middle, high school)
-  - Principal and assistant principal tracking
-  - Teachers and faculty management
-  - Counselors and support staff
-  - Enrollment and accreditation
-- **Religious Houses**: Track monasteries, convents, and other religious communities
-  - Monasteries, abbeys, and priories
-  - Convents and motherhouses
-  - Friaries (Franciscan and mendicant communities)
-  - Hermitages and retreat houses
-  - Formation houses and provincial houses
-- **Organizations**: Manage Catholic organizations at all levels:
-  - **Diocesan**: Catholic Charities, hospitals, healthcare systems, SVDP, retreat centers
-  - **National**: USCCB (United States Conference of Catholic Bishops) and committees
-  - **International**: Roman Curia, Pontifical councils, Vatican dicasteries
-  - Religious congregations, seminaries, Catholic universities
-  - **St. Vincent de Paul Society (SVDP) Hierarchy**:
-    - National Council, Regional Councils, District Councils
-    - Diocesan/Archdiocesan Councils, Parish Conferences
-    - Executive Director, Presidents at each level, Spiritual Advisors
-  - **Catholic Charities**: Executive Director, Directors of Programs, Program Directors
-- **Apostolates**: Track all ministry groups and lay apostolates doing ministry in the name of the Church
-  - Youth ministry, campus ministry, pro-life
-  - Evangelization, catechesis, liturgical ministries
-  - Hispanic, African-American, Asian ministries
-  - Knights of Columbus, ladies auxiliaries, and more
-- **Diocesan Offices**: Manage administrative departments (chancery, tribunal, education, vocations, etc.)
-- **Contacts**: Maintain comprehensive contact information for:
-  - Clergy (bishops, auxiliary bishops, priests, deacons)
-  - Religious (members of religious orders)
-  - Lay leaders (principals, directors, associate directors, coordinators)
-  - Organization leadership (executives, board members)
-  - External contacts from other dioceses
-- **Positions**: Track multiple roles held by contacts across organizations:
-  - USCCB committee positions
-  - Roman Curia appointments
-  - Positions in other dioceses
-  - Leadership roles across multiple entities (metropolitan, regional vicar, dean)
+## What's Built Today
 
-## Features
+- **Multi-Tenant Diocesan Workspaces**
+  - Strict per-diocese isolation enforced via `jurisdiction_id` and `TenantScope`
+  - Role-based access (`Administrator`, `Editor`, `Viewer`), Two-Factor Authentication (2FA), and session management
+  - Per-tenant custom diocesan logo upload (replaces the default DRM Catholic emblem)
+  - Idempotent tenant onboarding via `php artisan tenant:provision`
+- **Directory & Relationship Management**
+  - **Contacts** with multi-select canonical roles, advanced filtering, saved views, bulk actions, custom fields, and CSV export
+  - **Organizations** supporting parishes, schools, diocesan offices, departments, secretariats, apostolates, St. Vincent de Paul, Catholic Charities, religious houses, and custom Entity Types
+  - **Clergy Directory** with ordination details, active/historical assignments, and parish links
+  - **Global Search** (`Cmd/Ctrl+K`) across contacts, organizations, and clergy
+- **Activity Timelines, Tasks & Email Reminders**
+  - Chronological constituent timeline for notes, calls, emails, meetings, and assignable follow-up tasks
+  - Dedicated **Tasks Inbox** with overdue navigation badges
+  - Weekday reminder digest command (`php artisan drm:send-reminders`, scheduled weekdays at 7:30 AM)
+- **Groups, Councils & Committees**
+  - Track diocesan councils, boards, committees, and ministry cohorts with member rosters and CSV exports
+- **Formation, Continuing Education & Certifications**
+  - Manage diocesan courses, programs, multi-session dates, bulk enrollments/status updates, and CSV exports
+  - Track adult certifications and Safe Environment completion/expiration dates with expiring-soon attention badges
+- **U.S. Liturgical Calendar & Diocesan Event Attendance**
+  - Full USCCB liturgical calendar from **2026 through the 2028 Easter Octave**, including U.S. proper days, liturgical colors, and optional scripture/psalm enrichment
+  - Multi-day diocesan event grid on desktop and mobile-first list view on phones
+  - 1-tap event attendance check-in, bulk add by group or organization, contact profile attendance history, and attendance CSV export
+- **Public Form Builder & Review Queue**
+  - Shareable no-login `/forms/{token}` links with custom fields, parish/organization pickers, and multi-select canonical role pickers
+  - Per-form rate limiting, honeypot bot protection, optional expiration dates, and CSV exports
+  - Optional **Review Mode** routing submissions into the tenant-scoped **Verification Queue** before updating live records
+- **Staged Excel / CSV Data Import**
+  - Upload `.xlsx` or `.csv` spreadsheets (up to 500 rows per batch) with 100% local smart header matching, O(1) duplicate detection, row-level staging review, and chunked commits
+  - Optional opt-in AI extraction for pasted directory text (disabled by default per diocese)
+- **Shared Reference Catalogs (Read-Only)**
+  - **U.S. Dioceses, Archdioceses & Eparchies** (`JurisdictionSeeder`) with USCCB region/province filtering
+  - **Canonical Diocesan Roles** (`RoleDefinitionSeeder`) with Latin/canon references and alias search
+  - **USCCB Committees** (`UsccbCommitteeSeeder`)
+  - **The Holy See, Roman Curia & Cardinals** (`HolySeeSeeder`) — read-only, slug-synced reference directory citing official sources (`vatican.va`, `press.vatican.va`, `nuntiususa.org`), kept accurate via automated weekly Pull Request checks
+- **Privacy-First & Opt-In AI Controls**
+  - Plain-English [`/privacy-policy`](laravel/resources/markdown/policy.md) and [`/terms-of-service`](laravel/resources/markdown/terms.md) linked from Welcome, Login, app footer, and public forms
+  - **AI is OFF by default** for every diocese (`Local Mode — No AI`), toggleable per tenant in **Team Settings → Privacy & Optional AI Assistance**
+  - Spreadsheet imports stay 100% local; even when opted in, AI header matching sends **column titles only** — never constituent rows, names, emails, or phones
+  - Zero background AI scanning and mandatory human review before live records change
+- **Stripe Billing & Subscriptions (Admin)**
+  - Team-level subscriptions via **Laravel Cashier** under **Admin → Billing & Subscription** (`/billing`, restricted to diocese administrators / team owners)
+  - Stripe Hosted Checkout, Customer Billing Portal (cards & ACH), grace-period cancel/resume, invoice history, and CSRF-exempt `/stripe/webhook`
+- **Mobile-First Experience**
+  - Responsive card views across all directories and admin tables alongside desktop tables
+  - Consistent U.S. month-day-year (`MM/DD/YYYY`) date formatting and accessible in-app confirmation dialogs
 
-- RESTful API for diocesan data management
-- Support for all 195+ dioceses and archdioceses in the US
-- **Cross-diocesan contact tracking** - Track contacts from other dioceses
-- **Multiple position support** - A contact can hold positions in USCCB, Roman Curia, and other organizations
-- **Organization scope levels** - Parish, diocesan, provincial, national, and international organizations
-- **Complete territorial hierarchy** - Province → Diocese → Region → Deanery → Parish → Mission
-- **Metropolitan structure** - Track ecclesiastical provinces and metropolitan archbishops
-- **Religious houses management** - Track monasteries, convents, friaries, hermitages
-- Parish and deanery management
-- School management with superintendent and principal tracking
-- Organization management for hospitals, Catholic Charities, SVDP, USCCB, Roman Curia, etc.
-- Apostolate tracking for all Church ministries
-- Comprehensive contact management for anyone doing ministry in the name of the Church
-- Extensible architecture for future features
+---
 
-## Architecture
+## Architecture & Core Models
 
-DRM Catholic ships as a single Laravel application (`laravel/`), which is the
-sole runtime and source of truth for the domain model.
+`laravel/` is the sole runtime and source of truth for DRM Catholic. Key database-backed models include:
 
-The repository previously carried an early TypeScript in-memory prototype (in
-`src/`, with root `package.json`, `tsconfig.json`, and `jest.config.js` tooling).
-It had no database and no authentication, and it was never deployed or consumed.
-This was confirmed against the repository's GitHub API: deployments and webhooks
-are empty, and the environments API lists exactly one entry — a `copilot` GitHub
-coding-agent sandbox with zero deployments recorded against it. Because nothing
-hosted or called the prototype's Express app, it was removed in favor of
-consolidating entirely on Laravel; the root Node/TypeScript tooling was retired
-along with it.
+| Model | Purpose |
+| --- | --- |
+| `Jurisdiction` | Diocesan tenant boundary (plus locked external references for USCCB and the Holy See) |
+| `Team` | Multi-tenant Jetstream workspace (`jurisdiction_id`, `logo_path`, `ai_enabled`, Stripe Cashier `Billable`) |
+| `EntityType` | Configurable classifications (parish, school, office, department, secretariat, apostolate, SVDP, custom) |
+| `Organization` / `Contact` | Core directory entities extended dynamically via `CustomField` / `custom_data` |
+| `ContactPosition` | Multi-role links between contacts, organizations, and canonical `RoleDefinition` entries |
+| `Clergy` / `ClergyAssignment` | Ordained ministry records and time-bounded parish/office assignments |
+| `Activity` | Constituent timeline entries and assignable follow-up tasks |
+| `Group` | Diocesan councils, committees, boards, and ministry cohorts |
+| `FormationProgram` / `ContactCertification` | Continuing education programs, sessions, enrollments, and certification expirations |
+| `CalendarEvent` / `LiturgicalCalendarEvent` | Diocesan events with attendance tracking alongside the USCCB liturgical calendar |
+| `Form` / `FormSubmission` / `VerificationFlag` | Public update forms and human-reviewed change queue |
+| `ImportBatch` / `ImportRow` | Safe staging queue for Excel/CSV (and optional AI text) imports |
+| `RoleDefinition` | Canonical diocesan/parish/dual-org/Universal Church role catalog |
 
-The Laravel domain model supersedes the prototype's separate per-type entity
-maps. Rather than maintaining a distinct in-memory collection for each concept
-(dioceses, parishes, schools, organizations, contacts, positions, and so on),
-Laravel consolidates on a small set of first-class, database-backed models:
+---
 
-- **Jurisdiction** — the tenant boundary (a diocese or archdiocese) that owns all
-  other records.
-- **EntityType** — metadata-driven types (each based on a `contact`,
-  `organization`, or `standalone` entity) that replace hard-coded categories such
-  as parish, school, and office.
-- **Organization** and **Contact** — the two core records, specialized at runtime
-  by their `EntityType` and extended through `CustomField`/`custom_data` instead
-  of by adding new tables.
-- **ClergyAssignment** — time-bounded, entity-linked roles that consolidate most
-  of what the prototype modeled via its separate `ContactPosition` map; it is not
-  a strict 1:1 replacement, since some `ContactPosition` fields and use cases map
-  onto other Laravel constructs rather than `ClergyAssignment` directly.
+## Getting Started (Local Development)
 
-Because the prototype's HTTP routes were never deployed or consumed, the Laravel
-API is not a drop-in replacement for them and intentionally does not preserve
-their paths or response shapes. Treat `laravel/` as the sole source of truth for
-the domain model.
-
-## Getting Started
-
-DRM Catholic is a single **Laravel application** that lives in the `laravel/` directory.
-
-#### Prerequisites
+### Prerequisites
 
 - PHP >= 8.4
 - [Composer](https://getcomposer.org/)
-- Node.js >= 24 and < 25, with npm >= 11 (see the root [`.nvmrc`](.nvmrc))
+- Node.js >= 24 and < 25, with npm >= 11 (see [`.nvmrc`](.nvmrc))
+- *(Optional on Windows/macOS)* [Laravel Herd](https://herd.laravel.com/)
 
-The application runs on Laravel 13 and targets PHP 8.4 for the backend and the
-Node.js 24 LTS toolchain for the Vite/Inertia frontend build.
-
-#### Installation
+### Quick Start
 
 ```bash
 git clone https://github.com/schoedel-learn/drm-catholic.git
-cd drm-catholic
-cd laravel && composer run setup && composer run dev
+cd drm-catholic/laravel
+composer run setup
+composer run dev
 ```
 
-The canonical workstation bootstrap is `cd laravel && composer run setup && composer run dev`.
+`composer run setup` creates `.env` (if missing), prepares the local SQLite database, preserves any existing `APP_KEY`, runs migrations, seeds preview data, and builds frontend assets. Open `http://127.0.0.1:8000` (or your Herd URL, e.g., `http://drm-catholic.test`).
 
-`composer run setup` creates `.env` only when it is missing, prepares the local SQLite database, keeps any existing `APP_KEY`, runs migrations, seeds a preview user, and builds the frontend assets. Once `composer run dev` is running, open `http://127.0.0.1:8000`.
+### Key Environment Variables
 
-Use the seeded preview account to sign in and inspect the authenticated screens:
+See [`laravel/.env.example`](laravel/.env.example) for the complete list:
 
-```text
-Email: test@example.com
-Password: password
-```
+| Variable | Purpose |
+| --- | --- |
+| `DEMO_MODE` | Enables the read-only/resetting public demo banner and one-click demo sign-in (`false` in production) |
+| `GOOGLE_PLACES_API_KEY` | Optional — enables parish location search via Google Places |
+| `GEMINI_API_KEY` | Optional — server key for opt-in AI text parsing, header-only CSV matching, and website checks (keep on a paid no-training tier in production) |
+| `MAIL_*` | SMTP settings (production uses SendGrid at `smtp.sendgrid.net:587`) |
+| `STRIPE_KEY` / `STRIPE_SECRET` / `STRIPE_WEBHOOK_SECRET` | Optional — enables live Stripe billing under `/billing` |
+| `STRIPE_PRICE_*` | Recurring Stripe Price IDs for Diocesan Standard and Archdiocesan / Enterprise (monthly & annual) |
 
-#### Environment Variables
+---
 
-`composer run setup` copies `.env.example` to `.env` only when `.env` is absent. Update the values as needed afterward. The following variable is required to enable Google Places features:
+## Key Artisan Commands
 
-| Variable | Description |
-|----------|-------------|
-| `GOOGLE_PLACES_API_KEY` | Google Places API key (optional for local preview, required for parish location search) |
+| Command | Description |
+| --- | --- |
+| `php artisan tenant:provision --jurisdiction="..." --email="..." --name="..."` | Idempotently provision a new diocesan workspace and admin account |
+| `php artisan drm:send-reminders` | Send weekday email digests for overdue tasks and expiring certifications |
+| `php artisan holy-see:sync-catalog [--only=all] [--write] [--report=path]` | Deterministically check official `vatican.va` / `nuntiususa.org` sources (dry-run by default) |
+| `php artisan liturgy:enrich-readings --from=YYYY-MM-DD --to=YYYY-MM-DD` | Enrich liturgical calendar entries with scripture citations and psalm refrains |
+| `php artisan drm:verify-websites [--jurisdiction=...] [--limit=5]` | Queue `VerificationFlag` diffs from public diocesan websites |
 
-## API Endpoints
+---
 
-> **Note:** Only the endpoints marked ✅ are currently implemented. All others are planned for future releases.
+## Implemented API & MCP Endpoints
 
-### Dioceses
-- ✅ `GET /api/v1/dioceses/search` - Search dioceses (`query`, `limit`, `include_external` params)
-- `GET /api/v1/dioceses` - List all dioceses
-- `GET /api/v1/dioceses?state=TX` - Filter by state
-- `GET /api/v1/dioceses?type=archdiocese` - Filter by type
-- `GET /api/v1/dioceses/:id` - Get diocese by ID
-- `POST /api/v1/dioceses` - Create new diocese
-- `PUT /api/v1/dioceses/:id` - Update diocese
-- `DELETE /api/v1/dioceses/:id` - Delete diocese
-- `GET /api/v1/dioceses/:id/parishes` - Get parishes in diocese
-- `GET /api/v1/dioceses/:id/contacts` - Get contacts in diocese
+All implemented REST API routes live in [`laravel/routes/api.php`](laravel/routes/api.php):
 
-### Google Places
-- ✅ `GET /api/v1/google-places/search` - Text search for places (requires `GOOGLE_PLACES_API_KEY`)
-- ✅ `GET /api/v1/google-places/details` - Get place details by `place_id` (requires `GOOGLE_PLACES_API_KEY`)
+- `GET /api/v1/health` — Readiness & database health check
+- `GET /api/v1/dioceses/search` — Search dioceses (`query`, `limit`, `include_external`)
+- `GET /api/v1/roles` — List and filter canonical diocesan roles
+- `GET /api/v1/google-places/search` — Text search via Google Places (requires `GOOGLE_PLACES_API_KEY`)
+- `GET /api/v1/google-places/details` — Place details by `place_id` (requires `GOOGLE_PLACES_API_KEY`)
+- `GET|POST /api/v1/contacts/{contact}/positions` *(Sanctum auth)* — List/create contact positions
+- `PATCH|DELETE /api/v1/contact-positions/{position}` *(Sanctum auth)* — Update/delete contact positions
 
 ### MCP Server (Model Context Protocol)
 
-The Laravel app exposes an MCP server at the standard MCP endpoint with the following tools:
+The Laravel app also exposes an MCP server with tools for parish and Google Places workflows:
 
 | Tool | Description |
-|------|-------------|
+| --- | --- |
 | `ping` | Health check |
-| `search-parishes` | Search parishes within a diocese |
-| `get-parish` | Get parish details by ID |
-| `create-parish` | Create a new parish |
-| `update-parish` | Update an existing parish |
-| `search-google-places` | Search Google Places for parish location data |
-| `get-google-place` | Get Google Place details by place ID |
-| `create-parish-from-google-place` | Create a parish record from a Google Places result |
+| `search-parishes` / `get-parish` / `create-parish` / `update-parish` | Parish CRUD within a diocese |
+| `search-google-places` / `get-google-place` / `create-parish-from-google-place` | Look up and create parishes from Google Places |
 
-### Regions
-- `GET /api/v1/regions` - List all regions
-- `GET /api/v1/regions?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/regions/:id` - Get region by ID
-- `POST /api/v1/regions` - Create new region
-- `PUT /api/v1/regions/:id` - Update region
-- `DELETE /api/v1/regions/:id` - Delete region
-- `GET /api/v1/regions/:id/deaneries` - Get deaneries in region
-- `GET /api/v1/regions/:id/contacts` - Get contacts in region (e.g., regional vicar)
+---
 
-### Deaneries
-- `GET /api/v1/deaneries` - List all deaneries
-- `GET /api/v1/deaneries?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/deaneries/:id` - Get deanery by ID
-- `POST /api/v1/deaneries` - Create new deanery
-- `PUT /api/v1/deaneries/:id` - Update deanery
-- `DELETE /api/v1/deaneries/:id` - Delete deanery
-- `GET /api/v1/deaneries/:id/parishes` - Get parishes in deanery
+## Continuous Delivery & Google Cloud Production
 
-### Parishes
-- `GET /api/v1/parishes` - List all parishes
-- `GET /api/v1/parishes?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/parishes/:id` - Get parish by ID
-- `POST /api/v1/parishes` - Create new parish
-- `PUT /api/v1/parishes/:id` - Update parish
-- `DELETE /api/v1/parishes/:id` - Delete parish
-- `GET /api/v1/parishes/:id/contacts` - Get contacts in parish
+DRM Catholic uses one continuous pipeline: **Local (Dev) → GitHub (Staging / CI Gate) → Google Cloud Run (Production)**, backed by Cloud SQL (PostgreSQL 16), Cloud Storage (persistent diocesan logos), Secret Manager, Cloud Scheduler, and SendGrid SMTP.
 
-### Missions
-- `GET /api/v1/missions` - List all missions
-- `GET /api/v1/missions?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/missions?parishId=xxx` - Filter by parent parish
-- `GET /api/v1/missions?missionType=chapel` - Filter by type (mission_church, chapel, oratory, campus_chapel, etc.)
-- `GET /api/v1/missions/:id` - Get mission by ID
-- `POST /api/v1/missions` - Create new mission
-- `PUT /api/v1/missions/:id` - Update mission
-- `DELETE /api/v1/missions/:id` - Delete mission
-- `GET /api/v1/missions/:id/contacts` - Get contacts at mission
+Full setup instructions (including GoDaddy DNS for `drm.catholic.work` and Stripe webhooks) are in [`docs/gcp-production-deployment.md`](docs/gcp-production-deployment.md).
 
-### Schools
-- `GET /api/v1/schools` - List all schools
-- `GET /api/v1/schools?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/schools?parishId=xxx` - Filter by sponsoring parish
-- `GET /api/v1/schools?type=high_school` - Filter by type (elementary, middle, high_school, k8, k12, preschool)
-- `GET /api/v1/schools/:id` - Get school by ID
-- `POST /api/v1/schools` - Create new school
-- `PUT /api/v1/schools/:id` - Update school
-- `DELETE /api/v1/schools/:id` - Delete school
-- `GET /api/v1/schools/:id/contacts` - Get contacts at school
+### GitHub Actions Workflows
 
-### Religious Houses
-- `GET /api/v1/religious-houses` - List all religious houses (monasteries, convents, friaries, etc.)
-- `GET /api/v1/religious-houses?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/religious-houses?type=monastery` - Filter by type (monastery, abbey, priory, convent, friary, hermitage, etc.)
-- `GET /api/v1/religious-houses?religiousOrder=Benedictines` - Filter by religious order
-- `GET /api/v1/religious-houses/:id` - Get religious house by ID
-- `POST /api/v1/religious-houses` - Create new religious house
-- `PUT /api/v1/religious-houses/:id` - Update religious house
-- `DELETE /api/v1/religious-houses/:id` - Delete religious house
-- `GET /api/v1/religious-houses/:id/contacts` - Get community members/contacts at religious house
+| Workflow | Purpose |
+| --- | --- |
+| [`ci.yml`](.github/workflows/ci.yml) | Runs PHPUnit & PostgreSQL 16 migrations, Pint, ESLint, Prettier, Vite build, Docker smoke test, and Composer/npm audits |
+| [`codeql.yml`](.github/workflows/codeql.yml) | Automated security code scanning |
+| [`deploy-demo.yml`](.github/workflows/deploy-demo.yml) | Deploys the disposable Cloud Run demo environment on pushes to `main` |
+| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Auto-deploys to Google Cloud Run production after `CI` succeeds on `main` (runs `migrate --force`, syncs `HolySeeSeeder`, verifies `/api/v1/health`, and rolls back on failure) |
+| [`sync-holy-see.yml`](.github/workflows/sync-holy-see.yml) | Weekly Monday check of official Vatican & Nunciature sources that opens a review Pull Request only when validated diffs exist |
 
-### Organizations
-- `GET /api/v1/organizations` - List all organizations
-- `GET /api/v1/organizations?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/organizations?type=hospital` - Filter by type (catholic_charities, hospital, usccb, roman_curia, etc.)
-- `GET /api/v1/organizations?scope=national` - Filter by scope (parish, diocesan, provincial, national, international)
-- `GET /api/v1/organizations/national` - Get all national organizations (e.g., USCCB)
-- `GET /api/v1/organizations/international` - Get all international organizations (e.g., Roman Curia)
-- `GET /api/v1/organizations/:id` - Get organization by ID
-- `POST /api/v1/organizations` - Create new organization
-- `PUT /api/v1/organizations/:id` - Update organization
-- `DELETE /api/v1/organizations/:id` - Delete organization
-- `GET /api/v1/organizations/:id/contacts` - Get leadership/contacts at organization
-- `GET /api/v1/organizations/:id/positions` - Get all positions held within organization
+---
 
-### Apostolates
-- `GET /api/v1/apostolates` - List all apostolates
-- `GET /api/v1/apostolates?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/apostolates?parishId=xxx` - Filter by parish
-- `GET /api/v1/apostolates?type=youth_ministry` - Filter by type
-- `GET /api/v1/apostolates/:id` - Get apostolate by ID
-- `POST /api/v1/apostolates` - Create new apostolate
-- `PUT /api/v1/apostolates/:id` - Update apostolate
-- `DELETE /api/v1/apostolates/:id` - Delete apostolate
-- `GET /api/v1/apostolates/:id/contacts` - Get contacts involved in apostolate
+## Project Structure
 
-### Diocesan Offices
-- `GET /api/v1/offices` - List all diocesan offices
-- `GET /api/v1/offices?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/offices?type=chancery` - Filter by type (chancery, tribunal, education, vocations, etc.)
-- `GET /api/v1/offices/:id` - Get office by ID
-- `POST /api/v1/offices` - Create new office
-- `PUT /api/v1/offices/:id` - Update office
-- `DELETE /api/v1/offices/:id` - Delete office
-- `GET /api/v1/offices/:id/contacts` - Get staff at office
-
-### Contacts
-- `GET /api/v1/contacts` - List all contacts
-- `GET /api/v1/contacts?dioceseId=xxx` - Filter by diocese
-- `GET /api/v1/contacts?parishId=xxx` - Filter by parish
-- `GET /api/v1/contacts?schoolId=xxx` - Filter by school
-- `GET /api/v1/contacts?organizationId=xxx` - Filter by organization
-- `GET /api/v1/contacts?role=bishop` - Filter by role
-- `GET /api/v1/contacts/:id` - Get contact by ID
-- `POST /api/v1/contacts` - Create new contact
-- `PUT /api/v1/contacts/:id` - Update contact
-- `DELETE /api/v1/contacts/:id` - Delete contact
-
-### Positions (Multiple Roles per Contact)
-- `GET /api/v1/positions` - List all contact positions
-- `GET /api/v1/positions?contactId=xxx` - Get all positions for a contact
-- `GET /api/v1/positions?dioceseId=xxx` - Get positions in a diocese
-- `GET /api/v1/positions?organizationId=xxx` - Get positions in an organization (e.g., USCCB)
-- `GET /api/v1/positions/:id` - Get position by ID
-- `POST /api/v1/positions` - Create new position (e.g., add USCCB committee role)
-- `PUT /api/v1/positions/:id` - Update position
-- `DELETE /api/v1/positions/:id` - Delete position
-
-## Data Model
-
-### Entity Types
-
-| Entity | Description |
-|--------|-------------|
-| Diocese | Diocese or archdiocese with bishop, location, statistics (supports external dioceses) |
-| Province | Ecclesiastical province grouping dioceses under a metropolitan archbishop |
-| Region | Group of deaneries or parishes within a diocese under a regional vicar |
-| Deanery | Group of parishes for coordination under a dean (vicar forane) |
-| Parish | Local church community with pastor and mass schedules |
-| Mission | Mission church, chapel, oratory, or other worship site |
-| School | Catholic school (preschool through high school) |
-| ReligiousHouse | Monastery, convent, friary, hermitage, or other religious community |
-| Organization | Catholic organizations with scope (diocesan, national, international) |
-| Apostolate | Ministry group (youth, pro-life, evangelization, etc.) |
-| DiocesanOffice | Administrative department (chancery, tribunal, etc.) |
-| Contact | Person associated with any entity (supports external contacts) |
-| ContactPosition | Additional roles held by a contact (USCCB, Roman Curia positions) |
-
-### Territorial Hierarchy
-
-```
-Province (Metropolitan Archbishop)
-└── Diocese (Diocesan Bishop)
-    └── Region (Regional/Episcopal Vicar) [optional]
-        └── Deanery (Dean/Vicar Forane)
-            └── Parish (Pastor)
-                └── Mission (Chaplain) [if under a parish]
-```
-
-### Religious House Types
-
-| Type | Description |
-|------|-------------|
-| monastery | Monks (Benedictines, Cistercians, Trappists, etc.) |
-| abbey | Monastery headed by an abbot |
-| priory | Monastery headed by a prior |
-| convent | Community of religious women (nuns or sisters) |
-| friary | Franciscan or mendicant community |
-| hermitage | Small community or individual hermit dwellings |
-| motherhouse | Headquarters of a religious congregation |
-| provincial_house | Provincial headquarters of a religious order |
-| formation_house | House for novices/those in formation |
-| retreat_house | Religious community focused on retreats |
-
-### Mission Types
-
-| Type | Description |
-|------|-------------|
-| mission_church | Mission church (worship site) |
-| chapel | Chapel |
-| oratory | Public or semi-public oratory |
-| campus_chapel | University/college chapel |
-| hospital_chapel | Hospital chapel |
-| prison_chapel | Prison/correctional facility chapel |
-| military_chapel | Military chapel |
-| shrine | Shrine or pilgrimage site |
-| monastery_chapel | Monastery or convent chapel |
-
-### Organization Types
-
-| Type | Description |
-|------|-------------|
-| catholic_charities | Catholic Charities organizations |
-| hospital | Catholic hospitals |
-| healthcare_system | Healthcare networks |
-| svdp | St. Vincent de Paul conferences |
-| usccb | USCCB (United States Conference of Catholic Bishops) |
-| usccb_committee | USCCB committees and subcommittees |
-| roman_curia | Roman Curia dicasteries |
-| pontifical_council | Pontifical councils |
-| religious_congregation | Religious orders/congregations |
-| seminary | Seminaries |
-| catholic_university | Catholic universities |
-
-### Organization Scopes
-
-| Scope | Description |
-|-------|-------------|
-| parish | Parish-level organization |
-| diocesan | Diocese-level organization |
-| provincial | Province-level organization |
-| national | National organization (e.g., USCCB) |
-| international | International organization (e.g., Roman Curia) |
-
-### Contact Roles
-
-Contacts can have various roles including:
-- **Church Leadership**: pope, cardinal, archbishop, metropolitan, bishop, auxiliary_bishop, coadjutor_bishop, bishop_emeritus
-- **Diocesan**: vicar_general, chancellor, vice_chancellor, episcopal_vicar, regional_vicar, judicial_vicar
-- **Deanery/Region**: dean, vicar_forane
-- **Parish**: pastor, parochial_vicar, parochial_administrator, deacon, pastoral_associate
-- **Mission**: chaplain, mission_administrator
-- **School**: superintendent, associate_superintendent, principal, assistant_principal, teacher, counselor, school_nurse, librarian, athletic_director
-- **Religious House**: abbot, abbess, prior, prioress, guardian, mother_superior, novice_director, formation_director, vocation_director
-- **Seminary**: rector, vice_rector, spiritual_director, academic_dean
-- **Organization**: executive_director, president, vice_president, ceo, cfo, coo, administrator
-- **Ministry**: director, associate_director, assistant_director, coordinator, associate_coordinator
-- **USCCB**: usccb_president, usccb_vice_president, usccb_committee_chair, usccb_committee_member
-- **Roman Curia**: prefect, secretary, undersecretary, nuncio, apostolic_nuncio
-- **General**: staff, volunteer, board_member, board_chair, trustee, consultant
-
-## Development
-
-### Scripts
-
-#### Laravel (`laravel/` directory)
-
-```bash
-composer run setup       # Install PHP/JS deps, create local SQLite DB, migrate, and seed preview data
-composer run dev         # Start the PHP server, queue listener, logs, and Vite dev server
-php artisan serve        # Start the PHP development server
-npm run dev              # Start the Vite asset development server
-php artisan test         # Run PHPUnit test suite
-php artisan migrate      # Run database migrations
-php artisan migrate:fresh --seed  # Reset and seed the database
-composer run-script lint # Run PHP linter (if configured)
-```
-
-### Project Structure
-
-```
+```text
 drm-catholic/
-├── laravel/           # Laravel application (sole runtime)
-│   ├── app/           # PHP application code
-│   ├── config/        # Laravel configuration
-│   ├── database/      # Migrations and seeders
-│   ├── resources/     # Views, Vue components, assets
-│   ├── routes/        # Route definitions (web, api, ai/MCP)
-│   ├── tests/         # PHPUnit test suite
-│   └── ...
-├── .github/
-│   ├── workflows/     # GitHub Actions CI/CD
-│   └── ISSUE_TEMPLATE/
-├── docs/              # Documentation
+├── .github/workflows/    # CI, CodeQL, demo/prod deploys, weekly Holy See sync PR
+├── docs/                 # Deployment guide, security checklist, liturgical source docs
+├── laravel/              # Sole Laravel 13 + Inertia/Vue 3 application
+│   ├── app/              # Controllers, models, policies, services, console commands
+│   ├── config/           # App, billing (Stripe), holy_see, ai_verification, jetstream
+│   ├── database/         # Migrations, seeders, and JSON reference catalogs
+│   ├── resources/        # Vue 3 pages/components, Markdown policy & terms, CSS
+│   ├── routes/           # web.php, api.php, console.php, ai.php (MCP)
+│   ├── scripts/          # Cloud Run startup scripts & GCP bootstrap script
+│   ├── tests/            # PHPUnit feature & unit test suites
+│   ├── Dockerfile        # Disposable Cloud Run demo image
+│   └── Dockerfile.prod   # Production Cloud Run image (PostgreSQL + GCS logos)
+├── CONTRIBUTING.md
+├── LICENSE
 └── README.md
 ```
 
-## Contributing
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+---
 
 ## Roadmap
 
-- [x] Multi-tenant support for individual dioceses (in progress — Jetstream Teams)
-- [x] Integration with Google Places for parish location data
-- [ ] Database integration (PostgreSQL for production)
-- [ ] User authentication and authorization (beyond Jetstream defaults)
-- [ ] Web dashboard interface
-- [ ] Import/export functionality for diocesan data
-- [ ] Integration with USCCB data sources
-- [ ] Reporting and analytics
-- [ ] Ministry certification tracking
-- [ ] Safe environment training compliance
-- [ ] Event and calendar management
+### Completed
+- [x] Multi-tenant diocesan workspaces (Jetstream Teams + strict `TenantScope`)
+- [x] PostgreSQL 16 production container & Google Cloud Run deployment pipeline
+- [x] Contacts, Organizations, Clergy, Roles, Groups, Formation & Certifications
+- [x] Activity timelines, follow-up tasks & scheduled weekday email reminders
+- [x] U.S. liturgical calendar (2026–2028 Easter Octave) & diocesan event attendance
+- [x] Public Form Builder with Review Queue & Verification Flags
+- [x] Staged Excel/CSV data imports with duplicate detection
+- [x] Read-only Holy See, Roman Curia & Cardinals directory with automated PR sync
+- [x] Plain-English Privacy Policy, Terms of Service & per-diocese AI opt-in controls
+- [x] Team-level Stripe billing & subscriptions (Laravel Cashier)
+- [x] Mobile-first UI with US date formatting and accessible confirmation dialogs
+
+### Planned Next
+- [ ] First production launch on `drm.catholic.work` (GCP Cloud SQL + SendGrid + Stripe live keys)
+- [ ] Expanded diocesan reporting & analytics dashboards
+- [ ] Deeper USCCB & parish directory integration workflows
+- [ ] Expanded REST API endpoints for authorized external integrations
+- [ ] Optional ACH invoice workflows tailored for diocesan finance offices
+
+---
+
+## Contributing & License
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting pull requests. This project is licensed under the MIT License — see [LICENSE](LICENSE).
