@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { formatUsDate } from '@/utils/dates';
 
 const props = defineProps({
     holySee: {
@@ -20,6 +21,10 @@ const props = defineProps({
         type: Object,
         default: () => ({}),
     },
+    catalogMeta: {
+        type: Object,
+        default: () => ({ last_verified_at: null, source_url: null }),
+    },
 });
 
 const activeTab = ref('curia'); // 'curia' | 'cardinals'
@@ -31,10 +36,6 @@ const cardinalFilter = ref('all'); // 'all' | 'us' | 'elector'
 
 const nunciature = computed(() => props.institutions.find((i) => i.slug === 'apostolic_nunciature_usa') || null);
 const papalOffice = computed(() => props.institutions.find((i) => i.slug === 'office_of_the_supreme_pontiff') || null);
-
-const totalCorrespondence = computed(() =>
-    props.institutions.reduce((sum, item) => sum + (item.correspondence_count || 0), 0),
-);
 
 const filteredInstitutions = computed(() => {
     const q = curiaSearch.value.trim().toLowerCase();
@@ -108,18 +109,25 @@ const orderBadgeClass = (order) => {
                         </span>
                     </div>
                     <p class="mt-1 text-sm font-medium text-slate-600">
-                        Reference directory per <em>Praedicate Evangelium</em> with private, diocese-scoped
-                        correspondence timelines.
+                        Read-only reference directory per <em>Praedicate Evangelium</em>.
                     </p>
                 </div>
-                <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">
-                    <span
-                        v-if="totalCorrespondence > 0"
-                        class="rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 tabular-nums"
-                    >
-                        {{ totalCorrespondence }} diocese
-                        {{ totalCorrespondence === 1 ? 'log' : 'logs' }}
+                <div
+                    v-if="catalogMeta?.last_verified_at || catalogMeta?.source_url"
+                    class="flex shrink-0 flex-wrap items-center gap-3 text-xs font-medium text-slate-600 sm:ml-auto sm:justify-end"
+                >
+                    <span v-if="catalogMeta.last_verified_at">
+                        Last verified {{ formatUsDate(catalogMeta.last_verified_at) }}
                     </span>
+                    <a
+                        v-if="catalogMeta.source_url"
+                        :href="catalogMeta.source_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="font-semibold text-indigo-700 hover:text-indigo-900 hover:underline"
+                    >
+                        Official Source ↗
+                    </a>
                 </div>
             </div>
         </template>
@@ -139,7 +147,7 @@ const orderBadgeClass = (order) => {
                                 Supreme Pontiff
                             </span>
                             <h3 class="text-2xl font-bold text-white">
-                                {{ holySee?.bishop || 'Pope Leo XIV' }}
+                                {{ holySee?.bishop || papalOffice?.leader_name || 'Office of the Supreme Pontiff' }}
                             </h3>
                             <p class="text-sm leading-relaxed text-slate-300">
                                 {{ holySee?.name || 'The Holy See (Apostolic See)' }} · Vatican City. Routine diocesan
@@ -151,7 +159,7 @@ const orderBadgeClass = (order) => {
                                     :href="route('holy-see.show', papalOffice.id)"
                                     class="inline-flex min-h-[40px] items-center rounded-lg border border-slate-600 bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-amber-300/60 hover:bg-slate-700"
                                 >
-                                    Office Correspondence →
+                                    View Details →
                                 </Link>
                                 <a
                                     v-if="holySee?.website"
@@ -191,7 +199,7 @@ const orderBadgeClass = (order) => {
                                     :href="route('holy-see.show', nunciature.id)"
                                     class="inline-flex min-h-[40px] items-center rounded-lg bg-amber-400 px-4 py-2 text-xs font-bold tracking-wider text-slate-950 uppercase shadow-sm transition hover:bg-amber-300"
                                 >
-                                    Open Nunciature Correspondence →
+                                    View Nunciature Details →
                                 </Link>
                             </div>
                         </div>
@@ -313,13 +321,6 @@ const orderBadgeClass = (order) => {
                                     >
                                         {{ groups[item.curia_group] || item.curia_group }}
                                     </span>
-                                    <span
-                                        v-if="item.correspondence_count > 0"
-                                        class="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800 tabular-nums"
-                                    >
-                                        {{ item.correspondence_count }}
-                                        {{ item.correspondence_count === 1 ? 'log' : 'logs' }}
-                                    </span>
                                 </div>
 
                                 <h3 class="mt-3 text-base leading-snug font-bold text-slate-900">
@@ -350,7 +351,7 @@ const orderBadgeClass = (order) => {
                                     :href="route('holy-see.show', item.id)"
                                     class="text-xs font-semibold text-indigo-700 hover:text-indigo-900 hover:underline"
                                 >
-                                    View &amp; Log Correspondence →
+                                    View Details →
                                 </Link>
                             </div>
                         </div>
@@ -412,6 +413,10 @@ const orderBadgeClass = (order) => {
                                 </button>
                             </div>
                         </div>
+                        <p class="mt-3 text-xs text-slate-600">
+                            All cardinals listed are ordained bishops; badges indicate their canonical order within the
+                            College of Cardinals (Cardinal-Bishop, Cardinal-Priest, or Cardinal-Deacon, CIC c. 350 §1).
+                        </p>
                     </div>
 
                     <div

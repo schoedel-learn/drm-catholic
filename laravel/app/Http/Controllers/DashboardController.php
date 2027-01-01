@@ -13,7 +13,6 @@ use App\Models\FormationProgram;
 use App\Models\FormSubmission;
 use App\Models\LiturgicalCalendarEvent;
 use App\Models\Organization;
-use App\Scopes\TenantScope;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -73,22 +72,7 @@ class DashboardController extends Controller
                 ->loadMissing('contact:id,title,first_name,last_name');
         }
 
-        $missingOrgIds = $rawTasks
-            ->filter(fn (Activity $t) => ! $t->subject && $t->subject_type === Organization::class && $t->subject_id)
-            ->pluck('subject_id')
-            ->unique()
-            ->values()
-            ->all();
-
-        $externalOrgs = empty($missingOrgIds)
-            ? collect()
-            : Organization::withoutGlobalScope(TenantScope::class)
-                ->with('jurisdiction:id,type,is_external')
-                ->whereIn('id', $missingOrgIds)
-                ->get()
-                ->keyBy('id');
-
-        $openTasks = $rawTasks->map(function (Activity $task) use ($externalOrgs) {
+        $openTasks = $rawTasks->map(function (Activity $task) {
             $subject = $task->subject;
             $subjectLabel = 'Constituent';
             $subjectUrl = null;
@@ -102,12 +86,6 @@ class DashboardController extends Controller
             } elseif ($subject instanceof Clergy) {
                 $subjectLabel = trim(($subject->contact?->title ? "{$subject->contact->title} " : '')."{$subject->contact?->first_name} {$subject->contact?->last_name}");
                 $subjectUrl = route('clergy.show', $subject->id);
-            } elseif (! $subject && $task->subject_type === Organization::class) {
-                $externalOrg = $externalOrgs->get($task->subject_id);
-                if ($externalOrg?->jurisdiction?->type === 'holy_see' && $externalOrg->jurisdiction->is_external) {
-                    $subjectLabel = $externalOrg->name;
-                    $subjectUrl = route('holy-see.show', $externalOrg->id);
-                }
             }
 
             return [

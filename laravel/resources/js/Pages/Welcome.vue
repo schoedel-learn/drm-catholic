@@ -88,7 +88,7 @@ onMounted(() => {
                                 :href="route('login')"
                                 class="px-4 py-2 text-sm font-medium text-slate-300 transition-colors duration-200 hover:text-white"
                             >
-                                Sign In
+                                Log-in
                             </Link>
                             <Link v-if="canRegister" :href="route('register')" class="btn-primary text-sm">
                                 Get Started

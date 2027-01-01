@@ -64,19 +64,20 @@ const logout = () => {
                 <!-- Primary Navigation Menu -->
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex h-16 justify-between">
-                        <div class="flex">
+                        <div class="flex min-w-0">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
-                                <Link :href="route('dashboard')" class="flex items-center gap-2.5">
+                                <Link
+                                    :href="route('dashboard')"
+                                    class="flex items-center"
+                                    aria-label="DRM Catholic"
+                                >
                                     <ApplicationMark class="block h-8 w-auto" />
-                                    <span class="hidden text-sm font-bold tracking-tight text-slate-900 md:inline">
-                                        DRM Catholic
-                                    </span>
                                 </Link>
                             </div>
 
                             <!-- Navigation Links -->
-                            <div class="hidden items-center space-x-3 sm:-my-px sm:ms-5 sm:flex lg:space-x-5 lg:ms-7">
+                            <div class="hidden items-center space-x-3 lg:-my-px lg:ms-5 lg:flex lg:space-x-4 xl:ms-7 xl:space-x-5">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
                                     Dashboard
                                 </NavLink>
@@ -109,7 +110,7 @@ const logout = () => {
                                             <button
                                                 type="button"
                                                 :class="[
-                                                    'inline-flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
+                                                    'inline-flex items-center rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
                                                     route().current('jurisdictions.*') ||
                                                     route().current('holy-see.*') ||
                                                     route().current('roles.*') ||
@@ -218,7 +219,7 @@ const logout = () => {
                             </div>
                         </div>
 
-                        <div class="hidden shrink-0 sm:ms-4 sm:flex sm:items-center sm:gap-2">
+                        <div class="hidden shrink-0 lg:ms-4 lg:flex lg:items-center lg:gap-2">
                             <button
                                 type="button"
                                 @click="showingGlobalSearch = true"
@@ -382,7 +383,7 @@ const logout = () => {
                         </div>
 
                         <!-- Mobile Search + Hamburger -->
-                        <div class="-me-2 flex items-center gap-1 sm:hidden">
+                        <div class="-me-2 flex items-center gap-1 lg:hidden">
                             <button
                                 type="button"
                                 @click="showingGlobalSearch = true"
@@ -432,7 +433,7 @@ const logout = () => {
                 <!-- Responsive Navigation Menu -->
                 <div
                     :class="{ block: showingNavigationDropdown, hidden: !showingNavigationDropdown }"
-                    class="sm:hidden"
+                    class="lg:hidden"
                 >
                     <div class="space-y-1 pt-2 pb-3">
                         <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">

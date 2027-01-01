@@ -166,7 +166,7 @@ Route::middleware([
     Route::patch('/activities/{activity}', [ActivityController::class, 'update'])->name('activities.update');
     Route::delete('/activities/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
 
-    // Universal Church: The Holy See, Roman Curia & Cardinals (read-only reference + private tenant correspondence)
+    // Universal Church: The Holy See, Roman Curia & Cardinals (read-only reference)
     Route::get('/holy-see', [HolySeeController::class, 'index'])->name('holy-see.index');
     Route::get('/holy-see/institutions/{organizationId}', [HolySeeController::class, 'show'])->name('holy-see.show');
 

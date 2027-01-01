@@ -1,4 +1,7 @@
-[
+{
+  "last_verified_at": null,
+  "source_url": "https://www.vatican.va/roman_curia/index.htm",
+  "institutions": [
   {
     "slug": "office_of_the_supreme_pontiff",
     "name": "Office of the Supreme Pontiff",
@@ -521,4 +524,5 @@
       "zip": "00120"
     }
   }
-]
+  ]
+}

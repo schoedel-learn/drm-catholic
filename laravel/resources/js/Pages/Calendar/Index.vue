@@ -384,11 +384,15 @@ const deleteEvent = async (eventId) => {
     await fetchCalendarData();
 };
 
-const liturgicalDotStyle = (colorHex) => ({
-    backgroundColor: colorHex === '#f8f9fa' ? '#d97706' : colorHex || '#198754',
-});
+const liturgicalDotStyle = (colorHex) =>
+    colorHex === '#f8f9fa'
+        ? { backgroundColor: '#ffffff', boxShadow: 'inset 0 0 0 1px #94a3b8' }
+        : { backgroundColor: colorHex || '#198754' };
 
-const liturgicalAccentClass = (color) => {
+const liturgicalAccentClass = (color, rank) => {
+    if (color === 'white' && rank === 'solemnity') {
+        return 'border-t-[#d4af37]';
+    }
     const map = {
         violet: 'border-t-purple-400',
         red: 'border-t-red-400',
@@ -399,7 +403,10 @@ const liturgicalAccentClass = (color) => {
     return map[color] || 'border-t-indigo-400';
 };
 
-const liturgicalBadgeClass = (color) => {
+const liturgicalBadgeClass = (color, rank) => {
+    if (color === 'white' && rank === 'solemnity') {
+        return 'bg-[#d4af37]/20 text-[#f3e5ab] border-[#d4af37]/50';
+    }
     const map = {
         violet: 'bg-purple-500/25 text-purple-100 border-purple-300/40',
         red: 'bg-red-500/25 text-red-100 border-red-300/40',
@@ -416,7 +423,7 @@ const liturgicalDotClass = (color) => {
         red: 'bg-red-300',
         green: 'bg-emerald-300',
         rose: 'bg-pink-300',
-        white: 'bg-amber-200',
+        white: 'bg-white',
     };
     return map[color] || 'bg-slate-300';
 };
@@ -452,7 +459,7 @@ onMounted(fetchCalendarData);
                         <div
                             :class="[
                                 'rounded-xl border border-slate-700 border-t-4 bg-slate-900 p-6 text-white shadow-md',
-                                liturgicalAccentClass(todayEvent?.color),
+                                liturgicalAccentClass(todayEvent?.color, todayEvent?.rank),
                             ]"
                         >
                             <h3 class="text-xs font-semibold tracking-wider text-slate-200 uppercase">
@@ -463,7 +470,7 @@ onMounted(fetchCalendarData);
                                     <span
                                         :class="[
                                             'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize',
-                                            liturgicalBadgeClass(todayEvent.color),
+                                            liturgicalBadgeClass(todayEvent.color, todayEvent.rank),
                                         ]"
                                     >
                                         <span

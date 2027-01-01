@@ -1,8 +1,8 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import ActivityTimeline from '@/Components/ActivityTimeline.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { formatUsDate } from '@/utils/dates';
 
 const props = defineProps({
     holySee: {
@@ -12,18 +12,6 @@ const props = defineProps({
     institution: {
         type: Object,
         required: true,
-    },
-    activities: {
-        type: Array,
-        default: () => [],
-    },
-    teamMembers: {
-        type: Array,
-        default: () => [],
-    },
-    userPermissions: {
-        type: Object,
-        default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
     },
 });
 
@@ -92,15 +80,29 @@ const copyAddress = async () => {
                 <div class="rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm sm:p-7">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
                         <h3 class="text-base font-bold text-slate-900">Official Details &amp; Competence</h3>
-                        <a
-                            v-if="institution.website"
-                            :href="institution.website"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-xs font-semibold text-indigo-700 hover:underline"
-                        >
-                            Official Website ↗
-                        </a>
+                        <div class="flex flex-wrap items-center gap-3 text-xs">
+                            <span v-if="institution.last_verified_at" class="font-medium text-slate-500">
+                                Verified {{ formatUsDate(institution.last_verified_at) }}
+                            </span>
+                            <a
+                                v-if="institution.source_url && institution.source_url !== institution.website"
+                                :href="institution.source_url"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="font-semibold text-slate-600 hover:text-indigo-700 hover:underline"
+                            >
+                                Official Source ↗
+                            </a>
+                            <a
+                                v-if="institution.website"
+                                :href="institution.website"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="font-semibold text-indigo-700 hover:underline"
+                            >
+                                Official Website ↗
+                            </a>
+                        </div>
                     </div>
 
                     <div
@@ -151,22 +153,6 @@ const copyAddress = async () => {
                         </div>
                     </dl>
                 </div>
-
-                <!-- Private Per-Tenant Correspondence Notice + Timeline -->
-                <div class="rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-3 text-xs font-medium text-indigo-900">
-                    <strong>Private to your diocese:</strong> correspondence, notes, and follow-up tasks logged below
-                    are visible only to your team — other dioceses cannot see them.
-                </div>
-
-                <ActivityTimeline
-                    subject-type="holy_see_org"
-                    :subject-id="institution.id"
-                    :activities="activities"
-                    :team-members="teamMembers"
-                    :can-create="userPermissions.canCreate"
-                    :can-update="userPermissions.canUpdate"
-                    :can-delete="userPermissions.canDelete"
-                />
             </div>
         </div>
     </AppLayout>

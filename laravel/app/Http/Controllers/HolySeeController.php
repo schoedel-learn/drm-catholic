@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Activity;
 use App\Models\Jurisdiction;
 use App\Models\Organization;
 use App\Scopes\TenantScope;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,7 +20,7 @@ class HolySeeController extends Controller
         'office' => 'Offices',
     ];
 
-    public function index(Request $request): Response
+    public function index(): Response
     {
         $holySee = Jurisdiction::query()
             ->where('type', 'holy_see')
@@ -37,19 +35,9 @@ class HolySeeController extends Controller
                 ->orderBy('name')
                 ->get();
 
-            $orgIds = $orgs->pluck('id')->all();
-
-            // Tenant-scoped correspondence counts for the current diocese only
-            $activityCounts = Activity::query()
-                ->where('subject_type', Organization::class)
-                ->whereIn('subject_id', $orgIds)
-                ->selectRaw('subject_id, COUNT(*) as cnt')
-                ->groupBy('subject_id')
-                ->pluck('cnt', 'subject_id');
-
             $groupOrder = array_flip(array_keys(self::GROUP_LABELS));
 
-            $institutions = $orgs->map(function (Organization $org) use ($activityCounts) {
+            $institutions = $orgs->map(function (Organization $org) {
                 $meta = $org->custom_data ?? [];
 
                 return [
@@ -65,13 +53,37 @@ class HolySeeController extends Controller
                     'website' => $org->website,
                     'phone' => $org->phone,
                     'address' => $org->address,
-                    'correspondence_count' => (int) ($activityCounts[$org->id] ?? 0),
+                    'last_verified_at' => $meta['last_verified_at'] ?? null,
+                    'source_url' => $meta['source_url'] ?? $org->website,
                 ];
             })->sortBy([
                 fn ($a, $b) => ($groupOrder[$a['curia_group']] ?? 99) <=> ($groupOrder[$b['curia_group']] ?? 99),
                 fn ($a, $b) => strcmp($a['name'], $b['name']),
             ])->values();
         }
+
+        $curiaPath = database_path('seeders/data/holy_see_curia.json');
+        $curiaHeader = file_exists($curiaPath)
+            ? Cache::rememberForever(
+                'holy_see_curia_meta:'.filemtime($curiaPath),
+                function () use ($curiaPath) {
+                    $decoded = json_decode(file_get_contents($curiaPath), true);
+
+                    return is_array($decoded) && ! array_is_list($decoded)
+                        ? [
+                            'last_verified_at' => $decoded['last_verified_at'] ?? null,
+                            'source_url' => $decoded['source_url'] ?? null,
+                        ]
+                        : ['last_verified_at' => null, 'source_url' => null];
+                },
+            )
+            : ['last_verified_at' => null, 'source_url' => null];
+
+        $verifiedDates = $institutions->pluck('last_verified_at')->filter()->sort()->values();
+        $catalogMeta = [
+            'last_verified_at' => $curiaHeader['last_verified_at'] ?? $verifiedDates->last(),
+            'source_url' => $curiaHeader['source_url'] ?? $holySee?->website,
+        ];
 
         $cardinalsPath = database_path('seeders/data/holy_see_cardinals.json');
         $cardinals = file_exists($cardinalsPath)
@@ -92,10 +104,11 @@ class HolySeeController extends Controller
             'institutions' => $institutions,
             'cardinals' => $cardinals,
             'groups' => self::GROUP_LABELS,
+            'catalogMeta' => $catalogMeta,
         ]);
     }
 
-    public function show(Request $request, string $organizationId): Response
+    public function show(string $organizationId): Response
     {
         $holySee = Jurisdiction::query()
             ->where('type', 'holy_see')
@@ -107,17 +120,6 @@ class HolySeeController extends Controller
             ->findOrFail($organizationId);
 
         $meta = $institution->custom_data ?? [];
-        $team = $request->user()->currentTeam;
-
-        // Strictly tenant-scoped activities for the current diocese only
-        $activities = Activity::query()
-            ->where('subject_type', Organization::class)
-            ->where('subject_id', $institution->id)
-            ->with(['creator:id,name', 'assignee:id,name'])
-            ->timelineOrder()
-            ->get()
-            ->map(fn (Activity $a) => $a->toTimelineArray())
-            ->values();
 
         return Inertia::render('HolySee/Show', [
             'holySee' => [
@@ -140,15 +142,8 @@ class HolySeeController extends Controller
                 'website' => $institution->website,
                 'phone' => $institution->phone,
                 'address' => $institution->address,
-            ],
-            'teamMembers' => $team
-                ? $team->allUsers()->map(fn ($u) => ['id' => $u->id, 'name' => $u->name])->values()->all()
-                : [],
-            'activities' => $activities,
-            'userPermissions' => [
-                'canCreate' => $team ? $request->user()->hasTeamPermission($team, 'create') : false,
-                'canUpdate' => $team ? $request->user()->hasTeamPermission($team, 'update') : false,
-                'canDelete' => $team ? $request->user()->hasTeamPermission($team, 'delete') : false,
+                'last_verified_at' => $meta['last_verified_at'] ?? null,
+                'source_url' => $meta['source_url'] ?? $institution->website,
             ],
         ]);
     }
