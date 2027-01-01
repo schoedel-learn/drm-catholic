@@ -1,8 +1,12 @@
 name: Deploy DRM Production
 
-# Promotes releases to Google Cloud Run backed by Cloud SQL (PostgreSQL 16),
-# Cloud Storage (GCS volume mount for diocesan logos), Secret Manager, and
-# SendGrid SMTP.
+# Promotes releases to Google Cloud Run backed by an external managed
+# PostgreSQL database (Neon free plan by default), Cloud Storage (GCS volume
+# mount for diocesan logos), Secret Manager, and SendGrid SMTP.
+#
+# Cost posture: Cloud Run scales to zero and is capped at 2 instances, there is
+# no Cloud SQL instance (the recurring cost in the original plan), and the
+# database uses Neon's free plan over TLS (DB_SSLMODE=require).
 #
 # Flow:
 #   Local (Dev on the workstation) -> GitHub `main` (staging/review gate + demo
@@ -52,15 +56,17 @@ jobs:
       GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
       GCP_REGION: ${{ vars.GCP_REGION || 'us-central1' }}
       GCP_ARTIFACT_REPOSITORY: ${{ vars.GCP_ARTIFACT_REPOSITORY || 'drm-catholic' }}
-      GCP_CLOUDSQL_CONNECTION_NAME: ${{ vars.GCP_CLOUDSQL_CONNECTION_NAME }}
       GCS_PUBLIC_BUCKET: ${{ vars.GCS_PUBLIC_BUCKET }}
       CLOUD_RUN_SERVICE: ${{ vars.CLOUD_RUN_SERVICE || 'drm-prod' }}
       MIGRATE_JOB_NAME: drm-prod-migrate
       REMINDERS_JOB_NAME: drm-prod-reminders
       IMAGE_NAME: drm-catholic-prod
       APP_URL: ${{ vars.APP_URL || 'https://drm.catholic.work' }}
+      DB_HOST: ${{ vars.DB_HOST }}
+      DB_PORT: ${{ vars.DB_PORT || '5432' }}
       DB_DATABASE: ${{ vars.DB_DATABASE || 'drm_prod' }}
       DB_USERNAME: ${{ vars.DB_USERNAME || 'drm_app' }}
+      DB_SSLMODE: ${{ vars.DB_SSLMODE || 'require' }}
       MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS || 'noreply@drm.catholic.work' }}
       MAIL_FROM_NAME: ${{ vars.MAIL_FROM_NAME || 'DRM Catholic' }}
       APP_KEY_SECRET_NAME: drm-prod-app-key
@@ -139,7 +145,7 @@ jobs:
 
           : "${GCP_PROJECT_ID:?}"
           : "${GCP_REGION:?}"
-          : "${GCP_CLOUDSQL_CONNECTION_NAME:?}"
+          : "${DB_HOST:?}"
           : "${APP_KEY_SECRET_VERSION:?}"
           : "${DB_PASSWORD_SECRET_VERSION:?}"
           : "${SENDGRID_API_KEY_SECRET_VERSION:?}"
@@ -169,8 +175,9 @@ jobs:
           JOB_ENV+="@@DEMO_MODE=false"
           JOB_ENV+="@@APP_URL=${APP_URL}"
           JOB_ENV+="@@DB_CONNECTION=pgsql"
-          JOB_ENV+="@@DB_HOST=/cloudsql/${GCP_CLOUDSQL_CONNECTION_NAME}"
-          JOB_ENV+="@@DB_PORT=5432"
+          JOB_ENV+="@@DB_HOST=${DB_HOST}"
+          JOB_ENV+="@@DB_PORT=${DB_PORT}"
+          JOB_ENV+="@@DB_SSLMODE=${DB_SSLMODE}"
           JOB_ENV+="@@DB_DATABASE=${DB_DATABASE}"
           JOB_ENV+="@@DB_USERNAME=${DB_USERNAME}"
           JOB_ENV+="@@CACHE_STORE=database"
@@ -200,7 +207,6 @@ jobs:
             "${gcloud_common[@]}" \
             --image "${IMAGE_DIGEST_REF}" \
             --service-account "${RUNTIME_SA}" \
-            --set-cloudsql-instances "${GCP_CLOUDSQL_CONNECTION_NAME}" \
             --cpu 1 \
             --memory 512Mi \
             --task-timeout 600 \
@@ -230,7 +236,6 @@ jobs:
             "${gcloud_common[@]}" \
             --image "${IMAGE_DIGEST_REF}" \
             --service-account "${RUNTIME_SA}" \
-            --set-cloudsql-instances "${GCP_CLOUDSQL_CONNECTION_NAME}" \
             --cpu 1 \
             --memory 512Mi \
             --task-timeout 300 \
@@ -247,7 +252,7 @@ jobs:
 
           : "${GCP_PROJECT_ID:?}"
           : "${GCP_REGION:?}"
-          : "${GCP_CLOUDSQL_CONNECTION_NAME:?}"
+          : "${DB_HOST:?}"
           : "${GCS_PUBLIC_BUCKET:?}"
           : "${CLOUD_RUN_SERVICE:?}"
           : "${IMAGE_DIGEST_REF:?}"
@@ -296,8 +301,9 @@ jobs:
           ENV_VARS+="@@DEMO_MODE=false"
           ENV_VARS+="@@APP_URL=${APP_URL}"
           ENV_VARS+="@@DB_CONNECTION=pgsql"
-          ENV_VARS+="@@DB_HOST=/cloudsql/${GCP_CLOUDSQL_CONNECTION_NAME}"
-          ENV_VARS+="@@DB_PORT=5432"
+          ENV_VARS+="@@DB_HOST=${DB_HOST}"
+          ENV_VARS+="@@DB_PORT=${DB_PORT}"
+          ENV_VARS+="@@DB_SSLMODE=${DB_SSLMODE}"
           ENV_VARS+="@@DB_DATABASE=${DB_DATABASE}"
           ENV_VARS+="@@DB_USERNAME=${DB_USERNAME}"
           ENV_VARS+="@@SESSION_DRIVER=database"
@@ -334,9 +340,8 @@ jobs:
             --concurrency 40
             --timeout 60
             --min-instances 0
-            --max-instances 3
+            --max-instances 2
             --service-account "${RUNTIME_SA}"
-            --add-cloudsql-instances "${GCP_CLOUDSQL_CONNECTION_NAME}"
             --add-volume "name=public-storage,type=cloud-storage,bucket=${GCS_PUBLIC_BUCKET}"
             --add-volume-mount "volume=public-storage,mount-path=/app/storage/app/public"
             --set-env-vars "^@@^${ENV_VARS}"

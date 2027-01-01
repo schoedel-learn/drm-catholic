@@ -11,12 +11,18 @@
 #   GCP_REGION=us-central1
 #   GITHUB_REPO=schoedel-learn/drm-catholic
 #   CUSTOM_DOMAIN=drm.catholic.work
-#   SQL_TIER=db-f1-micro
-#   SQL_INSTANCE=drm-prod-pg
-#   DB_NAME=drm_prod
-#   DB_USER=drm_app
+#   DB_HOST=ep-xxxx-pooler.us-east-2.aws.neon.tech   # Neon pooler hostname
+#   DB_PORT=5432
+#   DB_NAME=neondb
+#   DB_USER=neondb_owner
+#   DB_SSLMODE=require
 #   ARTIFACT_REPO=drm-catholic
 #   MAIL_FROM_ADDRESS=noreply@drm.catholic.work
+#
+# Cost posture: no Cloud SQL instance is created. The database is an external
+# managed PostgreSQL (Neon free plan) reached over TLS. The script can read
+# DB_PASSWORD and SENDGRID_API_KEY from the environment for non-interactive
+# runs; otherwise it prompts with hidden input.
 
 set -euo pipefail
 
@@ -24,10 +30,11 @@ GCP_PROJECT_ID="${GCP_PROJECT_ID:-$(gcloud config get-value project 2>/dev/null 
 GCP_REGION="${GCP_REGION:-us-central1}"
 GITHUB_REPO="${GITHUB_REPO:-schoedel-learn/drm-catholic}"
 CUSTOM_DOMAIN="${CUSTOM_DOMAIN:-drm.catholic.work}"
-SQL_TIER="${SQL_TIER:-db-f1-micro}"
-SQL_INSTANCE="${SQL_INSTANCE:-drm-prod-pg}"
-DB_NAME="${DB_NAME:-drm_prod}"
-DB_USER="${DB_USER:-drm_app}"
+DB_HOST="${DB_HOST:-}"
+DB_PORT="${DB_PORT:-5432}"
+DB_NAME="${DB_NAME:-neondb}"
+DB_USER="${DB_USER:-neondb_owner}"
+DB_SSLMODE="${DB_SSLMODE:-require}"
 ARTIFACT_REPO="${ARTIFACT_REPO:-drm-catholic}"
 CLOUD_RUN_SERVICE="${CLOUD_RUN_SERVICE:-drm-prod}"
 MAIL_FROM_ADDRESS="${MAIL_FROM_ADDRESS:-noreply@drm.catholic.work}"
@@ -35,6 +42,11 @@ SCHEDULER_TZ="${SCHEDULER_TZ:-America/Chicago}"
 
 if [[ -z "${GCP_PROJECT_ID}" ]]; then
   echo "ERROR: GCP_PROJECT_ID is not set. Run: export GCP_PROJECT_ID=\"your-project-id\"" >&2
+  exit 1
+fi
+
+if [[ -z "${DB_HOST}" ]]; then
+  echo "ERROR: DB_HOST is not set. Export your managed PostgreSQL host (e.g. Neon pooler hostname)." >&2
   exit 1
 fi
 
@@ -63,7 +75,6 @@ PROJECT_NUMBER="$(gcloud projects describe "${GCP_PROJECT_ID}" --format='value(p
 echo "==> Enabling required APIs..."
 gcloud services enable \
   run.googleapis.com \
-  sqladmin.googleapis.com \
   secretmanager.googleapis.com \
   artifactregistry.googleapis.com \
   cloudscheduler.googleapis.com \
@@ -103,7 +114,7 @@ create_sa "${SCHEDULER_SA_NAME}" "DRM Catholic Cloud Scheduler Invoker"
 
 # 5. Grant IAM roles
 echo "==> Configuring IAM permissions..."
-for role in roles/cloudsql.client roles/logging.logWriter; do
+for role in roles/logging.logWriter; do
   gcloud projects add-iam-policy-binding "${GCP_PROJECT_ID}" \
     --member="serviceAccount:${RUNTIME_SA}" \
     --role="${role}" \
@@ -111,7 +122,7 @@ for role in roles/cloudsql.client roles/logging.logWriter; do
     --quiet >/dev/null
 done
 
-for role in roles/run.admin roles/artifactregistry.writer roles/cloudsql.client roles/logging.viewer; do
+for role in roles/run.admin roles/artifactregistry.writer roles/logging.viewer; do
   gcloud projects add-iam-policy-binding "${GCP_PROJECT_ID}" \
     --member="serviceAccount:${DEPLOYER_SA}" \
     --role="${role}" \
@@ -147,29 +158,10 @@ gcloud storage buckets add-iam-policy-binding "gs://${BUCKET_NAME}" \
   --role="roles/storage.objectAdmin" \
   --quiet >/dev/null
 
-# 7. Create Cloud SQL PostgreSQL 16 instance (if missing)
-if ! gcloud sql instances describe "${SQL_INSTANCE}" --project "${GCP_PROJECT_ID}" >/dev/null 2>&1; then
-  echo "==> Creating Cloud SQL PostgreSQL 16 instance '${SQL_INSTANCE}' (takes 5-10 minutes)..."
-  gcloud sql instances create "${SQL_INSTANCE}" \
-    --project "${GCP_PROJECT_ID}" \
-    --database-version=POSTGRES_16 \
-    --tier="${SQL_TIER}" \
-    --region="${GCP_REGION}" \
-    --storage-size=10 \
-    --storage-auto-increase \
-    --backup-start-time=08:00 \
-    --enable-point-in-time-recovery \
-    --retained-backups-count=7
-else
-  echo "==> Cloud SQL instance '${SQL_INSTANCE}' already exists."
-fi
-
-CLOUDSQL_CONNECTION_NAME="$(gcloud sql instances describe "${SQL_INSTANCE}" --project "${GCP_PROJECT_ID}" --format='value(connectionName)')"
-
-if ! gcloud sql databases describe "${DB_NAME}" --instance="${SQL_INSTANCE}" --project "${GCP_PROJECT_ID}" >/dev/null 2>&1; then
-  echo "==> Creating PostgreSQL database '${DB_NAME}'..."
-  gcloud sql databases create "${DB_NAME}" --instance="${SQL_INSTANCE}" --project "${GCP_PROJECT_ID}"
-fi
+# 7. Database is external managed PostgreSQL (Neon free plan) — no Cloud SQL.
+# The database and role already exist in the Neon project; migrations create
+# the schema. Nothing to provision here beyond storing the password secret.
+echo "==> Using external PostgreSQL at ${DB_HOST}:${DB_PORT}/${DB_NAME} (no Cloud SQL)."
 
 # 8. Helper to ensure a secret exists and grant runtime accessor
 ensure_secret() {
@@ -207,30 +199,32 @@ latest_secret_version() {
 APP_KEY_VALUE="base64:$(openssl rand -base64 32 | tr -d '\n')"
 ensure_secret "drm-prod-app-key" "${APP_KEY_VALUE}"
 
-# DB_PASSWORD (only creates DB user password when secret is created)
+# DB_PASSWORD (the external database password; supplied via env or hidden prompt)
 if ! gcloud secrets describe "drm-prod-db-password" --project "${GCP_PROJECT_ID}" >/dev/null 2>&1; then
-  DB_PASSWORD_VALUE="$(openssl rand -base64 32 | tr -d '/+=' | head -c 32)"
-  ensure_secret "drm-prod-db-password" "${DB_PASSWORD_VALUE}"
-  if gcloud sql users list --instance="${SQL_INSTANCE}" --project "${GCP_PROJECT_ID}" --format='value(name)' | grep -qx "${DB_USER}"; then
-    gcloud sql users set-password "${DB_USER}" \
-      --instance="${SQL_INSTANCE}" \
-      --password="${DB_PASSWORD_VALUE}" \
-      --project "${GCP_PROJECT_ID}" --quiet
-  else
-    gcloud sql users create "${DB_USER}" \
-      --instance="${SQL_INSTANCE}" \
-      --password="${DB_PASSWORD_VALUE}" \
-      --project "${GCP_PROJECT_ID}" --quiet
+  DB_PASSWORD_VALUE="${DB_PASSWORD:-}"
+  if [[ -z "${DB_PASSWORD_VALUE}" ]]; then
+    echo ""
+    read -r -s -p "Enter the managed PostgreSQL password (hidden input): " DB_PASSWORD_VALUE
+    echo ""
   fi
+  if [[ -z "${DB_PASSWORD_VALUE}" ]]; then
+    echo "ERROR: database password cannot be empty." >&2
+    exit 1
+  fi
+  ensure_secret "drm-prod-db-password" "${DB_PASSWORD_VALUE}"
+  unset DB_PASSWORD_VALUE
 else
   ensure_secret "drm-prod-db-password" "unused"
 fi
 
 # SendGrid API Key (prompt securely only if secret does not exist yet)
 if ! gcloud secrets describe "drm-prod-sendgrid-api-key" --project "${GCP_PROJECT_ID}" >/dev/null 2>&1; then
-  echo ""
-  read -r -s -p "Enter your SendGrid API Key (hidden input, starts with SG.): " SENDGRID_KEY
-  echo ""
+  SENDGRID_KEY="${SENDGRID_API_KEY:-}"
+  if [[ -z "${SENDGRID_KEY}" ]]; then
+    echo ""
+    read -r -s -p "Enter your SendGrid API Key (hidden input, starts with SG.): " SENDGRID_KEY
+    echo ""
+  fi
   if [[ -z "${SENDGRID_KEY}" ]]; then
     echo "ERROR: SendGrid API key cannot be empty." >&2
     exit 1
@@ -307,10 +301,14 @@ GCP_REGION                      = ${GCP_REGION}
 GCP_ARTIFACT_REPOSITORY         = ${ARTIFACT_REPO}
 GCP_WIF_PROVIDER                = ${WIF_PROVIDER_FULL}
 GCP_DEPLOYER_SERVICE_ACCOUNT    = ${DEPLOYER_SA}
-GCP_CLOUDSQL_CONNECTION_NAME    = ${CLOUDSQL_CONNECTION_NAME}
 GCS_PUBLIC_BUCKET               = ${BUCKET_NAME}
 CLOUD_RUN_SERVICE               = ${CLOUD_RUN_SERVICE}
 APP_URL                         = https://${CUSTOM_DOMAIN}
+DB_HOST                         = ${DB_HOST}
+DB_PORT                         = ${DB_PORT}
+DB_DATABASE                     = ${DB_NAME}
+DB_USERNAME                     = ${DB_USER}
+DB_SSLMODE                      = ${DB_SSLMODE}
 MAIL_FROM_ADDRESS               = ${MAIL_FROM_ADDRESS}
 APP_KEY_SECRET_VERSION          = ${APP_KEY_VER}
 DB_PASSWORD_SECRET_VERSION      = ${DB_PASS_VER}

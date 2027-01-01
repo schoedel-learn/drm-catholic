@@ -3,7 +3,7 @@
 This guide takes DRM Catholic from your existing Google Cloud project (currently used for Gemini) to a production hosting stack using:
 
 - **Cloud Run** (`drm-prod`) — FrankenPHP + PHP 8.4, auto-HTTPS, scales cleanly
-- **Cloud SQL for PostgreSQL 16** (`drm-prod-pg`) — persistent database with daily backups and 7-day point-in-time recovery
+- **Managed PostgreSQL (Neon free plan)** — external Postgres over TLS (`DB_SSLMODE=require`); no Cloud SQL instance, so there is no idle database charge. Keep the Neon project within its free limits (1 GB storage, 100 CU-hours/month, scale-to-zero)
 - **Cloud Storage** (`<project>-drm-prod-public`) — mounted at `/app/storage/app/public` so uploaded diocesan logos persist across deploys
 - **Secret Manager** — pinned secrets (`APP_KEY`, `DB_PASSWORD`, SendGrid API key, and optional paid Gemini API key)
 - **Cloud Run Jobs + Cloud Scheduler** — safe `migrate --force` job (`drm-prod-migrate`) and weekday 7:30 AM reminders job (`drm-prod-reminders`)
@@ -29,7 +29,7 @@ Changes flow through one deliberate pipeline:
 ## Step 1: Confirm Billing on Your Existing GCP Project
 
 1. Open [Google Cloud Console](https://console.cloud.google.com/) and select your existing project.
-2. Confirm a **Billing Account** is linked under **Billing** (Cloud SQL and Cloud Run require billing enabled).
+2. Confirm a **Billing Account** is linked under **Billing** (Cloud Run's free tier requires billing enabled, even at $0 usage).
 3. **Important privacy check:** If you ever enable optional AI in production, confirm your Gemini API project is on a **paid/commercial billing tier** (not the free tier) so Google's no-training API terms match your Privacy Policy.
 
 ---
@@ -51,18 +51,21 @@ Changes flow through one deliberate pipeline:
 You do **not** need to install `gcloud` on Windows. Use the browser terminal:
 
 1. In Google Cloud Console, click **Activate Cloud Shell** (`>_` icon in the top bar).
-2. Run:
+2. Run (with your Neon connection details):
    ```bash
    git clone https://github.com/schoedel-learn/drm-catholic.git
    cd drm-catholic
    export GCP_PROJECT_ID="YOUR-PROJECT-ID"
+   export DB_HOST="YOUR-NEON-POOLER-HOST"
+   export DB_NAME="neondb"
+   export DB_USER="neondb_owner"
    bash laravel/scripts/gcp-bootstrap-prod.sh
    ```
-   *(Replace `YOUR-PROJECT-ID` with your actual GCP Project ID shown in Cloud Console.)*
-3. When prompted, paste your **SendGrid API Key** (`SG....`, input is hidden).
-4. Cloud SQL creation takes ~5–10 minutes. When complete, the script prints a table of exact values for **Step 4**.
+   *(The script also accepts `DB_PASSWORD` and `SENDGRID_API_KEY` from the environment for non-interactive runs; otherwise it prompts with hidden input.)*
+3. When prompted, paste your **managed PostgreSQL password** and **SendGrid API Key** (`SG....`, input is hidden).
+4. The script creates no Cloud SQL instance. When complete, it prints a table of exact values for **Step 4**.
 
-> **Optional cost note:** The default tier `db-f1-micro` keeps starter costs low (~$10–$35/mo total for the first few dioceses). When onboarding larger dioceses, upgrade easily via Cloud SQL Console to `db-g1-small` or `db-custom-2-4096`.
+> **Cost note:** Cloud Run scales to zero (2M requests, 180k vCPU-seconds, and 360k GiB-seconds per month free on request-based billing in us-central1), and Neon's free plan scales to zero with no overage billing. The production workflow caps Cloud Run at 2 instances. Keep an eye on Artifact Registry storage (0.5 GB free per month) by pruning old images.
 
 ---
 
@@ -77,10 +80,14 @@ You do **not** need to install `gcloud` on Windows. Use the browser terminal:
    - `GCP_ARTIFACT_REPOSITORY`
    - `GCP_WIF_PROVIDER`
    - `GCP_DEPLOYER_SERVICE_ACCOUNT`
-   - `GCP_CLOUDSQL_CONNECTION_NAME`
    - `GCS_PUBLIC_BUCKET`
    - `CLOUD_RUN_SERVICE`
    - `APP_URL` (`https://drm.catholic.work`)
+   - `DB_HOST` (Neon pooler hostname)
+   - `DB_PORT` (`5432`)
+   - `DB_DATABASE` (e.g., `neondb`)
+   - `DB_USERNAME` (e.g., `neondb_owner`)
+   - `DB_SSLMODE` (`require`)
    - `MAIL_FROM_ADDRESS` (e.g., `noreply@drm.catholic.work`)
    - `APP_KEY_SECRET_VERSION`
    - `DB_PASSWORD_SECRET_VERSION`
@@ -113,9 +120,8 @@ gcloud beta run domain-mappings create \
 ```
 
 1. If Google asks you to verify ownership of `catholic.work`, add the shown **TXT record** in **GoDaddy DNS** and wait ~5 minutes, then re-run the command.
-2. Once verified, Google outputs the exact DNS records (typically a `CNAME` record for `drm` pointing to `ghs.googlehosted.com.`).
-3. Add that record in **GoDaddy → `catholic.work` → DNS** (delete any conflicting `A`/`CNAME` record for `drm`).
-4. Google Cloud automatically provisions and renews the **HTTPS/SSL certificate** (usually 15–60 minutes after DNS propagates).
+2. The expected DNS record is already in place: `CNAME drm → ghs.googlehosted.com` (TTL 600) in GoDaddy for `catholic.work`. Remove any conflicting `A`/`CNAME` record for `drm`.
+3. Google Cloud automatically provisions and renews the **HTTPS/SSL certificate** (usually 15–60 minutes after DNS propagates).
 
 ---
 
