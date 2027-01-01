@@ -63,7 +63,9 @@ class ProductionDeploymentConfigTest extends TestCase
         $this->assertStringContainsString('drm-prod-reminders', $workflow);
         $this->assertStringContainsString('ProductionReferenceSeeder', $workflow);
         $this->assertStringContainsString('DB_HOST: ${{ vars.DB_HOST }}', $workflow);
+        $this->assertStringContainsString('DB_DIRECT_HOST: ${{ vars.DB_DIRECT_HOST }}', $workflow);
         $this->assertStringContainsString("DB_SSLMODE || 'require'", $workflow);
+        $this->assertStringContainsString("DB_POOLED || 'true'", $workflow);
         $this->assertStringContainsString('--max-instances 2', $workflow);
         $this->assertStringNotContainsString('--add-cloudsql-instances', $workflow);
         $this->assertStringNotContainsString('/cloudsql/', $workflow);

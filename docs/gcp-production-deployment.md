@@ -57,6 +57,7 @@ You do **not** need to install `gcloud` on Windows. Use the browser terminal:
    cd drm-catholic
    export GCP_PROJECT_ID="YOUR-PROJECT-ID"
    export DB_HOST="YOUR-NEON-POOLER-HOST"
+   export DB_DIRECT_HOST="YOUR-NEON-DIRECT-HOST"
    export DB_NAME="neondb"
    export DB_USER="neondb_owner"
    bash laravel/scripts/gcp-bootstrap-prod.sh
@@ -84,6 +85,7 @@ You do **not** need to install `gcloud` on Windows. Use the browser terminal:
    - `CLOUD_RUN_SERVICE`
    - `APP_URL` (`https://drm.catholic.work`)
    - `DB_HOST` (Neon pooler hostname)
+   - `DB_DIRECT_HOST` (Neon direct hostname, used for migrations)
    - `DB_PORT` (`5432`)
    - `DB_DATABASE` (e.g., `neondb`)
    - `DB_USERNAME` (e.g., `neondb_owner`)

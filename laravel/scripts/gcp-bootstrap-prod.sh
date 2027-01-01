@@ -12,6 +12,7 @@
 #   GITHUB_REPO=schoedel-learn/drm-catholic
 #   CUSTOM_DOMAIN=drm.catholic.work
 #   DB_HOST=ep-xxxx-pooler.us-east-2.aws.neon.tech   # Neon pooler hostname
+#   DB_DIRECT_HOST=ep-xxxx.us-east-2.aws.neon.tech   # Neon direct hostname (migrations)
 #   DB_PORT=5432
 #   DB_NAME=neondb
 #   DB_USER=neondb_owner
@@ -31,6 +32,7 @@ GCP_REGION="${GCP_REGION:-us-central1}"
 GITHUB_REPO="${GITHUB_REPO:-schoedel-learn/drm-catholic}"
 CUSTOM_DOMAIN="${CUSTOM_DOMAIN:-drm.catholic.work}"
 DB_HOST="${DB_HOST:-}"
+DB_DIRECT_HOST="${DB_DIRECT_HOST:-}"
 DB_PORT="${DB_PORT:-5432}"
 DB_NAME="${DB_NAME:-neondb}"
 DB_USER="${DB_USER:-neondb_owner}"
@@ -47,6 +49,11 @@ fi
 
 if [[ -z "${DB_HOST}" ]]; then
   echo "ERROR: DB_HOST is not set. Export your managed PostgreSQL host (e.g. Neon pooler hostname)." >&2
+  exit 1
+fi
+
+if [[ -z "${DB_DIRECT_HOST}" ]]; then
+  echo "ERROR: DB_DIRECT_HOST is not set. Export the direct (unpooled) PostgreSQL host for migrations." >&2
   exit 1
 fi
 
@@ -305,6 +312,7 @@ GCS_PUBLIC_BUCKET               = ${BUCKET_NAME}
 CLOUD_RUN_SERVICE               = ${CLOUD_RUN_SERVICE}
 APP_URL                         = https://${CUSTOM_DOMAIN}
 DB_HOST                         = ${DB_HOST}
+DB_DIRECT_HOST                  = ${DB_DIRECT_HOST}
 DB_PORT                         = ${DB_PORT}
 DB_DATABASE                     = ${DB_NAME}
 DB_USERNAME                     = ${DB_USER}
