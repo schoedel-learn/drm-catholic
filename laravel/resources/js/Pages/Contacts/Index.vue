@@ -41,7 +41,9 @@ const search = ref(typeof props.filters?.search === 'string' ? props.filters.sea
 const organizationId = ref(props.filters?.organization_id ? String(props.filters.organization_id) : '');
 const groupId = ref(props.filters?.group_id ? String(props.filters.group_id) : '');
 const roleDefinitionId = ref(props.filters?.role_definition_id ? String(props.filters.role_definition_id) : '');
-const certificationStatus = ref(typeof props.filters?.certification_status === 'string' ? props.filters.certification_status : '');
+const certificationStatus = ref(
+    typeof props.filters?.certification_status === 'string' ? props.filters.certification_status : '',
+);
 const type = ref(typeof props.filters?.type === 'string' ? props.filters.type : '');
 const hasContact = ref(typeof props.filters?.has_contact === 'string' ? props.filters.has_contact : '');
 const sort = ref(typeof props.filters?.sort === 'string' ? props.filters.sort : 'name_asc');
@@ -85,9 +87,7 @@ const currentFilters = computed(() => ({
     sort: sort.value && sort.value !== 'name_asc' ? sort.value : undefined,
 }));
 
-const hasActiveFilters = computed(() =>
-    Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''),
-);
+const hasActiveFilters = computed(() => Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''));
 
 const exportUrl = computed(() => {
     const params = new URLSearchParams();
@@ -99,9 +99,7 @@ const exportUrl = computed(() => {
 });
 
 const allOnPageSelected = computed(
-    () =>
-        props.contacts.data.length > 0 &&
-        props.contacts.data.every((c) => selectedIds.value.includes(c.id)),
+    () => props.contacts.data.length > 0 && props.contacts.data.every((c) => selectedIds.value.includes(c.id)),
 );
 
 const toggleSelectAll = () => {
@@ -197,7 +195,11 @@ const activeChips = computed(() => {
         chips.push({ key: 'type', label: 'Type', value: type.value === 'clergy' ? 'Clergy' : 'Laity' });
     }
     if (hasContact.value) {
-        chips.push({ key: 'has_contact', label: 'Contact Info', value: hasContactLabels[hasContact.value] || hasContact.value });
+        chips.push({
+            key: 'has_contact',
+            label: 'Contact Info',
+            value: hasContactLabels[hasContact.value] || hasContact.value,
+        });
     }
     return chips;
 });
@@ -393,9 +395,7 @@ const deleteContact = async (id) => {
                         v-if="selectedIds.length > 0"
                         class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5"
                     >
-                        <span class="text-xs font-semibold text-indigo-900">
-                            {{ selectedIds.length }} selected
-                        </span>
+                        <span class="text-xs font-semibold text-indigo-900"> {{ selectedIds.length }} selected </span>
                         <div class="flex flex-wrap items-center gap-2">
                             <button
                                 type="button"
@@ -407,7 +407,10 @@ const deleteContact = async (id) => {
                             <button
                                 v-if="userPermissions.canUpdate && groups.length"
                                 type="button"
-                                @click="showBulkGroupModal = !showBulkGroupModal; showBulkActivityModal = false"
+                                @click="
+                                    showBulkGroupModal = !showBulkGroupModal;
+                                    showBulkActivityModal = false;
+                                "
                                 class="rounded-md bg-indigo-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-800"
                             >
                                 Add to Group
@@ -415,14 +418,21 @@ const deleteContact = async (id) => {
                             <button
                                 v-if="userPermissions.canUpdate"
                                 type="button"
-                                @click="showBulkActivityModal = !showBulkActivityModal; showBulkGroupModal = false"
+                                @click="
+                                    showBulkActivityModal = !showBulkActivityModal;
+                                    showBulkGroupModal = false;
+                                "
                                 class="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-900"
                             >
                                 Log Activity
                             </button>
                             <button
                                 type="button"
-                                @click="selectedIds = []; showBulkGroupModal = false; showBulkActivityModal = false"
+                                @click="
+                                    selectedIds = [];
+                                    showBulkGroupModal = false;
+                                    showBulkActivityModal = false;
+                                "
                                 class="text-xs font-medium text-slate-600 hover:text-slate-900"
                             >
                                 Clear
@@ -435,12 +445,24 @@ const deleteContact = async (id) => {
                         @submit.prevent="submitBulkGroup"
                         class="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-indigo-200 bg-white p-4 sm:grid-cols-3"
                     >
-                        <select v-model="bulkGroupId" required class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600">
+                        <select
+                            v-model="bulkGroupId"
+                            required
+                            class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        >
                             <option value="">Select group...</option>
                             <option v-for="g in groups" :key="g.id" :value="g.id">{{ g.name }}</option>
                         </select>
-                        <input v-model="bulkMemberRole" type="text" placeholder="Optional role (e.g., Member)" class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
-                        <button type="submit" class="rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-800">
+                        <input
+                            v-model="bulkMemberRole"
+                            type="text"
+                            placeholder="Optional role (e.g., Member)"
+                            class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
+                        <button
+                            type="submit"
+                            class="rounded-lg bg-indigo-700 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-800"
+                        >
                             Apply to {{ selectedIds.length }}
                         </button>
                     </form>
@@ -450,17 +472,34 @@ const deleteContact = async (id) => {
                         @submit.prevent="submitBulkActivity"
                         class="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-slate-300 bg-white p-4 sm:grid-cols-2"
                     >
-                        <select v-model="bulkActivityType" class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600">
+                        <select
+                            v-model="bulkActivityType"
+                            class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        >
                             <option value="note">Note</option>
                             <option value="email">Email</option>
                             <option value="call">Phone Call</option>
                             <option value="meeting">Meeting</option>
                             <option value="task">Follow-Up Task</option>
                         </select>
-                        <input v-model="bulkActivityTitle" type="text" placeholder="Title (optional)" class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
-                        <textarea v-model="bulkActivityBody" rows="2" required placeholder="Activity summary..." class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600 sm:col-span-2" />
+                        <input
+                            v-model="bulkActivityTitle"
+                            type="text"
+                            placeholder="Title (optional)"
+                            class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
+                        <textarea
+                            v-model="bulkActivityBody"
+                            rows="2"
+                            required
+                            placeholder="Activity summary..."
+                            class="rounded-lg border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600 sm:col-span-2"
+                        />
                         <div class="flex justify-end sm:col-span-2">
-                            <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+                            <button
+                                type="submit"
+                                class="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                            >
                                 Log on {{ selectedIds.length }} Contacts
                             </button>
                         </div>
@@ -495,9 +534,15 @@ const deleteContact = async (id) => {
                                             </span>
                                         </div>
                                         <p class="mt-0.5 text-xs font-medium text-slate-700">
-                                            {{ [contact.role, contact.organization?.name].filter(Boolean).join(' · ') || '—' }}
+                                            {{
+                                                [contact.role, contact.organization?.name]
+                                                    .filter(Boolean)
+                                                    .join(' · ') || '—'
+                                            }}
                                         </p>
-                                        <p v-if="contact.email" class="mt-1 truncate text-xs text-slate-600">{{ contact.email }}</p>
+                                        <p v-if="contact.email" class="mt-1 truncate text-xs text-slate-600">
+                                            {{ contact.email }}
+                                        </p>
                                         <p v-if="contact.phone" class="text-xs text-slate-600">{{ contact.phone }}</p>
                                     </div>
                                 </div>
@@ -600,14 +645,20 @@ const deleteContact = async (id) => {
                                                 Clergy
                                             </span>
                                         </div>
-                                        <div v-if="contact.organization" class="mt-0.5 max-w-[210px] truncate text-xs font-medium text-slate-600">
+                                        <div
+                                            v-if="contact.organization"
+                                            class="mt-0.5 max-w-[210px] truncate text-xs font-medium text-slate-600"
+                                        >
                                             {{ contact.organization.name }}
                                         </div>
                                     </td>
                                     <td class="max-w-[160px] truncate px-4 py-3.5 text-sm text-slate-700">
                                         {{ contact.role }}
                                     </td>
-                                    <td class="max-w-[210px] truncate px-4 py-3.5 text-sm text-slate-600" :title="contact.email || ''">
+                                    <td
+                                        class="max-w-[210px] truncate px-4 py-3.5 text-sm text-slate-600"
+                                        :title="contact.email || ''"
+                                    >
                                         {{ contact.email || '—' }}
                                     </td>
                                     <td class="px-4 py-3.5 text-sm whitespace-nowrap text-slate-600">

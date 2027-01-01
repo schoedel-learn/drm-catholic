@@ -14,17 +14,15 @@ Your existing public demo pipeline (`laravel/Dockerfile`, `laravel/scripts/start
 
 ---
 
-## Continuous Pipeline: Local (Dev) → GitHub (Staging) → Google Cloud (Production)
+## Pipeline: Local workstation (Dev) → GitHub `main` (Staging / Review) → Google Cloud (Production)
 
-Once set up, every change flows through one continuous pipeline:
+Changes flow through one deliberate pipeline:
 
-1. **Local (Dev — Herd at `drm-catholic.test`):** Develop and test locally on a branch, push to GitHub, and open a Pull Request into `main`.
-2. **GitHub (Staging / Verification Gate):** [ci.yml](../.github/workflows/ci.yml) runs PHPUnit tests against PostgreSQL 16, full migration chain, Pint, ESLint, Prettier, Vite build, Docker smoke test, and Composer/npm audits. Merging into `main` runs `CI` on `main` (and refreshes the disposable Cloud Run demo preview).
-3. **Google Cloud (Production — `drm.catholic.work`):** As soon as `CI` **succeeds on a push to `main`**, [deploy-prod.yml](../.github/workflows/deploy-prod.yml) triggers automatically for that exact `DEPLOY_SHA`, pauses at your optional 1-click **Required reviewer** approval on GitHub's `production` environment (or auto-promotes if disabled), runs `migrate --force`, probes `/api/v1/health`, and promotes traffic with automatic rollback on failure.
+1. **Local workstation (Dev):** Develop and test in the workstation checkout on a branch, then push the branch and open a Pull Request into `main`.
+2. **GitHub `main` (Staging / Review Gate):** [ci.yml](../.github/workflows/ci.yml) runs PHPUnit tests against PostgreSQL 16, full migration chain, Pint, ESLint, Prettier, Vite build, Docker smoke test, and Composer/npm audits. `main` is PR-only and protected by required status checks. Every merge into `main` refreshes the disposable Cloud Run demo preview (`.github/workflows/deploy-demo.yml`).
+3. **Google Cloud (Production — `drm.catholic.work`):** Production is never deployed automatically from `main`. Release it on purpose with a `v*` tag or a manual **Run workflow** dispatch of [deploy-prod.yml](../.github/workflows/deploy-prod.yml); the run pauses at the `production` GitHub Environment for the required reviewer approval, runs `migrate --force`, probes `/api/v1/health`, and promotes traffic with automatic rollback on failure.
 
-*(Manual **Run workflow** dispatch and `v*` git tags remain available for initial `seed_reference_data = true` setup or manual re-deploys.)*
-
-> **Automatic Holy See Reference Checks:** Every Monday at 13:00 UTC, [sync-holy-see.yml](../.github/workflows/sync-holy-see.yml) deterministically checks official `vatican.va`, `press.vatican.va`, `*.va`, and `nuntiususa.org` sources and opens a **Pull Request** only when a validated change is detected. Merging a reviewed PR runs `CI` and automatically syncs `HolySeeSeeder` into production Cloud SQL.
+> **Automatic Holy See Reference Checks:** Every Monday at 13:00 UTC, [sync-holy-see.yml](../.github/workflows/sync-holy-see.yml) deterministically checks official `vatican.va`, `press.vatican.va`, `*.va`, and `nuntiususa.org` sources and opens a **Pull Request** only when a validated change is detected. Merging a reviewed PR runs `CI` on `main`; the updated `HolySeeSeeder` reaches production on the next deliberate production release (`v*` tag or manual dispatch of `deploy-prod.yml`).
 
 ---
 

@@ -67,17 +67,15 @@ const logout = () => {
                         <div class="flex min-w-0">
                             <!-- Logo -->
                             <div class="flex shrink-0 items-center">
-                                <Link
-                                    :href="route('dashboard')"
-                                    class="flex items-center"
-                                    aria-label="DRM Catholic"
-                                >
+                                <Link :href="route('dashboard')" class="flex items-center" aria-label="DRM Catholic">
                                     <ApplicationMark class="block h-8 w-auto" />
                                 </Link>
                             </div>
 
                             <!-- Navigation Links -->
-                            <div class="hidden items-center space-x-3 lg:-my-px lg:ms-5 lg:flex lg:space-x-4 xl:ms-7 xl:space-x-5">
+                            <div
+                                class="hidden items-center space-x-3 lg:-my-px lg:ms-5 lg:flex lg:space-x-4 xl:ms-7 xl:space-x-5"
+                            >
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
                                     Dashboard
                                 </NavLink>
@@ -165,7 +163,9 @@ const logout = () => {
                                                     </span>
                                                 </span>
                                             </DropdownLink>
-                                            <DropdownLink :href="route('groups.index')">Groups &amp; Councils</DropdownLink>
+                                            <DropdownLink :href="route('groups.index')"
+                                                >Groups &amp; Councils</DropdownLink
+                                            >
                                             <DropdownLink :href="route('formation.index')">
                                                 <span class="flex items-center justify-between gap-2">
                                                     <span>Formation &amp; Certs</span>
@@ -197,9 +197,7 @@ const logout = () => {
                                                     </span>
                                                 </span>
                                             </DropdownLink>
-                                            <DropdownLink :href="route('imports.index')">
-                                                Import Data
-                                            </DropdownLink>
+                                            <DropdownLink :href="route('imports.index')"> Import Data </DropdownLink>
                                             <div class="border-t border-slate-200" />
                                             <DropdownLink :href="route('entity-types.index')">
                                                 Entity Types
@@ -227,11 +225,25 @@ const logout = () => {
                                 aria-label="Search directory"
                                 title="Search directory (⌘K / Ctrl+K)"
                             >
-                                <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                                <svg
+                                    class="h-4 w-4 text-slate-500"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+                                    />
                                 </svg>
                                 <span class="hidden xl:inline">Search…</span>
-                                <kbd class="hidden rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px] font-semibold text-slate-500 xl:inline">⌘K</kbd>
+                                <kbd
+                                    class="hidden rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px] font-semibold text-slate-500 xl:inline"
+                                    >⌘K</kbd
+                                >
                             </button>
 
                             <div v-if="$page.props.auth.user?.current_team" class="relative">
@@ -243,7 +255,9 @@ const logout = () => {
                                                 type="button"
                                                 class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs leading-4 font-medium whitespace-nowrap text-slate-700 transition duration-150 ease-in-out hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:bg-slate-50 focus:outline-none lg:text-sm"
                                             >
-                                                <span class="max-w-[140px] truncate">{{ $page.props.auth.user.current_team.name }}</span>
+                                                <span class="max-w-[140px] truncate">{{
+                                                    $page.props.auth.user.current_team.name
+                                                }}</span>
 
                                                 <svg
                                                     class="ms-2 -me-0.5 size-4"
@@ -390,8 +404,19 @@ const logout = () => {
                                 aria-label="Search directory"
                                 class="inline-flex items-center justify-center rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none"
                             >
-                                <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                                <svg
+                                    class="size-5"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"
+                                    />
                                 </svg>
                             </button>
                             <button
@@ -478,7 +503,10 @@ const logout = () => {
                             <ResponsiveNavLink :href="route('groups.index')" :active="route().current('groups.*')">
                                 Groups &amp; Councils
                             </ResponsiveNavLink>
-                            <ResponsiveNavLink :href="route('formation.index')" :active="route().current('formation.*')">
+                            <ResponsiveNavLink
+                                :href="route('formation.index')"
+                                :active="route().current('formation.*')"
+                            >
                                 <span class="flex items-center justify-between">
                                     <span>Formation &amp; Certs</span>
                                     <span
@@ -500,10 +528,7 @@ const logout = () => {
                             >
                                 Dioceses
                             </ResponsiveNavLink>
-                            <ResponsiveNavLink
-                                :href="route('holy-see.index')"
-                                :active="route().current('holy-see.*')"
-                            >
+                            <ResponsiveNavLink :href="route('holy-see.index')" :active="route().current('holy-see.*')">
                                 Holy See &amp; Curia
                             </ResponsiveNavLink>
                             <ResponsiveNavLink :href="route('roles.index')" :active="route().current('roles.*')">
@@ -523,10 +548,7 @@ const logout = () => {
                                     </span>
                                 </span>
                             </ResponsiveNavLink>
-                            <ResponsiveNavLink
-                                :href="route('imports.index')"
-                                :active="route().current('imports.*')"
-                            >
+                            <ResponsiveNavLink :href="route('imports.index')" :active="route().current('imports.*')">
                                 Import Data
                             </ResponsiveNavLink>
                             <ResponsiveNavLink

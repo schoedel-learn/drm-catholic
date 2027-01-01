@@ -136,7 +136,7 @@ const orderBadgeClass = (order) => {
             <div class="mx-auto max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
                 <!-- Dark-Slate Hero Banner: Holy Father & Apostolic Nunciature -->
                 <div
-                    class="rounded-xl border border-slate-700 border-t-4 border-t-amber-400 bg-slate-900 p-6 text-white shadow-md sm:p-8"
+                    class="rounded-xl border border-t-4 border-slate-700 border-t-amber-400 bg-slate-900 p-6 text-white shadow-md sm:p-8"
                 >
                     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
                         <div class="space-y-3">
@@ -221,7 +221,9 @@ const orderBadgeClass = (order) => {
                         ]"
                     >
                         Roman Curia
-                        <span class="ms-1.5 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800 tabular-nums">
+                        <span
+                            class="ms-1.5 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800 tabular-nums"
+                        >
                             {{ institutions.length }}
                         </span>
                     </button>
@@ -238,7 +240,9 @@ const orderBadgeClass = (order) => {
                         ]"
                     >
                         Cardinals
-                        <span class="ms-1.5 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800 tabular-nums">
+                        <span
+                            class="ms-1.5 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800 tabular-nums"
+                        >
                             {{ cardinals.length }}
                         </span>
                     </button>
@@ -419,10 +423,7 @@ const orderBadgeClass = (order) => {
                         </p>
                     </div>
 
-                    <div
-                        v-if="filteredCardinals.length"
-                        class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
-                    >
+                    <div v-if="filteredCardinals.length" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                         <div
                             v-for="cardinal in filteredCardinals"
                             :key="cardinal.name"
@@ -458,10 +459,7 @@ const orderBadgeClass = (order) => {
                                     {{ cardinal.notes }}
                                 </p>
                             </div>
-                            <div
-                                v-if="cardinal.vatican_url"
-                                class="mt-4 border-t border-slate-200 pt-3"
-                            >
+                            <div v-if="cardinal.vatican_url" class="mt-4 border-t border-slate-200 pt-3">
                                 <a
                                     :href="cardinal.vatican_url"
                                     target="_blank"

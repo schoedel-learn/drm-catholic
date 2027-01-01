@@ -1,12 +1,16 @@
 name: Deploy DRM Production
 
-# Deploys continuously after `CI` succeeds on `main` (and also supports `v*`
-# tags or manual dispatches) to Google Cloud Run backed by Cloud SQL
-# (PostgreSQL 16), Cloud Storage (GCS volume mount for diocesan logos),
-# Secret Manager, and SendGrid SMTP.
+# Promotes releases to Google Cloud Run backed by Cloud SQL (PostgreSQL 16),
+# Cloud Storage (GCS volume mount for diocesan logos), Secret Manager, and
+# SendGrid SMTP.
 #
-# Continuous flow:
-#   Local (Dev) -> GitHub (`CI` staging gate on `main`) -> Google Cloud (Prod)
+# Flow:
+#   Local (Dev on the workstation) -> GitHub `main` (staging/review gate + demo
+#   preview) -> Google Cloud (Prod, deliberate promotion only)
+#
+# Production never deploys automatically from `main`. It runs only on a `v*`
+# release tag or a manual **Run workflow** dispatch, and every run pauses at
+# the `production` GitHub Environment for the required reviewer approval.
 #
 # Deployment order:
 #   1. Build immutable production image from laravel/Dockerfile.prod and push
@@ -17,10 +21,6 @@ name: Deploy DRM Production
 #      service), verify `/api/v1/health`, then promote 100% traffic
 
 on:
-  workflow_run:
-    workflows: ['CI']
-    types: [completed]
-    branches: [main]
   push:
     tags:
       - 'v*'
@@ -44,14 +44,11 @@ jobs:
   deploy:
     name: Deploy production
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     environment: production
     timeout-minutes: 45
 
     env:
-      DEPLOY_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+      DEPLOY_SHA: ${{ github.sha }}
       GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
       GCP_REGION: ${{ vars.GCP_REGION || 'us-central1' }}
       GCP_ARTIFACT_REPOSITORY: ${{ vars.GCP_ARTIFACT_REPOSITORY || 'drm-catholic' }}

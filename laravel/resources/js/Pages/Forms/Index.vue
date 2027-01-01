@@ -96,7 +96,7 @@ const copyLink = async (form) => {
                                             Review Queue
                                         </span>
                                     </div>
-                                    <p v-if="form.description" class="mt-1 text-sm text-slate-600 break-words">
+                                    <p v-if="form.description" class="mt-1 text-sm break-words text-slate-600">
                                         {{ form.description.substring(0, 80)
                                         }}{{ form.description.length > 80 ? '...' : '' }}
                                     </p>
@@ -152,105 +152,105 @@ const copyLink = async (form) => {
                     </div>
 
                     <div class="hidden overflow-x-auto md:block">
-                    <table class="min-w-full divide-y divide-slate-200">
-                        <thead class="bg-slate-50">
-                            <tr>
-                                <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                >
-                                    Form
-                                </th>
-                                <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                >
-                                    Type
-                                </th>
-                                <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                >
-                                    Responses
-                                </th>
-                                <th
-                                    class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                >
-                                    Status
-                                </th>
-                                <th
-                                    class="px-6 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase"
-                                >
-                                    Actions
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-200 bg-white">
-                            <tr v-for="form in forms" :key="form.id">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="font-medium text-slate-900">{{ form.name }}</span>
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
+                                        Form
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
+                                        Type
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
+                                        Responses
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
+                                        Status
+                                    </th>
+                                    <th
+                                        class="px-6 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
+                                        Actions
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 bg-white">
+                                <tr v-for="form in forms" :key="form.id">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-medium text-slate-900">{{ form.name }}</span>
+                                            <span
+                                                v-if="form.requires_review"
+                                                class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                                            >
+                                                Review Queue
+                                            </span>
+                                        </div>
+                                        <div class="text-sm text-slate-600">
+                                            {{ form.description?.substring(0, 50)
+                                            }}{{ form.description?.length > 50 ? '...' : '' }}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
                                         <span
-                                            v-if="form.requires_review"
-                                            class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700"
+                                            class="inline-flex rounded-full px-2 text-xs leading-5 font-semibold"
+                                            :class="
+                                                form.entity_type === 'contact'
+                                                    ? 'bg-blue-100 text-blue-800'
+                                                    : 'bg-purple-100 text-purple-800'
+                                            "
                                         >
-                                            Review Queue
+                                            {{ form.entity_type }}
                                         </span>
-                                    </div>
-                                    <div class="text-sm text-slate-600">
-                                        {{ form.description?.substring(0, 50)
-                                        }}{{ form.description?.length > 50 ? '...' : '' }}
-                                    </div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <span
-                                        class="inline-flex rounded-full px-2 text-xs leading-5 font-semibold"
-                                        :class="
-                                            form.entity_type === 'contact'
-                                                ? 'bg-blue-100 text-blue-800'
-                                                : 'bg-purple-100 text-purple-800'
-                                        "
-                                    >
-                                        {{ form.entity_type }}
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
-                                    {{ form.submissions_count }} responses
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <span
-                                        v-if="form.is_active && !isExpired(form)"
-                                        class="inline-flex rounded-full bg-green-100 px-2 text-xs leading-5 font-semibold text-green-800"
-                                    >
-                                        Active
-                                    </span>
-                                    <span
-                                        v-else-if="form.is_active && isExpired(form)"
-                                        class="inline-flex rounded-full bg-amber-100 px-2 text-xs leading-5 font-semibold text-amber-800"
-                                    >
-                                        Expired
-                                    </span>
-                                    <span
-                                        v-else
-                                        class="inline-flex rounded-full bg-slate-100 px-2 text-xs leading-5 font-semibold text-slate-800"
-                                    >
-                                        Inactive
-                                    </span>
-                                </td>
-                                <td class="space-x-3 px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
-                                    <Link
-                                        :href="route('form-builder.show', form.id)"
-                                        class="text-indigo-700 hover:text-indigo-900"
-                                        >View</Link
-                                    >
-                                    <button
-                                        type="button"
-                                        @click="copyLink(form)"
-                                        class="text-slate-700 hover:text-gray-900"
-                                    >
-                                        {{ copiedId === form.id ? 'Copied!' : 'Copy Link' }}
-                                    </button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-600">
+                                        {{ form.submissions_count }} responses
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span
+                                            v-if="form.is_active && !isExpired(form)"
+                                            class="inline-flex rounded-full bg-green-100 px-2 text-xs leading-5 font-semibold text-green-800"
+                                        >
+                                            Active
+                                        </span>
+                                        <span
+                                            v-else-if="form.is_active && isExpired(form)"
+                                            class="inline-flex rounded-full bg-amber-100 px-2 text-xs leading-5 font-semibold text-amber-800"
+                                        >
+                                            Expired
+                                        </span>
+                                        <span
+                                            v-else
+                                            class="inline-flex rounded-full bg-slate-100 px-2 text-xs leading-5 font-semibold text-slate-800"
+                                        >
+                                            Inactive
+                                        </span>
+                                    </td>
+                                    <td class="space-x-3 px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
+                                        <Link
+                                            :href="route('form-builder.show', form.id)"
+                                            class="text-indigo-700 hover:text-indigo-900"
+                                            >View</Link
+                                        >
+                                        <button
+                                            type="button"
+                                            @click="copyLink(form)"
+                                            class="text-slate-700 hover:text-gray-900"
+                                        >
+                                            {{ copiedId === form.id ? 'Copied!' : 'Copy Link' }}
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

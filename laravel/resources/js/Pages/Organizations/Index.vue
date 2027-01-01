@@ -52,9 +52,7 @@ const currentFilters = computed(() => ({
     sort: sort.value && sort.value !== 'name_asc' ? sort.value : undefined,
 }));
 
-const hasActiveFilters = computed(() =>
-    Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''),
-);
+const hasActiveFilters = computed(() => Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''));
 
 const exportUrl = computed(() => {
     const params = new URLSearchParams();
@@ -91,7 +89,11 @@ const activeChips = computed(() => {
         chips.push({ key: 'state', label: 'State', value: state.value });
     }
     if (hasContact.value) {
-        chips.push({ key: 'has_contact', label: 'Has Info', value: hasContactLabels[hasContact.value] || hasContact.value });
+        chips.push({
+            key: 'has_contact',
+            label: 'Has Info',
+            value: hasContactLabels[hasContact.value] || hasContact.value,
+        });
     }
     return chips;
 });
@@ -199,15 +201,17 @@ const deleteOrganization = async (id) => {
                                     class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
                                 >
                                     <option value="">All Types</option>
-                                    <option v-for="entityType in entityTypes" :key="entityType.id" :value="String(entityType.id)">
+                                    <option
+                                        v-for="entityType in entityTypes"
+                                        :key="entityType.id"
+                                        :value="String(entityType.id)"
+                                    >
                                         {{ entityType.name }}
                                     </option>
                                 </select>
                             </div>
                             <div>
-                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">
-                                    State
-                                </label>
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"> State </label>
                                 <select
                                     v-model="state"
                                     class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
@@ -267,7 +271,9 @@ const deleteOrganization = async (id) => {
                                         {{ [org.address?.city, org.address?.state].filter(Boolean).join(', ') }}
                                     </p>
                                 </div>
-                                <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 capitalize">
+                                <span
+                                    class="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 capitalize"
+                                >
                                     {{ org.entity_type?.name || 'Unspecified' }}
                                 </span>
                             </div>

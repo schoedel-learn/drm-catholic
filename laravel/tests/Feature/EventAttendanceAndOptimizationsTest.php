@@ -13,11 +13,9 @@ use App\Models\Group;
 use App\Models\GroupMembership;
 use App\Models\Jurisdiction;
 use App\Models\Organization;
-use App\Models\Team;
 use App\Models\User;
 use App\Support\CsvExport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 

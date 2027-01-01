@@ -13,6 +13,7 @@ use App\Models\FormationProgram;
 use App\Models\FormSubmission;
 use App\Models\LiturgicalCalendarEvent;
 use App\Models\Organization;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -68,7 +69,7 @@ class DashboardController extends Controller
         // Batch-load Clergy contacts and any external Holy See orgs to eliminate N+1 queries
         $clergySubjects = $rawTasks->pluck('subject')->filter(fn ($s) => $s instanceof Clergy);
         if ($clergySubjects->isNotEmpty()) {
-            (new \Illuminate\Database\Eloquent\Collection($clergySubjects->all()))
+            (new Collection($clergySubjects->all()))
                 ->loadMissing('contact:id,title,first_name,last_name');
         }
 

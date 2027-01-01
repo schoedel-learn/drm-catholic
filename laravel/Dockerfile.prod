@@ -10,7 +10,8 @@ RUN composer install \
     --no-interaction \
     --no-progress \
     --prefer-dist \
-    --optimize-autoloader
+    --optimize-autoloader \
+    --ignore-platform-req=ext-bcmath
 
 FROM node:24-bookworm-slim AS assets
 
@@ -30,7 +31,7 @@ WORKDIR /app
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libcap2-bin \
-    && install-php-extensions pdo_pgsql pdo_sqlite intl zip opcache \
+    && install-php-extensions pdo_pgsql pdo_sqlite intl zip opcache bcmath \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin app

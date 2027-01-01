@@ -173,8 +173,7 @@ const clearFilters = () => {
     sort.value = 'default';
 };
 
-const scopeBadge = (s) =>
-    s === 'dual_org' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800';
+const scopeBadge = (s) => (s === 'dual_org' ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800');
 </script>
 
 <template>
@@ -191,7 +190,12 @@ const scopeBadge = (s) =>
                     </p>
                 </div>
                 <div class="flex shrink-0 items-center sm:ml-auto sm:justify-end">
-                    <PrimaryButton v-if="userPermissions.canCreate" type="button" @click="openCreate" class="min-h-[42px] whitespace-nowrap">
+                    <PrimaryButton
+                        v-if="userPermissions.canCreate"
+                        type="button"
+                        @click="openCreate"
+                        class="min-h-[42px] whitespace-nowrap"
+                    >
                         + New Custom Role
                     </PrimaryButton>
                 </div>
@@ -287,7 +291,7 @@ const scopeBadge = (s) =>
                                     {{ role.scope === 'dual_org' ? 'Dual-Org' : 'Diocesan' }}
                                 </span>
                             </div>
-                            <p v-if="role.description" class="text-xs text-slate-600 break-words">
+                            <p v-if="role.description" class="text-xs break-words text-slate-600">
                                 {{ role.description }}
                             </p>
                             <div class="space-y-1 text-xs text-slate-700">
@@ -342,22 +346,34 @@ const scopeBadge = (s) =>
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Rank
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Common Name
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Scope / Office
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Canon / Latin
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Aliases &amp; Affiliated Org
                                     </th>
-                                    <th class="px-4 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Actions
                                     </th>
                                 </tr>
@@ -397,7 +413,10 @@ const scopeBadge = (s) =>
                                         <div v-if="role.canon_reference" class="text-slate-600">
                                             {{ role.canon_reference }}
                                         </div>
-                                        <span v-if="!role.canonical_name && !role.canon_reference" class="text-slate-500">
+                                        <span
+                                            v-if="!role.canonical_name && !role.canon_reference"
+                                            class="text-slate-500"
+                                        >
                                             —
                                         </span>
                                     </td>
@@ -580,7 +599,7 @@ const scopeBadge = (s) =>
                         ></textarea>
                     </div>
 
-                    <div class="sm:col-span-2 mt-2 flex justify-end gap-2 border-t border-slate-200 pt-4">
+                    <div class="mt-2 flex justify-end gap-2 border-t border-slate-200 pt-4 sm:col-span-2">
                         <SecondaryButton type="button" @click="closeModal">Cancel</SecondaryButton>
                         <PrimaryButton type="submit" :disabled="roleForm.processing">
                             {{ editingRole ? 'Save Changes' : 'Create Role' }}

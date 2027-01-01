@@ -46,7 +46,9 @@ const viewForm = useForm({
 
 const isActiveView = (view) => {
     const viewEntries = Object.entries(view.filters || {}).filter(([, v]) => v !== '' && v !== null && v !== undefined);
-    const currentEntries = Object.entries(props.currentFilters || {}).filter(([, v]) => v !== '' && v !== null && v !== undefined);
+    const currentEntries = Object.entries(props.currentFilters || {}).filter(
+        ([, v]) => v !== '' && v !== null && v !== undefined,
+    );
     if (viewEntries.length !== currentEntries.length) return false;
     return viewEntries.every(([k, v]) => String(props.currentFilters?.[k] ?? '') === String(v));
 };
@@ -111,10 +113,7 @@ const deleteView = async (view) => {
                     </button>
                     <span
                         v-if="!view.is_shared"
-                        :class="[
-                            'text-[10px] font-normal',
-                            isActiveView(view) ? 'text-indigo-200' : 'text-slate-400',
-                        ]"
+                        :class="['text-[10px] font-normal', isActiveView(view) ? 'text-indigo-200' : 'text-slate-400']"
                     >
                         (Private)
                     </span>
@@ -147,8 +146,19 @@ const deleteView = async (view) => {
                 :href="exportUrl"
                 class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
             >
-                <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                <svg
+                    class="h-3.5 w-3.5 text-slate-500"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"
+                    />
                 </svg>
                 Export CSV
             </a>

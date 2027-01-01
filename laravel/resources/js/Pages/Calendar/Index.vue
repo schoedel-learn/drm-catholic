@@ -458,7 +458,7 @@ onMounted(fetchCalendarData);
                         <!-- Today's Liturgy (High-Contrast Feature Card) -->
                         <div
                             :class="[
-                                'rounded-xl border border-slate-700 border-t-4 bg-slate-900 p-6 text-white shadow-md',
+                                'rounded-xl border border-t-4 border-slate-700 bg-slate-900 p-6 text-white shadow-md',
                                 liturgicalAccentClass(todayEvent?.color, todayEvent?.rank),
                             ]"
                         >
@@ -497,10 +497,10 @@ onMounted(fetchCalendarData);
 
                         <!-- Overlay & Category Filters -->
                         <div class="rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm">
-                            <h3 class="text-xs font-bold tracking-wider text-slate-700 uppercase">
-                                Display Options
-                            </h3>
-                            <label class="mt-4 flex cursor-pointer items-center justify-between text-sm font-medium text-slate-800">
+                            <h3 class="text-xs font-bold tracking-wider text-slate-700 uppercase">Display Options</h3>
+                            <label
+                                class="mt-4 flex cursor-pointer items-center justify-between text-sm font-medium text-slate-800"
+                            >
                                 <span>Liturgical Overlay</span>
                                 <input
                                     v-model="showLiturgicalOverlay"
@@ -524,7 +524,10 @@ onMounted(fetchCalendarData);
                         </div>
 
                         <!-- Liturgy of the Hours Volume Guide -->
-                        <div v-if="lothRanges.length" class="rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm">
+                        <div
+                            v-if="lothRanges.length"
+                            class="rounded-xl border border-slate-300/80 bg-white p-5 shadow-sm"
+                        >
                             <h3 class="text-xs font-bold tracking-wider text-slate-700 uppercase">
                                 Liturgy of the Hours
                             </h3>
@@ -537,7 +540,9 @@ onMounted(fetchCalendarData);
                                     <span class="font-medium tabular-nums">
                                         {{ formatUsDate(range.start) }} – {{ formatUsDate(range.end) }}
                                     </span>
-                                    <span class="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-800">
+                                    <span
+                                        class="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-800"
+                                    >
                                         Vol. {{ range.loth_volume }}
                                     </span>
                                 </li>
@@ -647,7 +652,10 @@ onMounted(fetchCalendarData);
                                             </div>
 
                                             <!-- Mobile compact event dots -->
-                                            <div v-if="cell.events.length" class="mt-1.5 flex flex-wrap gap-1 sm:hidden">
+                                            <div
+                                                v-if="cell.events.length"
+                                                class="mt-1.5 flex flex-wrap gap-1 sm:hidden"
+                                            >
                                                 <span
                                                     v-for="ev in cell.events"
                                                     :key="ev.id"
@@ -708,7 +716,8 @@ onMounted(fetchCalendarData);
                                                         <span
                                                             v-if="
                                                                 ev.extendedProps?.end_date_inclusive &&
-                                                                ev.extendedProps.end_date_inclusive !== ev.start?.slice(0, 10)
+                                                                ev.extendedProps.end_date_inclusive !==
+                                                                    ev.start?.slice(0, 10)
                                                             "
                                                         >
                                                             – {{ formatUsDate(ev.extendedProps.end_date_inclusive) }}
@@ -720,7 +729,10 @@ onMounted(fetchCalendarData);
                                                             v-if="ev.extendedProps?.attendees_count > 0"
                                                             class="ml-1.5 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
                                                         >
-                                                            {{ ev.extendedProps.attended_count || 0 }}/{{ ev.extendedProps.attendees_count }} attended
+                                                            {{ ev.extendedProps.attended_count || 0 }}/{{
+                                                                ev.extendedProps.attendees_count
+                                                            }}
+                                                            attended
                                                         </span>
                                                     </div>
                                                 </div>
@@ -762,7 +774,9 @@ onMounted(fetchCalendarData);
                                                     class="h-2.5 w-2.5 rounded-full"
                                                     :style="liturgicalDotStyle(lit.color)"
                                                 />
-                                                <span class="font-mono text-xs text-slate-600">{{ formatUsDate(lit.start) }}</span>
+                                                <span class="font-mono text-xs text-slate-600">{{
+                                                    formatUsDate(lit.start)
+                                                }}</span>
                                                 <span class="font-medium text-slate-800">{{ lit.title }}</span>
                                             </div>
                                             <span class="text-xs text-slate-600 capitalize">
@@ -835,7 +849,10 @@ onMounted(fetchCalendarData);
                                                 v-if="ev.extendedProps?.attendees_count > 0"
                                                 class="ml-1.5 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
                                             >
-                                                {{ ev.extendedProps.attended_count || 0 }}/{{ ev.extendedProps.attendees_count }} attended
+                                                {{ ev.extendedProps.attended_count || 0 }}/{{
+                                                    ev.extendedProps.attendees_count
+                                                }}
+                                                attended
                                             </span>
                                         </div>
                                         <p v-if="ev.extendedProps?.description" class="mt-1 text-xs text-slate-700">
@@ -895,7 +912,12 @@ onMounted(fetchCalendarData);
                         class="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                     >
                         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"
+                            />
                         </svg>
                     </button>
                 </div>
@@ -933,7 +955,11 @@ onMounted(fetchCalendarData);
                     <div v-if="eventFormError" class="mb-3 rounded bg-red-50 p-2 text-xs text-red-700">
                         {{ eventFormError }}
                     </div>
-                    <form v-if="!editingEventId || userPermissions.canUpdate" @submit.prevent="saveEvent" class="space-y-4">
+                    <form
+                        v-if="!editingEventId || userPermissions.canUpdate"
+                        @submit.prevent="saveEvent"
+                        class="space-y-4"
+                    >
                         <div>
                             <InputLabel for="ev_title" value="Title *" />
                             <TextInput
@@ -957,7 +983,12 @@ onMounted(fetchCalendarData);
                             </div>
                             <div>
                                 <InputLabel for="ev_end" value="End Date" />
-                                <TextInput id="ev_end" v-model="eventForm.end_at" type="date" class="mt-1 block w-full" />
+                                <TextInput
+                                    id="ev_end"
+                                    v-model="eventForm.end_at"
+                                    type="date"
+                                    class="mt-1 block w-full"
+                                />
                             </div>
                         </div>
                         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -1016,8 +1047,13 @@ onMounted(fetchCalendarData);
                         </div>
                     </form>
                     <div v-else class="space-y-3 text-sm text-slate-700">
-                        <p><strong class="text-slate-900">Category:</strong> <span class="capitalize">{{ eventForm.category }}</span></p>
-                        <p v-if="eventForm.location"><strong class="text-slate-900">Location:</strong> {{ eventForm.location }}</p>
+                        <p>
+                            <strong class="text-slate-900">Category:</strong>
+                            <span class="capitalize">{{ eventForm.category }}</span>
+                        </p>
+                        <p v-if="eventForm.location">
+                            <strong class="text-slate-900">Location:</strong> {{ eventForm.location }}
+                        </p>
                         <p v-if="eventForm.description">{{ eventForm.description }}</p>
                     </div>
                 </div>
@@ -1029,7 +1065,9 @@ onMounted(fetchCalendarData);
                     </div>
 
                     <!-- Summary Bar -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5"
+                    >
                         <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
                             <span class="text-emerald-800">Attended: {{ attendeeCounts.attended }}</span>
                             <span class="text-indigo-800">RSVP Yes: {{ attendeeCounts.rsvp_yes }}</span>
@@ -1055,7 +1093,10 @@ onMounted(fetchCalendarData);
                     </div>
 
                     <!-- Quick Add Bar -->
-                    <div v-if="userPermissions.canUpdate" class="space-y-3 rounded-lg border border-indigo-200 bg-indigo-50/40 p-3.5">
+                    <div
+                        v-if="userPermissions.canUpdate"
+                        class="space-y-3 rounded-lg border border-indigo-200 bg-indigo-50/40 p-3.5"
+                    >
                         <div class="flex flex-wrap gap-1.5">
                             <button
                                 v-for="m in [
@@ -1124,7 +1165,10 @@ onMounted(fetchCalendarData);
                     <div v-if="loadingAttendees" class="py-6 text-center text-xs text-slate-500">
                         Loading attendance roster...
                     </div>
-                    <ul v-else-if="attendees.length" class="max-h-72 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200">
+                    <ul
+                        v-else-if="attendees.length"
+                        class="max-h-72 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200"
+                    >
                         <li
                             v-for="a in attendees"
                             :key="a.id"
@@ -1133,7 +1177,11 @@ onMounted(fetchCalendarData);
                             <div class="min-w-0 flex-1">
                                 <div class="truncate text-sm font-semibold text-slate-900">{{ a.contact_name }}</div>
                                 <div class="truncate text-xs text-slate-500">
-                                    {{ [a.contact_role, a.organization_name].filter(Boolean).join(' · ') || a.contact_email || 'Contact' }}
+                                    {{
+                                        [a.contact_role, a.organization_name].filter(Boolean).join(' · ') ||
+                                        a.contact_email ||
+                                        'Contact'
+                                    }}
                                 </div>
                             </div>
                             <div class="flex shrink-0 items-center gap-2">
@@ -1166,18 +1214,38 @@ onMounted(fetchCalendarData);
                                         aria-label="Remove attendee"
                                         class="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
                                     >
-                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        <svg
+                                            class="h-4 w-4"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                stroke-width="2"
+                                                d="M6 18L18 6M6 6l12 12"
+                                            />
                                         </svg>
                                     </button>
                                 </template>
-                                <span v-else :class="['rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize', attendeeBadgeClass(a.status)]">
+                                <span
+                                    v-else
+                                    :class="[
+                                        'rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize',
+                                        attendeeBadgeClass(a.status),
+                                    ]"
+                                >
                                     {{ a.status.replace('_', ' ') }}
                                 </span>
                             </div>
                         </li>
                     </ul>
-                    <p v-else class="rounded-lg border border-dashed border-slate-300 py-6 text-center text-sm text-slate-500">
+                    <p
+                        v-else
+                        class="rounded-lg border border-dashed border-slate-300 py-6 text-center text-sm text-slate-500"
+                    >
                         No attendees on this roster yet. Add a person, group, or parish above.
                     </p>
                 </div>

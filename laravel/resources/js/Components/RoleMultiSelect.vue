@@ -189,7 +189,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
             </div>
             <div v-else class="divide-y divide-slate-100">
                 <div v-for="group in filteredGroups" :key="group.label" class="py-1">
-                    <div class="sticky top-0 bg-slate-50 px-3 py-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                    <div
+                        class="sticky top-0 bg-slate-50 px-3 py-1 text-[10px] font-bold tracking-wider text-slate-500 uppercase"
+                    >
                         {{ group.label }}
                     </div>
                     <label
@@ -207,7 +209,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onClickOutside));
                     </label>
                 </div>
             </div>
-            <div class="sticky bottom-0 flex items-center justify-between border-t border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600">
+            <div
+                class="sticky bottom-0 flex items-center justify-between border-t border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600"
+            >
                 <span>{{ selectedItems.length }} selected</span>
                 <button type="button" @click="open = false" class="font-semibold text-indigo-700 hover:underline">
                     Done

@@ -9,7 +9,10 @@ defineProps({
 });
 
 const cleanLabel = (label) => {
-    return label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').trim();
+    return label
+        .replace(/&laquo;/g, '«')
+        .replace(/&raquo;/g, '»')
+        .trim();
 };
 </script>
 
@@ -19,11 +22,9 @@ const cleanLabel = (label) => {
         class="mt-6 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-4 sm:flex-row"
     >
         <p class="text-xs font-medium text-slate-600 tabular-nums">
-            Showing <span class="font-semibold text-slate-900">{{ paginator.from || 0 }}</span>–<span
-                class="font-semibold text-slate-900"
-                >{{ paginator.to || 0 }}</span
-            >
-            of <span class="font-semibold text-slate-900">{{ paginator.total }}</span>
+            Showing <span class="font-semibold text-slate-900">{{ paginator.from || 0 }}</span
+            >–<span class="font-semibold text-slate-900">{{ paginator.to || 0 }}</span> of
+            <span class="font-semibold text-slate-900">{{ paginator.total }}</span>
         </p>
 
         <nav aria-label="Pagination" class="flex flex-wrap items-center gap-1">

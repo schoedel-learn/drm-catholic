@@ -52,7 +52,8 @@ const sortOptions = [
 const activeChips = computed(() => {
     const chips = [];
     if (region.value) chips.push({ key: 'region', label: 'Region', value: region.value });
-    if (type.value) chips.push({ key: 'type', label: 'Type', value: type.value.charAt(0).toUpperCase() + type.value.slice(1) });
+    if (type.value)
+        chips.push({ key: 'type', label: 'Type', value: type.value.charAt(0).toUpperCase() + type.value.slice(1) });
     if (state.value) chips.push({ key: 'state', label: 'State', value: state.value });
     return chips;
 });
@@ -243,10 +244,7 @@ const typeBadge = (t) => {
                 <!-- Table -->
                 <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-sm">
                     <div class="divide-y divide-slate-200 md:hidden">
-                        <div
-                            v-if="!jurisdictions.data.length"
-                            class="px-4 py-10 text-center text-sm text-slate-600"
-                        >
+                        <div v-if="!jurisdictions.data.length" class="px-4 py-10 text-center text-sm text-slate-600">
                             No jurisdictions matched your filters.
                         </div>
                         <div v-for="j in jurisdictions.data" :key="`mobile-${j.id}`" class="space-y-2.5 p-4">
@@ -274,9 +272,7 @@ const typeBadge = (t) => {
                                     Edit
                                 </button>
                             </div>
-                            <div class="text-xs text-slate-600">
-                                {{ j.region || '—' }} · {{ j.province || '—' }}
-                            </div>
+                            <div class="text-xs text-slate-600">{{ j.region || '—' }} · {{ j.province || '—' }}</div>
                             <div class="space-y-1 text-xs text-slate-700">
                                 <div v-if="j.email" class="break-all">{{ j.email }}</div>
                                 <div v-if="j.secondary_email" class="break-all text-slate-600">
@@ -311,22 +307,35 @@ const typeBadge = (t) => {
                         <table class="min-w-full divide-y divide-slate-200">
                             <thead class="bg-slate-50">
                                 <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Jurisdiction
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Region / Province
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Emails
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Phones
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        class="px-4 py-3 text-left text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Address
                                     </th>
-                                    <th v-if="userPermissions.canUpdate" class="px-4 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase">
+                                    <th
+                                        v-if="userPermissions.canUpdate"
+                                        class="px-4 py-3 text-right text-xs font-medium tracking-wider text-slate-600 uppercase"
+                                    >
                                         Actions
                                     </th>
                                 </tr>
@@ -358,7 +367,7 @@ const typeBadge = (t) => {
                                         </div>
                                         <span v-if="!j.email && !j.secondary_email" class="text-slate-500">—</span>
                                     </td>
-                                    <td class="px-4 py-3 align-top text-xs text-slate-700 whitespace-nowrap">
+                                    <td class="px-4 py-3 align-top text-xs whitespace-nowrap text-slate-700">
                                         <div v-if="j.phone">{{ j.phone }}</div>
                                         <div v-if="j.secondary_phone" class="mt-0.5 text-slate-600">
                                             {{ j.secondary_phone }}
@@ -397,7 +406,10 @@ const typeBadge = (t) => {
                                     </td>
                                 </tr>
                                 <tr v-if="!jurisdictions.data.length">
-                                    <td :colspan="userPermissions.canUpdate ? 6 : 5" class="px-4 py-10 text-center text-sm text-slate-600">
+                                    <td
+                                        :colspan="userPermissions.canUpdate ? 6 : 5"
+                                        class="px-4 py-10 text-center text-sm text-slate-600"
+                                    >
                                         No jurisdictions matched your filters.
                                     </td>
                                 </tr>
@@ -478,7 +490,7 @@ const typeBadge = (t) => {
                         <InputError :message="editForm.errors.website" class="mt-1" />
                     </div>
 
-                    <div class="sm:col-span-2 border-t border-slate-200 pt-3">
+                    <div class="border-t border-slate-200 pt-3 sm:col-span-2">
                         <h4 class="text-xs font-semibold tracking-wider text-slate-600 uppercase">Mailing Address</h4>
                     </div>
 
@@ -532,7 +544,7 @@ const typeBadge = (t) => {
                         </div>
                     </div>
 
-                    <div class="sm:col-span-2 mt-2 flex justify-end gap-2 border-t border-slate-200 pt-4">
+                    <div class="mt-2 flex justify-end gap-2 border-t border-slate-200 pt-4 sm:col-span-2">
                         <SecondaryButton type="button" @click="closeEdit">Cancel</SecondaryButton>
                         <PrimaryButton type="submit" :disabled="editForm.processing">Save Changes</PrimaryButton>
                     </div>

@@ -34,9 +34,7 @@ defineProps({
                 <p class="mb-6 text-gray-600">
                     Your response to <span class="font-semibold text-gray-900">{{ formName }}</span> has been
                     {{
-                        requiresReview
-                            ? 'received and queued for review by diocesan staff.'
-                            : 'submitted successfully.'
+                        requiresReview ? 'received and queued for review by diocesan staff.' : 'submitted successfully.'
                     }}
                 </p>
                 <div class="mx-auto h-1 w-16 rounded-full bg-gradient-to-r from-green-400 to-emerald-500"></div>

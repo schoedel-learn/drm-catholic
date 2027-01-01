@@ -52,9 +52,7 @@ const editForm = useForm({
     is_active: Boolean(props.group.is_active),
 });
 
-const emailsList = computed(() =>
-    [...new Set(props.members.map((m) => m.email).filter(Boolean))],
-);
+const emailsList = computed(() => [...new Set(props.members.map((m) => m.email).filter(Boolean))]);
 
 const copyEmails = async () => {
     const text = emailsList.value.join('; ');
@@ -159,26 +157,48 @@ const deleteGroup = async () => {
                 >
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Name</label>
-                        <input v-model="editForm.name" type="text" required class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <input
+                            v-model="editForm.name"
+                            type="text"
+                            required
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div>
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Type</label>
-                        <select v-model="editForm.type" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600">
-                            <option v-for="opt in typeOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                        <select
+                            v-model="editForm.type"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        >
+                            <option v-for="opt in typeOptions" :key="opt.value" :value="opt.value">
+                                {{ opt.label }}
+                            </option>
                         </select>
                     </div>
                     <div class="sm:col-span-2">
                         <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Description</label>
-                        <textarea v-model="editForm.description" rows="2" class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <textarea
+                            v-model="editForm.description"
+                            rows="2"
+                            class="block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                        />
                     </div>
                     <div class="flex items-center gap-4">
                         <label class="flex items-center gap-2 text-sm text-slate-700">
-                            <input v-model="editForm.is_active" type="checkbox" class="rounded border-slate-300 text-indigo-700" />
+                            <input
+                                v-model="editForm.is_active"
+                                type="checkbox"
+                                class="rounded border-slate-300 text-indigo-700"
+                            />
                             Active
                         </label>
                     </div>
                     <div class="flex justify-end gap-2">
-                        <button type="submit" :disabled="editForm.processing" class="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800">
+                        <button
+                            type="submit"
+                            :disabled="editForm.processing"
+                            class="rounded-lg bg-indigo-700 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-800"
+                        >
                             Save Changes
                         </button>
                     </div>
@@ -187,9 +207,7 @@ const deleteGroup = async () => {
                 <!-- Roster Card -->
                 <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-6">
-                        <h3 class="text-base font-semibold text-slate-900">
-                            Roster ({{ members.length }})
-                        </h3>
+                        <h3 class="text-base font-semibold text-slate-900">Roster ({{ members.length }})</h3>
                         <div class="flex flex-wrap items-center gap-2">
                             <button
                                 v-if="emailsList.length"
@@ -255,7 +273,9 @@ const deleteGroup = async () => {
                             </select>
                         </div>
                         <div>
-                            <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Role in Group</label>
+                            <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase"
+                                >Role in Group</label
+                            >
                             <input
                                 v-model="memberForm.role"
                                 type="text"
@@ -266,11 +286,19 @@ const deleteGroup = async () => {
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">Start</label>
-                                <input v-model="memberForm.start_date" type="date" class="block w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                                <input
+                                    v-model="memberForm.start_date"
+                                    type="date"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                />
                             </div>
                             <div>
                                 <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">End</label>
-                                <input v-model="memberForm.end_date" type="date" class="block w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                                <input
+                                    v-model="memberForm.end_date"
+                                    type="date"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                />
                             </div>
                         </div>
                         <div class="flex justify-end sm:col-span-2 lg:col-span-4">
@@ -307,14 +335,19 @@ const deleteGroup = async () => {
                                 <p class="text-xs font-medium text-slate-700">
                                     {{ m.role || 'Member' }}
                                     <span v-if="m.start_date || m.end_date" class="text-slate-500">
-                                        · {{ m.start_date ? formatUsDate(m.start_date) : '—' }} → {{ m.end_date ? formatUsDate(m.end_date) : 'Present' }}
+                                        · {{ m.start_date ? formatUsDate(m.start_date) : '—' }} →
+                                        {{ m.end_date ? formatUsDate(m.end_date) : 'Present' }}
                                     </span>
                                 </p>
                                 <p v-if="m.email || m.phone" class="truncate text-xs text-slate-500">
                                     {{ [m.email, m.phone].filter(Boolean).join(' · ') }}
                                 </p>
                                 <div v-if="userPermissions.canUpdate" class="pt-1">
-                                    <button type="button" @click="removeMember(m)" class="min-h-[34px] text-xs font-semibold text-red-600 hover:underline">
+                                    <button
+                                        type="button"
+                                        @click="removeMember(m)"
+                                        class="min-h-[34px] text-xs font-semibold text-red-600 hover:underline"
+                                    >
                                         Remove
                                     </button>
                                 </div>
@@ -322,72 +355,91 @@ const deleteGroup = async () => {
                         </div>
 
                         <div class="hidden overflow-x-auto md:block">
-                        <table class="min-w-full divide-y divide-slate-200">
-                            <thead class="bg-slate-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Member</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Type</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Role</th>
-                                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase">Term</th>
-                                    <th class="px-6 py-3 text-right text-xs font-semibold tracking-wider text-slate-600 uppercase">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-200 bg-white">
-                                <tr v-for="m in members" :key="m.id">
-                                    <td class="px-6 py-4">
-                                        <Link :href="m.url" class="font-semibold text-indigo-700 hover:underline">
-                                            {{ m.name }}
-                                        </Link>
-                                        <div class="text-xs text-slate-500">
-                                            {{ [m.email, m.phone].filter(Boolean).join(' · ') || '—' }}
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            :class="[
-                                                'rounded-full px-2.5 py-0.5 text-xs font-semibold',
-                                                m.member_type === 'contact'
-                                                    ? 'bg-blue-100 text-blue-800'
-                                                    : 'bg-purple-100 text-purple-800',
-                                            ]"
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50">
+                                    <tr>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
                                         >
-                                            {{ m.member_type_label }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-800">
-                                        {{ m.role || 'Member' }}
-                                    </td>
-                                    <td class="px-6 py-4 text-xs whitespace-nowrap text-slate-600">
-                                        <span v-if="m.start_date || m.end_date">
-                                            {{ m.start_date ? formatUsDate(m.start_date) : '—' }} → {{ m.end_date ? formatUsDate(m.end_date) : 'Present' }}
-                                        </span>
-                                        <span v-else>—</span>
-                                        <span
-                                            v-if="m.is_expired"
-                                            class="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                                            Member
+                                        </th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
                                         >
-                                            Term Ended
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right whitespace-nowrap">
-                                        <button
-                                            v-if="userPermissions.canUpdate"
-                                            type="button"
-                                            @click="removeMember(m)"
-                                            class="text-xs font-medium text-red-600 hover:text-red-800"
+                                            Type
+                                        </th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
                                         >
-                                            Remove
-                                        </button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                                            Role
+                                        </th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                        >
+                                            Term
+                                        </th>
+                                        <th
+                                            class="px-6 py-3 text-right text-xs font-semibold tracking-wider text-slate-600 uppercase"
+                                        >
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white">
+                                    <tr v-for="m in members" :key="m.id">
+                                        <td class="px-6 py-4">
+                                            <Link :href="m.url" class="font-semibold text-indigo-700 hover:underline">
+                                                {{ m.name }}
+                                            </Link>
+                                            <div class="text-xs text-slate-500">
+                                                {{ [m.email, m.phone].filter(Boolean).join(' · ') || '—' }}
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span
+                                                :class="[
+                                                    'rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                                                    m.member_type === 'contact'
+                                                        ? 'bg-blue-100 text-blue-800'
+                                                        : 'bg-purple-100 text-purple-800',
+                                                ]"
+                                            >
+                                                {{ m.member_type_label }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm whitespace-nowrap text-slate-800">
+                                            {{ m.role || 'Member' }}
+                                        </td>
+                                        <td class="px-6 py-4 text-xs whitespace-nowrap text-slate-600">
+                                            <span v-if="m.start_date || m.end_date">
+                                                {{ m.start_date ? formatUsDate(m.start_date) : '—' }} →
+                                                {{ m.end_date ? formatUsDate(m.end_date) : 'Present' }}
+                                            </span>
+                                            <span v-else>—</span>
+                                            <span
+                                                v-if="m.is_expired"
+                                                class="ml-1.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800"
+                                            >
+                                                Term Ended
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right whitespace-nowrap">
+                                            <button
+                                                v-if="userPermissions.canUpdate"
+                                                type="button"
+                                                @click="removeMember(m)"
+                                                class="text-xs font-medium text-red-600 hover:text-red-800"
+                                            >
+                                                Remove
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </template>
 
-                    <div v-else class="p-8 text-center text-sm text-slate-600">
-                        No members added to this group yet.
-                    </div>
+                    <div v-else class="p-8 text-center text-sm text-slate-600">No members added to this group yet.</div>
                 </div>
             </div>
         </div>

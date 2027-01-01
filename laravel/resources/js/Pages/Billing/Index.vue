@@ -202,8 +202,8 @@ const invoiceStatusClasses = (status) => {
                 >
                     <p class="font-semibold">Stripe setup required to accept live payments</p>
                     <p class="mt-1 text-xs leading-relaxed text-amber-900">
-                        Add <code>STRIPE_KEY</code>, <code>STRIPE_SECRET</code>, <code>STRIPE_WEBHOOK_SECRET</code>,
-                        and your recurring <code>STRIPE_PRICE_*</code> IDs to your environment (or Google Cloud Secret
+                        Add <code>STRIPE_KEY</code>, <code>STRIPE_SECRET</code>, <code>STRIPE_WEBHOOK_SECRET</code>, and
+                        your recurring <code>STRIPE_PRICE_*</code> IDs to your environment (or Google Cloud Secret
                         Manager in production).
                     </p>
                     <div class="mt-3 flex flex-wrap items-center gap-2">
@@ -229,10 +229,7 @@ const invoiceStatusClasses = (status) => {
                             <h3 class="text-base font-bold text-slate-900">Current Subscription</h3>
                             <p v-if="subscription" class="text-2xl font-bold tracking-tight text-slate-900">
                                 {{ subscription.plan_name }}
-                                <span
-                                    v-if="subscription.interval"
-                                    class="ml-1 text-sm font-medium text-slate-500"
-                                >
+                                <span v-if="subscription.interval" class="ml-1 text-sm font-medium text-slate-500">
                                     ({{ subscription.interval }})
                                 </span>
                             </p>
@@ -341,7 +338,9 @@ const invoiceStatusClasses = (status) => {
                             :key="plan.key"
                             :class="[
                                 'flex flex-col justify-between rounded-xl border bg-white p-6 shadow-sm sm:p-7',
-                                plan.key === 'standard' ? 'border-indigo-300 ring-1 ring-indigo-100' : 'border-slate-300/80',
+                                plan.key === 'standard'
+                                    ? 'border-indigo-300 ring-1 ring-indigo-100'
+                                    : 'border-slate-300/80',
                             ]"
                         >
                             <div>
@@ -375,7 +374,11 @@ const invoiceStatusClasses = (status) => {
                                 </div>
 
                                 <ul class="mt-5 space-y-2 text-sm text-slate-700">
-                                    <li v-for="feature in plan.features" :key="feature" class="flex items-start gap-2.5">
+                                    <li
+                                        v-for="feature in plan.features"
+                                        :key="feature"
+                                        class="flex items-start gap-2.5"
+                                    >
                                         <span class="font-bold text-emerald-700" aria-hidden="true">✓</span>
                                         <span>{{ feature }}</span>
                                     </li>
@@ -389,7 +392,7 @@ const invoiceStatusClasses = (status) => {
                                         !(billingInterval === 'annual' && plan.is_current_annual)
                                     "
                                     type="button"
-                                    class="w-full min-h-[42px] justify-center"
+                                    class="min-h-[42px] w-full justify-center"
                                     :disabled="
                                         demoMode ||
                                         !stripeConfigured ||
@@ -519,7 +522,9 @@ const invoiceStatusClasses = (status) => {
                                                 {{ invoice.status }}
                                             </span>
                                         </td>
-                                        <td class="space-x-3 px-6 py-4 text-right text-xs font-semibold whitespace-nowrap">
+                                        <td
+                                            class="space-x-3 px-6 py-4 text-right text-xs font-semibold whitespace-nowrap"
+                                        >
                                             <a
                                                 v-if="invoice.invoice_pdf"
                                                 :href="invoice.invoice_pdf"

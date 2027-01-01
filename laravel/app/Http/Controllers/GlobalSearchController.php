@@ -253,7 +253,7 @@ class GlobalSearchController extends Controller
             ->whereHas('jurisdiction', fn ($jq) => $jq->where('type', 'holy_see')->where('is_external', true))
             ->where(function ($sub) use ($pattern) {
                 $sub->whereRaw('LOWER(name) LIKE ?', [$pattern])
-                    ->orWhereRaw('LOWER(COALESCE(custom_data, \'\')) LIKE ?', [$pattern]);
+                    ->orWhereRaw('LOWER(COALESCE(CAST(custom_data AS TEXT), \'\')) LIKE ?', [$pattern]);
             })
             ->orderBy('name')
             ->limit(5)

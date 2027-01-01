@@ -122,12 +122,18 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         <Link
                             :href="route('contacts.index')"
-                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-blue-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+                            class="group rounded-xl border border-t-4 border-slate-300/80 border-t-blue-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
                         >
                             <div class="flex items-center justify-between">
                                 <span class="text-sm font-semibold text-slate-700">Contacts</span>
                                 <span class="rounded-lg bg-blue-100 p-2.5 text-blue-700">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
@@ -147,12 +153,18 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
 
                         <Link
                             :href="route('organizations.index')"
-                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-purple-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+                            class="group rounded-xl border border-t-4 border-slate-300/80 border-t-purple-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-purple-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
                         >
                             <div class="flex items-center justify-between">
                                 <span class="text-sm font-semibold text-slate-700">Organizations</span>
                                 <span class="rounded-lg bg-purple-100 p-2.5 text-purple-700">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
@@ -173,12 +185,18 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
 
                         <Link
                             :href="route('clergy.index')"
-                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-amber-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                            class="group rounded-xl border border-t-4 border-slate-300/80 border-t-amber-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                         >
                             <div class="flex items-center justify-between">
                                 <span class="text-sm font-semibold text-slate-700">Active Clergy</span>
                                 <span class="rounded-lg bg-amber-100 p-2.5 text-amber-800">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
@@ -198,12 +216,18 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
 
                         <Link
                             :href="route('form-builder.index')"
-                            class="group rounded-xl border border-slate-300/80 border-t-4 border-t-emerald-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                            class="group rounded-xl border border-t-4 border-slate-300/80 border-t-emerald-600 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                         >
                             <div class="flex items-center justify-between">
                                 <span class="text-sm font-semibold text-slate-700">Active Forms</span>
                                 <span class="rounded-lg bg-emerald-100 p-2.5 text-emerald-700">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
@@ -230,12 +254,14 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                         <!-- Today's Liturgy (High-Contrast Feature Card) -->
                         <div
                             :class="[
-                                'flex flex-col justify-between rounded-xl border border-slate-700 border-t-4 bg-slate-900 p-6 text-white shadow-md sm:p-8',
+                                'flex flex-col justify-between rounded-xl border border-t-4 border-slate-700 bg-slate-900 p-6 text-white shadow-md sm:p-8',
                                 liturgicalAccentClass(todayLiturgy?.color, todayLiturgy?.rank),
                             ]"
                         >
                             <div>
-                                <div class="mb-5 flex items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+                                <div
+                                    class="mb-5 flex items-center justify-between gap-4 border-b border-slate-700/80 pb-4"
+                                >
                                     <h3 class="text-sm font-semibold tracking-wider text-slate-200 uppercase">
                                         Today's Liturgy
                                     </h3>
@@ -256,12 +282,17 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                                             ]"
                                         >
                                             <span
-                                                :class="['h-2 w-2 rounded-full', liturgicalDotClass(todayLiturgy.color)]"
+                                                :class="[
+                                                    'h-2 w-2 rounded-full',
+                                                    liturgicalDotClass(todayLiturgy.color),
+                                                ]"
                                                 aria-hidden="true"
                                             />
                                             {{ todayLiturgy.color }} · {{ todayLiturgy.rank.replace('_', ' ') }}
                                         </span>
-                                        <span class="rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-200 capitalize">
+                                        <span
+                                            class="rounded-full bg-slate-800 px-3 py-1 text-xs font-medium text-slate-200 capitalize"
+                                        >
                                             {{ todayLiturgy.season?.replace('_', ' ') }}
                                         </span>
                                         <span
@@ -292,10 +323,7 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                             </div>
 
                             <!-- Next 3 Days Preview -->
-                            <div
-                                v-if="upcomingLiturgy.length"
-                                class="mt-6 border-t border-slate-700/80 pt-5"
-                            >
+                            <div v-if="upcomingLiturgy.length" class="mt-6 border-t border-slate-700/80 pt-5">
                                 <h4 class="mb-3 text-xs font-semibold tracking-wider text-slate-300 uppercase">
                                     Next 3 Days
                                 </h4>
@@ -318,8 +346,8 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                                                     {{ item.title }}
                                                 </p>
                                                 <p class="mt-0.5 text-xs font-medium text-slate-300 capitalize">
-                                                    {{ formatLiturgyDate(item.date) }} ·
-                                                    {{ item.color }} · {{ item.rank.replace('_', ' ') }}
+                                                    {{ formatLiturgyDate(item.date) }} · {{ item.color }} ·
+                                                    {{ item.rank.replace('_', ' ') }}
                                                 </p>
                                             </div>
                                         </div>
@@ -434,9 +462,7 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                                     </div>
                                     <p class="mt-0.5 text-xs font-medium text-slate-600">
                                         {{ task.subject_label }}
-                                        <span v-if="task.due_at">
-                                            · Due {{ formatUsDate(task.due_at) }}
-                                        </span>
+                                        <span v-if="task.due_at"> · Due {{ formatUsDate(task.due_at) }} </span>
                                     </p>
                                 </div>
                                 <Link
@@ -467,8 +493,19 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                         >
                             <div class="flex items-start gap-4">
                                 <span class="rounded-lg bg-emerald-100 p-2.5 text-emerald-700">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
+                                        />
                                     </svg>
                                 </span>
                                 <div>
@@ -482,7 +519,8 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                                         </span>
                                     </div>
                                     <p class="mt-1 text-sm text-slate-600">
-                                        {{ formationStats.programs }} programs · {{ formationStats.active_certifications }} active certs
+                                        {{ formationStats.programs }} programs ·
+                                        {{ formationStats.active_certifications }} active certs
                                     </p>
                                 </div>
                             </div>
@@ -497,8 +535,19 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                         >
                             <div class="flex items-start gap-4">
                                 <span class="rounded-lg bg-indigo-100 p-2.5 text-indigo-700">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                                        />
                                     </svg>
                                 </span>
                                 <div>
@@ -519,7 +568,13 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                         >
                             <div class="flex items-start gap-4">
                                 <span class="rounded-lg bg-indigo-100 p-2.5 text-indigo-700">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"
@@ -546,7 +601,13 @@ const formatLiturgyDate = (isoDate) => formatUsLongDate(isoDate, { weekday: 'sho
                         >
                             <div class="flex items-start gap-4">
                                 <span class="rounded-lg bg-indigo-100 p-2.5 text-indigo-700">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <svg
+                                        class="h-5 w-5"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden="true"
+                                    >
                                         <path
                                             stroke-linecap="round"
                                             stroke-linejoin="round"

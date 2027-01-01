@@ -152,7 +152,11 @@ The Laravel app also exposes an MCP server with tools for parish and Google Plac
 
 ## Continuous Delivery & Google Cloud Production
 
-DRM Catholic uses one continuous pipeline: **Local (Dev) → GitHub (Staging / CI Gate) → Google Cloud Run (Production)**, backed by Cloud SQL (PostgreSQL 16), Cloud Storage (persistent diocesan logos), Secret Manager, Cloud Scheduler, and SendGrid SMTP.
+DRM Catholic uses one deliberate pipeline: **Local workstation (Dev) → GitHub `main` (Staging / CI Gate + demo preview) → Google Cloud Run (Production)**, backed by Cloud SQL (PostgreSQL 16), Cloud Storage (persistent diocesan logos), Secret Manager, Cloud Scheduler, and SendGrid SMTP.
+
+- **Development** happens in the workstation checkout on feature branches.
+- **`main`** is the staging/review branch: protected, PR-only, gated by CI, and every merge refreshes the disposable Cloud Run demo preview.
+- **Production (`drm.catholic.work`)** is never deployed automatically from `main`. Release it on purpose with a `v*` tag or a manual **Run workflow** dispatch; the workflow pauses at the `production` GitHub Environment for the required reviewer approval.
 
 Full setup instructions (including GoDaddy DNS for `drm.catholic.work` and Stripe webhooks) are in [`docs/gcp-production-deployment.md`](docs/gcp-production-deployment.md).
 
@@ -162,8 +166,8 @@ Full setup instructions (including GoDaddy DNS for `drm.catholic.work` and Strip
 | --- | --- |
 | [`ci.yml`](.github/workflows/ci.yml) | Runs PHPUnit & PostgreSQL 16 migrations, Pint, ESLint, Prettier, Vite build, Docker smoke test, and Composer/npm audits |
 | [`codeql.yml`](.github/workflows/codeql.yml) | Automated security code scanning |
-| [`deploy-demo.yml`](.github/workflows/deploy-demo.yml) | Deploys the disposable Cloud Run demo environment on pushes to `main` |
-| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Auto-deploys to Google Cloud Run production after `CI` succeeds on `main` (runs `migrate --force`, syncs `HolySeeSeeder`, verifies `/api/v1/health`, and rolls back on failure) |
+| [`deploy-demo.yml`](.github/workflows/deploy-demo.yml) | Deploys the disposable Cloud Run demo preview on pushes to `main` |
+| [`deploy-prod.yml`](.github/workflows/deploy-prod.yml) | Promotes to Google Cloud Run production only on a `v*` tag or manual dispatch, with required reviewer approval on the `production` environment (runs `migrate --force`, syncs `HolySeeSeeder`, verifies `/api/v1/health`, and rolls back on failure) |
 | [`sync-holy-see.yml`](.github/workflows/sync-holy-see.yml) | Weekly Monday check of official Vatican & Nunciature sources that opens a review Pull Request only when validated diffs exist |
 
 ---

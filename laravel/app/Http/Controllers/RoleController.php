@@ -32,7 +32,7 @@ class RoleController extends Controller
                         ->orWhereRaw('LOWER(slug) LIKE ?', [$pattern])
                         ->orWhereRaw('LOWER(COALESCE(parent_office, \'\')) LIKE ?', [$pattern])
                         ->orWhereRaw('LOWER(COALESCE(canonical_name, \'\')) LIKE ?', [$pattern])
-                        ->orWhereRaw('LOWER(COALESCE(aliases, \'\')) LIKE ?', [$pattern]);
+                        ->orWhereRaw('LOWER(COALESCE(CAST(aliases AS TEXT), \'\')) LIKE ?', [$pattern]);
                 });
             });
 

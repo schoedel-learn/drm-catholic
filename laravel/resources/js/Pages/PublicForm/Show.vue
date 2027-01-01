@@ -336,7 +336,12 @@ const submit = () => {
             <!-- Security & Privacy Footer -->
             <div class="mt-8 space-y-2 text-center">
                 <div class="inline-flex items-center gap-2 text-sm text-slate-600">
-                    <svg class="h-4 w-4 shrink-0 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg
+                        class="h-4 w-4 shrink-0 text-emerald-700"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
                         <path
                             stroke-linecap="round"
                             stroke-linejoin="round"

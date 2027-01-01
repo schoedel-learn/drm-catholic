@@ -222,7 +222,7 @@ const statusBadge = (status) => {
                                 Optional AI assistance is turned off for this diocese by default. Upload a spreadsheet
                                 (<code>.xlsx</code> or <code>.csv</code>) for 100% local import<template
                                     v-if="canUpdateTeam && teamId"
-                                >, or enable optional AI in
+                                    >, or enable optional AI in
                                     <Link
                                         :href="route('teams.show', teamId)"
                                         class="font-semibold underline hover:text-emerald-950"
@@ -232,8 +232,10 @@ const statusBadge = (status) => {
                                 >.
                             </div>
                             <p v-else-if="!aiServerConfigured" class="mt-2 text-xs font-medium text-amber-800">
-                                AI text extraction is not configured on this server. Upload a spreadsheet
-                                (<code>.xlsx</code> or <code>.csv</code>) for 100% local import instead.
+                                AI text extraction is not configured on this server. Upload a spreadsheet (<code
+                                    >.xlsx</code
+                                >
+                                or <code>.csv</code>) for 100% local import instead.
                             </p>
                             <div
                                 v-else

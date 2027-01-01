@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\CalendarEvent;
 use App\Models\Contact;
 use App\Models\ContactCertification;
 use App\Models\FormationEnrollment;

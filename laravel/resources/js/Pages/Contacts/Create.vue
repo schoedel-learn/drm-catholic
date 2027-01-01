@@ -111,10 +111,7 @@ const submit = () => {
                             <p class="mt-0.5 mb-1.5 text-xs text-slate-600">
                                 Select all roles that apply (e.g., Catechist, Lector, Acolyte, Lay Ecclesial Minister).
                             </p>
-                            <RoleMultiSelect
-                                v-model="form.role_definition_ids"
-                                :roles="roleDefinitions"
-                            />
+                            <RoleMultiSelect v-model="form.role_definition_ids" :roles="roleDefinitions" />
                             <InputError :message="form.errors.role_definition_ids" class="mt-2" />
                         </div>
 

@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('activities', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('jurisdiction_id')->nullable()->constrained('jurisdictions')->nullOnDelete();
+            $table->foreignUuid('jurisdiction_id')->nullable()->constrained('jurisdictions')->nullOnDelete();
             $table->string('subject_type');
             $table->string('subject_id', 36);
             $table->string('type', 32)->index();
