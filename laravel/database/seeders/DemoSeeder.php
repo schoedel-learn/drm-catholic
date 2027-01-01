@@ -10,6 +10,8 @@ use App\Models\CustomField;
 use App\Models\EntityType;
 use App\Models\Form;
 use App\Models\FormSubmission;
+use App\Models\Group;
+use App\Models\GroupMembership;
 use App\Models\Jurisdiction;
 use App\Models\Organization;
 use App\Models\User;
@@ -75,6 +77,7 @@ class DemoSeeder extends Seeder
         $this->seedOrganizations();
         $this->seedContactsAndClergy();
         $this->seedForms();
+        $this->seedGroups();
         $this->seedCalendarEvents($user);
         $this->call(LiturgicalCalendarSeeder::class);
     }
@@ -535,6 +538,73 @@ class DemoSeeder extends Seeder
                 ],
                 'submitted_at' => now()->subDays(2),
             ],
+        );
+    }
+
+    private function seedGroups(): void
+    {
+        $presbyteral = Group::withoutGlobalScopes()->updateOrCreate(
+            ['jurisdiction_id' => self::JURISDICTION_ID, 'slug' => 'presbyteral-council'],
+            [
+                'name' => 'Presbyteral Council',
+                'type' => Group::TYPE_COUNCIL,
+                'description' => 'Consultative body of priests advising the diocesan bishop on pastoral governance.',
+                'color' => 'indigo',
+                'is_active' => true,
+            ],
+        );
+
+        $deanery = Group::withoutGlobalScopes()->updateOrCreate(
+            ['jurisdiction_id' => self::JURISDICTION_ID, 'slug' => 'central-deanery'],
+            [
+                'name' => 'Central Deanery',
+                'type' => Group::TYPE_DEANERY,
+                'description' => 'Metropolitan parishes collaborating on shared pastoral initiatives and deanery meetings.',
+                'color' => 'emerald',
+                'is_active' => true,
+            ],
+        );
+
+        $finance = Group::withoutGlobalScopes()->updateOrCreate(
+            ['jurisdiction_id' => self::JURISDICTION_ID, 'slug' => 'diocesan-finance-council'],
+            [
+                'name' => 'Diocesan Finance Council',
+                'type' => Group::TYPE_COUNCIL,
+                'description' => 'Mandatory consultative council advising on temporal goods, budgets, and property.',
+                'color' => 'blue',
+                'is_active' => true,
+            ],
+        );
+
+        GroupMembership::updateOrCreate(
+            ['group_id' => $presbyteral->id, 'member_type' => Contact::class, 'member_id' => self::CONTACT_FR_OCONNOR_ID],
+            ['role' => 'Chair', 'start_date' => '2024-07-01'],
+        );
+        GroupMembership::updateOrCreate(
+            ['group_id' => $presbyteral->id, 'member_type' => Contact::class, 'member_id' => self::CONTACT_FR_MENDOZA_ID],
+            ['role' => 'Member', 'start_date' => '2024-07-01'],
+        );
+
+        GroupMembership::updateOrCreate(
+            ['group_id' => $deanery->id, 'member_type' => Organization::class, 'member_id' => self::CATHEDRAL_ID],
+            ['role' => 'Deanery Seat'],
+        );
+        GroupMembership::updateOrCreate(
+            ['group_id' => $deanery->id, 'member_type' => Organization::class, 'member_id' => self::ST_FRANCIS_ID],
+            ['role' => 'Member Parish'],
+        );
+        GroupMembership::updateOrCreate(
+            ['group_id' => $deanery->id, 'member_type' => Organization::class, 'member_id' => self::HOLY_FAMILY_ID],
+            ['role' => 'Member Parish'],
+        );
+
+        GroupMembership::updateOrCreate(
+            ['group_id' => $finance->id, 'member_type' => Contact::class, 'member_id' => self::CONTACT_CHANCELLOR_ID],
+            ['role' => 'Secretary', 'start_date' => '2023-07-01'],
+        );
+        GroupMembership::updateOrCreate(
+            ['group_id' => $finance->id, 'member_type' => Contact::class, 'member_id' => self::CONTACT_PRINCIPAL_ID],
+            ['role' => 'Member', 'start_date' => '2025-01-01'],
         );
     }
 

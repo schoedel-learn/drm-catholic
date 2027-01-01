@@ -7,12 +7,14 @@ use App\Models\ClergyAssignment;
 use App\Models\Contact;
 use App\Models\EntityType;
 use App\Models\Organization;
+use App\Models\SavedView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ClergyController extends Controller
 {
@@ -20,6 +22,62 @@ class ClergyController extends Controller
     {
         $this->authorize('viewAny', Clergy::class);
 
+        $query = $this->filteredQuery($request);
+
+        return Inertia::render('Clergy/Index', [
+            'clergy' => $query->paginate(15)->withQueryString(),
+            'filters' => $request->only(['search', 'status', 'ordination_type', 'organization_id', 'sort']),
+            'statusOptions' => $this->statusOptions(),
+            'ordinationTypeOptions' => $this->ordinationTypeOptions(),
+            'organizations' => Organization::query()->orderBy('name')->get(['id', 'name']),
+            'savedViews' => SavedView::query()
+                ->where('entity_type', 'clergy')
+                ->visibleTo($request->user())
+                ->orderBy('name')
+                ->get(['id', 'name', 'filters', 'is_shared', 'created_by']),
+            'userPermissions' => $this->getUserPermissions($request),
+        ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Clergy::class);
+
+        $records = $this->filteredQuery($request)->get();
+        $filename = 'clergy-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($records) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Title', 'First Name', 'Last Name', 'Ordination Type', 'Status', 'Email', 'Phone', 'Current Assignment']);
+
+            foreach ($records as $item) {
+                $primaryAssignment = $item->currentAssignments->firstWhere('is_primary', true)
+                    ?? $item->currentAssignments->first();
+                $assignmentText = $primaryAssignment
+                    ? trim(($primaryAssignment->role ?? '').($primaryAssignment->organization ? " at {$primaryAssignment->organization->name}" : ''))
+                    : '';
+
+                fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [
+                    $item->contact?->title ?? '',
+                    $item->contact?->first_name ?? '',
+                    $item->contact?->last_name ?? '',
+                    $item->ordination_type ?? '',
+                    $item->status ?? '',
+                    $item->contact?->email ?? '',
+                    $item->contact?->phone ?? '',
+                    $assignmentText,
+                ]));
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private function filteredQuery(Request $request)
+    {
         $sort = $request->input('sort', 'recent');
 
         $query = Clergy::query()
@@ -54,14 +112,26 @@ class ClergyController extends Controller
             $query->orderByDesc('clergy.created_at');
         }
 
-        return Inertia::render('Clergy/Index', [
-            'clergy' => $query->paginate(15)->withQueryString(),
-            'filters' => $request->only(['search', 'status', 'ordination_type', 'organization_id', 'sort']),
-            'statusOptions' => $this->statusOptions(),
-            'ordinationTypeOptions' => $this->ordinationTypeOptions(),
-            'organizations' => Organization::query()->orderBy('name')->get(['id', 'name']),
-            'userPermissions' => $this->getUserPermissions($request),
-        ]);
+        return $query;
+    }
+
+    private function sanitizeCsvCell(mixed $value): string
+    {
+        $str = (string) $value;
+        if ($str === '') {
+            return '';
+        }
+
+        $first = $str[0];
+        if (in_array($first, ['=', '@', "\t", "\r"], true)) {
+            return "'{$str}";
+        }
+
+        if (in_array($first, ['+', '-'], true) && ! preg_match('/^[\+\-]\d[\d\s\-\(\)\.]+$/', $str)) {
+            return "'{$str}";
+        }
+
+        return $str;
     }
 
     public function create(Request $request): Response

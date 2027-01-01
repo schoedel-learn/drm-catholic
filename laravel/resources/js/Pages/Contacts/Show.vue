@@ -18,6 +18,14 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    groupMemberships: {
+        type: Array,
+        default: () => [],
+    },
+    availableGroups: {
+        type: Array,
+        default: () => [],
+    },
     activities: {
         type: Array,
         default: () => [],
@@ -27,6 +35,29 @@ const props = defineProps({
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
     },
 });
+
+const showAddGroup = ref(false);
+const groupForm = useForm({
+    member_type: 'contact',
+    member_id: props.contact.id,
+    role: '',
+    start_date: '',
+});
+
+const submitGroupMembership = () => {
+    if (!selectedGroupId.value) return;
+    groupForm.member_id = props.contact.id;
+    groupForm.post(route('groups.members.store', selectedGroupId.value), {
+        preserveScroll: true,
+        onSuccess: () => {
+            selectedGroupId.value = '';
+            groupForm.reset('role', 'start_date');
+            showAddGroup.value = false;
+        },
+    });
+};
+
+const selectedGroupId = ref('');
 
 const showAddPosition = ref(false);
 const positionForm = useForm({
@@ -364,6 +395,52 @@ const formatCustomValue = (value) => {
                             </span>
                         </li>
                     </ul>
+                </div>
+
+                <!-- Groups, Councils & Deaneries -->
+                <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
+                    <div class="mb-4 flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-semibold text-slate-900">Groups, Councils &amp; Cohorts</h3>
+                            <p class="text-xs text-slate-600">Councils, committees, boards, ministry lists, and formation cohorts.</p>
+                        </div>
+                        <button
+                            v-if="userPermissions.canUpdate && availableGroups.length"
+                            type="button"
+                            @click="showAddGroup = !showAddGroup"
+                            class="rounded-md bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                        >
+                            {{ showAddGroup ? 'Cancel' : '+ Add to Group' }}
+                        </button>
+                    </div>
+
+                    <form
+                        v-if="showAddGroup"
+                        @submit.prevent="submitGroupMembership"
+                        class="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-indigo-100 bg-indigo-50/40 p-4 sm:grid-cols-3"
+                    >
+                        <select v-model="selectedGroupId" required class="rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600">
+                            <option value="">Select group...</option>
+                            <option v-for="g in availableGroups" :key="g.id" :value="g.id">{{ g.name }}</option>
+                        </select>
+                        <input v-model="groupForm.role" type="text" placeholder="Role (e.g., Chair, Member)" class="rounded-md border-slate-300 text-sm focus:border-indigo-600 focus:ring-indigo-600" />
+                        <button type="submit" :disabled="groupForm.processing" class="rounded-md bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-800">
+                            Add
+                        </button>
+                    </form>
+
+                    <div v-if="groupMemberships.length" class="flex flex-wrap gap-2">
+                        <Link
+                            v-for="gm in groupMemberships"
+                            :key="gm.id"
+                            :href="route('groups.show', gm.group_id)"
+                            class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-800 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"
+                        >
+                            <span class="font-semibold">{{ gm.group_name }}</span>
+                            <span v-if="gm.role" class="text-slate-500">· {{ gm.role }}</span>
+                        </Link>
+                    </div>
+                    <p v-else class="text-sm text-slate-500">Not a member of any groups yet.</p>
                 </div>
 
                 <!-- Constituent Activity Timeline -->

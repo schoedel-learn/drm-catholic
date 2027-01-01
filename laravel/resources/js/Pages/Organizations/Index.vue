@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import FilterBar from '@/Components/FilterBar.vue';
 import Pagination from '@/Components/Pagination.vue';
+import SavedViewsBar from '@/Components/SavedViewsBar.vue';
 import debounce from 'lodash/debounce';
 
 const props = defineProps({
@@ -20,17 +21,48 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    groups: {
+        type: Array,
+        default: () => [],
+    },
+    savedViews: {
+        type: Array,
+        default: () => [],
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
     },
 });
 
-const search = ref(props.filters.search || '');
-const entityTypeId = ref(props.filters.entity_type_id ? String(props.filters.entity_type_id) : '');
-const state = ref(props.filters.state || '');
-const hasContact = ref(props.filters.has_contact || '');
-const sort = ref(props.filters.sort || 'name_asc');
+const search = ref(typeof props.filters?.search === 'string' ? props.filters.search : '');
+const entityTypeId = ref(props.filters?.entity_type_id ? String(props.filters.entity_type_id) : '');
+const groupId = ref(props.filters?.group_id ? String(props.filters.group_id) : '');
+const state = ref(typeof props.filters?.state === 'string' ? props.filters.state : '');
+const hasContact = ref(typeof props.filters?.has_contact === 'string' ? props.filters.has_contact : '');
+const sort = ref(typeof props.filters?.sort === 'string' ? props.filters.sort : 'name_asc');
+
+const currentFilters = computed(() => ({
+    search: search.value || undefined,
+    entity_type_id: entityTypeId.value || undefined,
+    group_id: groupId.value || undefined,
+    state: state.value || undefined,
+    has_contact: hasContact.value || undefined,
+    sort: sort.value && sort.value !== 'name_asc' ? sort.value : undefined,
+}));
+
+const hasActiveFilters = computed(() =>
+    Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''),
+);
+
+const exportUrl = computed(() => {
+    const params = new URLSearchParams();
+    Object.entries(currentFilters.value).forEach(([k, v]) => {
+        if (v !== undefined && v !== '') params.set(k, v);
+    });
+    const qs = params.toString();
+    return qs ? `${route('organizations.export')}?${qs}` : route('organizations.export');
+});
 
 const sortOptions = [
     { value: 'name_asc', label: 'Name (A–Z)' },
@@ -50,6 +82,10 @@ const activeChips = computed(() => {
         const et = props.entityTypes.find((t) => String(t.id) === entityTypeId.value);
         chips.push({ key: 'entity_type_id', label: 'Type', value: et?.name || entityTypeId.value });
     }
+    if (groupId.value) {
+        const g = props.groups.find((x) => String(x.id) === groupId.value);
+        chips.push({ key: 'group_id', label: 'Deanery / Group', value: g?.name || groupId.value });
+    }
     if (state.value) {
         chips.push({ key: 'state', label: 'State', value: state.value });
     }
@@ -60,26 +96,26 @@ const activeChips = computed(() => {
 });
 
 const applyFilters = () => {
-    router.get(
-        route('organizations.index'),
-        {
-            search: search.value || undefined,
-            entity_type_id: entityTypeId.value || undefined,
-            state: state.value || undefined,
-            has_contact: hasContact.value || undefined,
-            sort: sort.value && sort.value !== 'name_asc' ? sort.value : undefined,
-        },
-        { preserveState: true, replace: true },
-    );
+    router.get(route('organizations.index'), currentFilters.value, { preserveState: true, replace: true });
+};
+
+const applySavedView = (filters) => {
+    search.value = filters.search || '';
+    entityTypeId.value = filters.entity_type_id ? String(filters.entity_type_id) : '';
+    groupId.value = filters.group_id ? String(filters.group_id) : '';
+    state.value = filters.state || '';
+    hasContact.value = filters.has_contact || '';
+    sort.value = filters.sort || 'name_asc';
 };
 
 watch(
-    [search, entityTypeId, state, hasContact, sort],
+    [search, entityTypeId, groupId, state, hasContact, sort],
     debounce(() => applyFilters(), 250),
 );
 
 const removeFilter = (key) => {
     if (key === 'entity_type_id') entityTypeId.value = '';
+    if (key === 'group_id') groupId.value = '';
     if (key === 'state') state.value = '';
     if (key === 'has_contact') hasContact.value = '';
 };
@@ -87,6 +123,7 @@ const removeFilter = (key) => {
 const clearAll = () => {
     search.value = '';
     entityTypeId.value = '';
+    groupId.value = '';
     state.value = '';
     hasContact.value = '';
     sort.value = 'name_asc';
@@ -124,6 +161,18 @@ const deleteOrganization = (id) => {
         <div class="py-10 sm:py-12">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm">
+                    <SavedViewsBar
+                        entity-type="organization"
+                        :saved-views="savedViews"
+                        :current-filters="currentFilters"
+                        :has-active-filters="hasActiveFilters"
+                        :export-url="exportUrl"
+                        :can-share="userPermissions.canUpdate"
+                        :current-user-id="$page.props.auth.user?.id"
+                        @apply-view="applySavedView"
+                        @clear-all="clearAll"
+                    />
+
                     <FilterBar
                         v-model="search"
                         v-model:sort="sort"
@@ -175,6 +224,20 @@ const deleteOrganization = (id) => {
                                     <option value="email">Has Email</option>
                                     <option value="phone">Has Phone</option>
                                     <option value="website">Has Website</option>
+                                </select>
+                            </div>
+                            <div v-if="groups.length">
+                                <label class="mb-1 block text-xs font-semibold text-slate-700 uppercase">
+                                    Deanery / Group
+                                </label>
+                                <select
+                                    v-model="groupId"
+                                    class="block w-full rounded-lg border-slate-300 bg-white text-sm text-slate-800 shadow-sm focus:border-indigo-600 focus:ring-indigo-600"
+                                >
+                                    <option value="">All Groups</option>
+                                    <option v-for="g in groups" :key="g.id" :value="String(g.id)">
+                                        {{ g.name }}
+                                    </option>
                                 </select>
                             </div>
                         </template>

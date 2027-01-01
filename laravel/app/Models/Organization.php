@@ -114,6 +114,14 @@ class Organization extends Model
     }
 
     /**
+     * Groups, deaneries, councils, and committees
+     */
+    public function groupMemberships(): MorphMany
+    {
+        return $this->morphMany(GroupMembership::class, 'member');
+    }
+
+    /**
      * Get the pastor (primary clergy assignment)
      */
     public function getPastorAttribute(): ?Clergy

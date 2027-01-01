@@ -4,6 +4,7 @@ import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import FilterBar from '@/Components/FilterBar.vue';
 import Pagination from '@/Components/Pagination.vue';
+import SavedViewsBar from '@/Components/SavedViewsBar.vue';
 import debounce from 'lodash/debounce';
 
 const props = defineProps({
@@ -24,17 +25,50 @@ const props = defineProps({
         type: Array,
         default: () => [],
     },
+    savedViews: {
+        type: Array,
+        default: () => [],
+    },
     userPermissions: {
         type: Object,
         default: () => ({ canCreate: false, canUpdate: false, canDelete: false }),
     },
 });
 
-const search = ref(props.filters.search || '');
-const status = ref(props.filters.status || '');
-const ordinationType = ref(props.filters.ordination_type || '');
-const organizationId = ref(props.filters.organization_id ? String(props.filters.organization_id) : '');
-const sort = ref(props.filters.sort || 'recent');
+const search = ref(typeof props.filters?.search === 'string' ? props.filters.search : '');
+const status = ref(typeof props.filters?.status === 'string' ? props.filters.status : '');
+const ordinationType = ref(typeof props.filters?.ordination_type === 'string' ? props.filters.ordination_type : '');
+const organizationId = ref(props.filters?.organization_id ? String(props.filters.organization_id) : '');
+const sort = ref(typeof props.filters?.sort === 'string' ? props.filters.sort : 'recent');
+
+const currentFilters = computed(() => ({
+    search: search.value || undefined,
+    status: status.value || undefined,
+    ordination_type: ordinationType.value || undefined,
+    organization_id: organizationId.value || undefined,
+    sort: sort.value && sort.value !== 'recent' ? sort.value : undefined,
+}));
+
+const hasActiveFilters = computed(() =>
+    Object.values(currentFilters.value).some((v) => v !== undefined && v !== ''),
+);
+
+const exportUrl = computed(() => {
+    const params = new URLSearchParams();
+    Object.entries(currentFilters.value).forEach(([k, v]) => {
+        if (v !== undefined && v !== '') params.set(k, v);
+    });
+    const qs = params.toString();
+    return qs ? `${route('clergy.export')}?${qs}` : route('clergy.export');
+});
+
+const applySavedView = (filters) => {
+    search.value = filters.search || '';
+    status.value = filters.status || '';
+    ordinationType.value = filters.ordination_type || '';
+    organizationId.value = filters.organization_id ? String(filters.organization_id) : '';
+    sort.value = filters.sort || 'recent';
+};
 
 const sortOptions = [
     { value: 'recent', label: 'Recently Added' },
@@ -143,6 +177,18 @@ const statusBadgeClass = (s) => {
         <div class="py-10 sm:py-12">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="overflow-hidden rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm">
+                    <SavedViewsBar
+                        entity-type="clergy"
+                        :saved-views="savedViews"
+                        :current-filters="currentFilters"
+                        :has-active-filters="hasActiveFilters"
+                        :export-url="exportUrl"
+                        :can-share="userPermissions.canUpdate"
+                        :current-user-id="$page.props.auth.user?.id"
+                        @apply-view="applySavedView"
+                        @clear-all="clearAll"
+                    />
+
                     <FilterBar
                         v-model="search"
                         v-model:sort="sort"

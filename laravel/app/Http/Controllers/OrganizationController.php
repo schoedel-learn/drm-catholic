@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\CustomField;
 use App\Models\EntityType;
+use App\Models\Group;
 use App\Models\Organization;
+use App\Models\SavedView;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class OrganizationController extends Controller
 {
@@ -20,6 +23,66 @@ class OrganizationController extends Controller
         $this->authorize('viewAny', Organization::class);
 
         $entityTypes = $this->organizationEntityTypes($request);
+        $query = $this->filteredQuery($request);
+
+        $states = Organization::query()
+            ->whereNotNull('address')
+            ->get(['address'])
+            ->pluck('address.state')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
+        return Inertia::render('Organizations/Index', [
+            'organizations' => $query->paginate(15)->withQueryString(),
+            'filters' => $request->only(['search', 'entity_type_id', 'state', 'has_contact', 'group_id', 'sort']),
+            'entityTypes' => $entityTypes,
+            'states' => $states,
+            'groups' => Group::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'type']),
+            'savedViews' => SavedView::query()
+                ->where('entity_type', 'organization')
+                ->visibleTo($request->user())
+                ->orderBy('name')
+                ->get(['id', 'name', 'filters', 'is_shared', 'created_by']),
+            'userPermissions' => $this->getUserPermissions($request),
+        ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Organization::class);
+
+        $organizations = $this->filteredQuery($request)->get();
+        $filename = 'organizations-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($organizations) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Name', 'Entity Type', 'Email', 'Phone', 'Website', 'Street', 'City', 'State', 'ZIP']);
+
+            foreach ($organizations as $org) {
+                fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [
+                    $org->name ?? '',
+                    $org->entityType?->name ?? '',
+                    $org->email ?? '',
+                    $org->phone ?? '',
+                    $org->website ?? '',
+                    $org->address['street'] ?? '',
+                    $org->address['city'] ?? '',
+                    $org->address['state'] ?? '',
+                    $org->address['zip'] ?? '',
+                ]));
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private function filteredQuery(Request $request)
+    {
         $sort = $request->input('sort', 'name_asc');
 
         $query = Organization::query()
@@ -33,6 +96,9 @@ class OrganizationController extends Controller
             })
             ->when($request->entity_type_id, function ($query, $entityTypeId) {
                 $query->where('entity_type_id', $entityTypeId);
+            })
+            ->when($request->group_id, function ($query, $groupId) {
+                $query->whereHas('groupMemberships', fn ($gq) => $gq->where('group_id', $groupId));
             })
             ->when($request->state, function ($query, $state) {
                 $query->where('address->state', $state);
@@ -53,22 +119,26 @@ class OrganizationController extends Controller
             default => $query->orderBy('name'),
         };
 
-        $states = Organization::query()
-            ->whereNotNull('address')
-            ->get(['address'])
-            ->pluck('address.state')
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
+        return $query;
+    }
 
-        return Inertia::render('Organizations/Index', [
-            'organizations' => $query->paginate(15)->withQueryString(),
-            'filters' => $request->only(['search', 'entity_type_id', 'state', 'has_contact', 'sort']),
-            'entityTypes' => $entityTypes,
-            'states' => $states,
-            'userPermissions' => $this->getUserPermissions($request),
-        ]);
+    private function sanitizeCsvCell(mixed $value): string
+    {
+        $str = (string) $value;
+        if ($str === '') {
+            return '';
+        }
+
+        $first = $str[0];
+        if (in_array($first, ['=', '@', "\t", "\r"], true)) {
+            return "'{$str}";
+        }
+
+        if (in_array($first, ['+', '-'], true) && ! preg_match('/^[\+\-]\d[\d\s\-\(\)\.]+$/', $str)) {
+            return "'{$str}";
+        }
+
+        return $str;
     }
 
     /**
@@ -161,6 +231,7 @@ class OrganizationController extends Controller
             'entityType',
             'contacts' => fn ($q) => $q->orderBy('last_name')->orderBy('first_name'),
             'clergyAssignments' => fn ($q) => $q->with('clergy.contact')->orderByDesc('is_primary')->orderByDesc('start_date'),
+            'groupMemberships.group',
         ]);
 
         $customFields = CustomField::query()
@@ -172,6 +243,22 @@ class OrganizationController extends Controller
         return Inertia::render('Organizations/Show', [
             'organization' => $organization,
             'customFields' => $customFields,
+            'groupMemberships' => $organization->groupMemberships
+                ->filter(fn ($m) => $m->group !== null)
+                ->map(fn ($m) => [
+                    'id' => $m->id,
+                    'group_id' => $m->group->id,
+                    'group_name' => $m->group->name,
+                    'group_type_label' => $m->group->type_label,
+                    'role' => $m->role,
+                    'start_date' => $m->start_date?->toDateString(),
+                    'end_date' => $m->end_date?->toDateString(),
+                    'is_expired' => $m->isExpired(),
+                ])->values(),
+            'availableGroups' => Group::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'type']),
             'activities' => $organization->activities()
                 ->with(['creator:id,name', 'assignee:id,name'])
                 ->timelineOrder()

@@ -2,14 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Activity;
 use App\Models\Contact;
 use App\Models\ContactPosition;
 use App\Models\CustomField;
+use App\Models\Group;
+use App\Models\GroupMembership;
 use App\Models\Organization;
 use App\Models\RoleDefinition;
+use App\Models\SavedView;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ContactController extends Controller
 {
@@ -20,6 +26,118 @@ class ContactController extends Controller
     {
         $this->authorize('viewAny', Contact::class);
 
+        $query = $this->filteredQuery($request);
+
+        return Inertia::render('Contacts/Index', [
+            'contacts' => $query->paginate(15)->withQueryString(),
+            'filters' => $request->only(['search', 'organization_id', 'type', 'has_contact', 'group_id', 'sort']),
+            'organizations' => Organization::query()->orderBy('name')->get(['id', 'name']),
+            'groups' => Group::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'type']),
+            'savedViews' => SavedView::query()
+                ->where('entity_type', 'contact')
+                ->visibleTo($request->user())
+                ->orderBy('name')
+                ->get(['id', 'name', 'filters', 'is_shared', 'created_by']),
+            'userPermissions' => $this->getUserPermissions($request),
+        ]);
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Contact::class);
+
+        $contacts = $this->filteredQuery($request)->get();
+        $filename = 'contacts-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($contacts) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Title', 'First Name', 'Last Name', 'Role', 'Organization', 'Email', 'Phone', 'Type']);
+
+            foreach ($contacts as $contact) {
+                fputcsv($out, array_map([$this, 'sanitizeCsvCell'], [
+                    $contact->title ?? '',
+                    $contact->first_name ?? '',
+                    $contact->last_name ?? '',
+                    $contact->role ?? '',
+                    $contact->organization?->name ?? '',
+                    $contact->email ?? '',
+                    $contact->phone ?? '',
+                    $contact->clergy ? 'Clergy' : 'Laity',
+                ]));
+            }
+
+            fclose($out);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function bulkAction(Request $request): RedirectResponse
+    {
+        $team = $request->user()->currentTeam;
+        abort_unless($team && $request->user()->hasTeamPermission($team, 'update') && $team->jurisdiction_id, 403);
+
+        $tenantId = $team->jurisdiction_id;
+
+        $validated = $request->validate([
+            'action' => ['required', Rule::in(['add_to_group', 'log_activity'])],
+            'contact_ids' => ['required', 'array', 'min:1', 'max:500'],
+            'contact_ids.*' => ['uuid'],
+            'group_id' => [
+                'nullable',
+                'required_if:action,add_to_group',
+                Rule::exists('groups', 'id')->where(fn ($q) => $q->where('jurisdiction_id', $tenantId)),
+            ],
+            'member_role' => ['nullable', 'string', 'max:120'],
+            'activity_type' => ['nullable', 'required_if:action,log_activity', Rule::in(Activity::TYPES)],
+            'title' => ['nullable', 'string', 'max:255'],
+            'body' => ['nullable', 'required_if:action,log_activity', 'string', 'max:10000'],
+        ]);
+
+        $contacts = Contact::query()
+            ->whereIn('id', $validated['contact_ids'])
+            ->get(['id']);
+
+        if ($contacts->isEmpty()) {
+            return redirect()->back()->with('error', 'No matching contacts found in your diocese.');
+        }
+
+        if ($validated['action'] === 'add_to_group') {
+            $group = Group::query()->findOrFail($validated['group_id']);
+            foreach ($contacts as $contact) {
+                GroupMembership::updateOrCreate(
+                    [
+                        'group_id' => $group->id,
+                        'member_type' => Contact::class,
+                        'member_id' => $contact->id,
+                    ],
+                    [
+                        'role' => ! empty($validated['member_role']) ? $validated['member_role'] : null,
+                    ],
+                );
+            }
+
+            return redirect()->back()->with('success', "Added {$contacts->count()} contact(s) to {$group->name}.");
+        }
+
+        foreach ($contacts as $contact) {
+            Activity::create([
+                'subject_type' => Contact::class,
+                'subject_id' => $contact->id,
+                'type' => $validated['activity_type'],
+                'title' => ! empty($validated['title']) ? $validated['title'] : null,
+                'body' => $validated['body'],
+                'occurred_at' => now(),
+                'created_by' => $request->user()->id,
+            ]);
+        }
+
+        return redirect()->back()->with('success', "Logged activity on {$contacts->count()} contact(s).");
+    }
+
+    private function filteredQuery(Request $request)
+    {
         $sort = $request->input('sort', 'name_asc');
 
         $query = Contact::query()
@@ -35,6 +153,9 @@ class ContactController extends Controller
                 });
             })
             ->when($request->input('organization_id'), fn ($query, $orgId) => $query->where('organization_id', $orgId))
+            ->when($request->input('group_id'), function ($query, $groupId) {
+                $query->whereHas('groupMemberships', fn ($gq) => $gq->where('group_id', $groupId));
+            })
             ->when($request->input('type') === 'clergy', fn ($query) => $query->whereHas('clergy'))
             ->when($request->input('type') === 'laity', fn ($query) => $query->doesntHave('clergy'))
             ->when($request->input('has_contact'), function ($query, $hasContact) {
@@ -54,12 +175,26 @@ class ContactController extends Controller
             default => $query->orderBy('last_name')->orderBy('first_name'),
         };
 
-        return Inertia::render('Contacts/Index', [
-            'contacts' => $query->paginate(15)->withQueryString(),
-            'filters' => $request->only(['search', 'organization_id', 'type', 'has_contact', 'sort']),
-            'organizations' => Organization::query()->orderBy('name')->get(['id', 'name']),
-            'userPermissions' => $this->getUserPermissions($request),
-        ]);
+        return $query;
+    }
+
+    private function sanitizeCsvCell(mixed $value): string
+    {
+        $str = (string) $value;
+        if ($str === '') {
+            return '';
+        }
+
+        $first = $str[0];
+        if (in_array($first, ['=', '@', "\t", "\r"], true)) {
+            return "'{$str}";
+        }
+
+        if (in_array($first, ['+', '-'], true) && ! preg_match('/^[\+\-]\d[\d\s\-\(\)\.]+$/', $str)) {
+            return "'{$str}";
+        }
+
+        return $str;
     }
 
     /**
@@ -131,6 +266,7 @@ class ContactController extends Controller
             'clergy.assignments.organization',
             'positions.organization',
             'positions.roleDefinition',
+            'groupMemberships.group',
         ]);
 
         return Inertia::render('Contacts/Show', [
@@ -146,6 +282,22 @@ class ContactController extends Controller
                 ->forJurisdiction($tenantId)
                 ->ordered()
                 ->get(['id', 'slug', 'common_name', 'scope', 'parent_office']),
+            'groupMemberships' => $contact->groupMemberships
+                ->filter(fn ($m) => $m->group !== null)
+                ->map(fn ($m) => [
+                    'id' => $m->id,
+                    'group_id' => $m->group->id,
+                    'group_name' => $m->group->name,
+                    'group_type_label' => $m->group->type_label,
+                    'role' => $m->role,
+                    'start_date' => $m->start_date?->toDateString(),
+                    'end_date' => $m->end_date?->toDateString(),
+                    'is_expired' => $m->isExpired(),
+                ])->values(),
+            'availableGroups' => Group::query()
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(['id', 'name', 'type']),
             'activities' => $contact->activities()
                 ->with(['creator:id,name', 'assignee:id,name'])
                 ->timelineOrder()

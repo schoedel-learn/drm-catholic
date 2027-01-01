@@ -407,11 +407,19 @@ const formatLiturgyDate = (isoDate) => {
                                     Action items logged on contacts, organizations, and clergy.
                                 </p>
                             </div>
-                            <span
-                                class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 tabular-nums"
-                            >
-                                {{ openTasks.length }} open
-                            </span>
+                            <div class="flex items-center gap-3">
+                                <span
+                                    class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900 tabular-nums"
+                                >
+                                    {{ openTasks.length }} open
+                                </span>
+                                <Link
+                                    :href="route('tasks.index')"
+                                    class="text-xs font-semibold text-indigo-700 hover:underline"
+                                >
+                                    View All →
+                                </Link>
+                            </div>
                         </div>
 
                         <ul v-if="openTasks.length" class="divide-y divide-slate-200">
@@ -467,7 +475,29 @@ const formatLiturgyDate = (isoDate) => {
                     <h3 class="mb-4 text-xs font-bold tracking-wider text-slate-600 uppercase">
                         Diocesan Configuration
                     </h3>
-                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-3">
+                        <Link
+                            :href="route('groups.index')"
+                            class="group flex items-center justify-between gap-4 rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"
+                        >
+                            <div class="flex items-start gap-4">
+                                <span class="rounded-lg bg-indigo-100 p-2.5 text-indigo-700">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h4 class="font-semibold text-slate-900">Groups &amp; Councils</h4>
+                                    <p class="mt-1 text-sm text-slate-600">
+                                        Deaneries, councils, committees, and cohorts.
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 text-sm font-semibold text-indigo-700 group-hover:underline">
+                                Open →
+                            </span>
+                        </Link>
+
                         <Link
                             :href="route('entity-types.index')"
                             class="group flex items-center justify-between gap-4 rounded-xl border border-slate-300/80 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700"

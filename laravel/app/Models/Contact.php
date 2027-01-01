@@ -103,6 +103,14 @@ class Contact extends Model
     }
 
     /**
+     * Groups, councils, committees, boards, ministry lists, and formation cohorts
+     */
+    public function groupMemberships(): MorphMany
+    {
+        return $this->morphMany(GroupMembership::class, 'member');
+    }
+
+    /**
      * Check if this contact is clergy
      */
     public function isClergy(): bool

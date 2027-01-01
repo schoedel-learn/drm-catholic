@@ -1,10 +1,11 @@
 <script setup>
-import { ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import Banner from '@/Components/Banner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
+import GlobalSearchModal from '@/Components/GlobalSearchModal.vue';
 import NavLink from '@/Components/NavLink.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 
@@ -13,6 +14,17 @@ defineProps({
 });
 
 const showingNavigationDropdown = ref(false);
+const showingGlobalSearch = ref(false);
+
+const handleGlobalKeydown = (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        showingGlobalSearch.value = !showingGlobalSearch.value;
+    }
+};
+
+onMounted(() => document.addEventListener('keydown', handleGlobalKeydown));
+onBeforeUnmount(() => document.removeEventListener('keydown', handleGlobalKeydown));
 
 const switchToTeam = (team) => {
     router.put(
@@ -63,7 +75,7 @@ const logout = () => {
                             </div>
 
                             <!-- Navigation Links -->
-                            <div class="hidden items-center space-x-6 sm:-my-px sm:ms-8 sm:flex">
+                            <div class="hidden items-center space-x-3 sm:-my-px sm:ms-5 sm:flex lg:space-x-5 lg:ms-7">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
                                     Dashboard
                                 </NavLink>
@@ -100,6 +112,8 @@ const logout = () => {
                                                     route().current('jurisdictions.*') ||
                                                     route().current('holy-see.*') ||
                                                     route().current('roles.*') ||
+                                                    route().current('tasks.*') ||
+                                                    route().current('groups.*') ||
                                                     route().current('verifications.*') ||
                                                     route().current('imports.*') ||
                                                     route().current('entity-types.*') ||
@@ -128,6 +142,12 @@ const logout = () => {
 
                                         <template #content>
                                             <div class="block px-4 py-2 text-xs font-semibold text-slate-500">
+                                                Workspace
+                                            </div>
+                                            <DropdownLink :href="route('tasks.index')">Tasks Inbox</DropdownLink>
+                                            <DropdownLink :href="route('groups.index')">Groups &amp; Councils</DropdownLink>
+                                            <div class="border-t border-slate-200" />
+                                            <div class="block px-4 py-2 text-xs font-semibold text-slate-500">
                                                 Directory &amp; Schema
                                             </div>
                                             <DropdownLink :href="route('jurisdictions.index')">Dioceses</DropdownLink>
@@ -136,7 +156,7 @@ const logout = () => {
                                             </DropdownLink>
                                             <DropdownLink :href="route('roles.index')">Roles</DropdownLink>
                                             <DropdownLink :href="route('verifications.index')">
-                                                Verify Websites
+                                                Verification Queue
                                             </DropdownLink>
                                             <DropdownLink :href="route('imports.index')">
                                                 Import Data
@@ -154,17 +174,31 @@ const logout = () => {
                             </div>
                         </div>
 
-                        <div class="hidden sm:ms-6 sm:flex sm:items-center">
-                            <div v-if="$page.props.auth.user?.current_team" class="relative ms-3">
+                        <div class="hidden shrink-0 sm:ms-4 sm:flex sm:items-center sm:gap-2">
+                            <button
+                                type="button"
+                                @click="showingGlobalSearch = true"
+                                class="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                aria-label="Search directory"
+                                title="Search directory (⌘K / Ctrl+K)"
+                            >
+                                <svg class="h-4 w-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                                </svg>
+                                <span class="hidden xl:inline">Search…</span>
+                                <kbd class="hidden rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px] font-semibold text-slate-500 xl:inline">⌘K</kbd>
+                            </button>
+
+                            <div v-if="$page.props.auth.user?.current_team" class="relative">
                                 <!-- Teams Dropdown -->
                                 <Dropdown v-if="$page.props.jetstream.hasTeamFeatures" align="right" width="60">
                                     <template #trigger>
                                         <span class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm leading-4 font-medium text-slate-700 transition duration-150 ease-in-out hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:bg-slate-50 focus:outline-none"
+                                                class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs leading-4 font-medium whitespace-nowrap text-slate-700 transition duration-150 ease-in-out hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:bg-slate-50 focus:outline-none lg:text-sm"
                                             >
-                                                {{ $page.props.auth.user.current_team.name }}
+                                                <span class="max-w-[140px] truncate">{{ $page.props.auth.user.current_team.name }}</span>
 
                                                 <svg
                                                     class="ms-2 -me-0.5 size-4"
@@ -242,7 +276,7 @@ const logout = () => {
                             </div>
 
                             <!-- Settings Dropdown -->
-                            <div class="relative ms-3">
+                            <div class="relative">
                                 <Dropdown align="right" width="48">
                                     <template #trigger>
                                         <button
@@ -259,7 +293,7 @@ const logout = () => {
                                         <span v-else class="inline-flex rounded-md">
                                             <button
                                                 type="button"
-                                                class="inline-flex items-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm leading-4 font-medium text-slate-700 transition duration-150 ease-in-out hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:bg-slate-50 focus:outline-none"
+                                                class="inline-flex items-center rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs leading-4 font-medium whitespace-nowrap text-slate-700 transition duration-150 ease-in-out hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:bg-slate-50 focus:outline-none lg:text-sm"
                                             >
                                                 {{ $page.props.auth.user.name }}
 
@@ -303,8 +337,18 @@ const logout = () => {
                             </div>
                         </div>
 
-                        <!-- Hamburger -->
-                        <div class="-me-2 flex items-center sm:hidden">
+                        <!-- Mobile Search + Hamburger -->
+                        <div class="-me-2 flex items-center gap-1 sm:hidden">
+                            <button
+                                type="button"
+                                @click="showingGlobalSearch = true"
+                                aria-label="Search directory"
+                                class="inline-flex items-center justify-center rounded-md p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus:outline-none"
+                            >
+                                <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                                </svg>
+                            </button>
                             <button
                                 class="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
                                 @click="showingNavigationDropdown = !showingNavigationDropdown"
@@ -368,6 +412,17 @@ const logout = () => {
                         </ResponsiveNavLink>
                         <div class="border-t border-slate-200 pt-2 pb-1">
                             <div class="px-4 py-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                Workspace
+                            </div>
+                            <ResponsiveNavLink :href="route('tasks.index')" :active="route().current('tasks.*')">
+                                Tasks Inbox
+                            </ResponsiveNavLink>
+                            <ResponsiveNavLink :href="route('groups.index')" :active="route().current('groups.*')">
+                                Groups &amp; Councils
+                            </ResponsiveNavLink>
+                        </div>
+                        <div class="border-t border-slate-200 pt-2 pb-1">
+                            <div class="px-4 py-1 text-xs font-semibold tracking-wider text-slate-500 uppercase">
                                 Admin
                             </div>
                             <ResponsiveNavLink
@@ -389,7 +444,7 @@ const logout = () => {
                                 :href="route('verifications.index')"
                                 :active="route().current('verifications.*')"
                             >
-                                Verify Websites
+                                Verification Queue
                             </ResponsiveNavLink>
                             <ResponsiveNavLink
                                 :href="route('imports.index')"
@@ -536,6 +591,8 @@ const logout = () => {
             <main>
                 <slot />
             </main>
+
+            <GlobalSearchModal :open="showingGlobalSearch" @close="showingGlobalSearch = false" />
         </div>
     </div>
 </template>

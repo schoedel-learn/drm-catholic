@@ -8,9 +8,11 @@ use App\Models\Contact;
 use App\Models\CustomField;
 use App\Models\EntityType;
 use App\Models\Form;
+use App\Models\Group;
 use App\Models\ImportBatch;
 use App\Models\ImportRow;
 use App\Models\Organization;
+use App\Models\SavedView;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -30,9 +32,11 @@ class TenantScope implements Scope
         CustomField::class => 'jurisdiction_id',
         EntityType::class => 'jurisdiction_id',
         Form::class => 'jurisdiction_id',
+        Group::class => 'jurisdiction_id',
         Activity::class => 'jurisdiction_id',
         ImportBatch::class => 'jurisdiction_id',
         ImportRow::class => 'jurisdiction_id',
+        SavedView::class => 'jurisdiction_id',
     ];
 
     /**

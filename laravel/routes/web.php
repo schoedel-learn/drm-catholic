@@ -9,6 +9,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\EntityTypeController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\GlobalSearchController;
+use App\Http\Controllers\GroupController;
 use App\Http\Controllers\HolySeeController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\JurisdictionController;
@@ -16,6 +18,8 @@ use App\Http\Controllers\LiturgicalCalendarController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PublicFormController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SavedViewController;
+use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TeamLogoController;
 use App\Http\Controllers\VerificationFlagController;
 use Illuminate\Foundation\Application;
@@ -54,6 +58,13 @@ Route::middleware([
         Route::redirect('/organizations', '/organizations')->name('organizations');
     });
 
+    Route::get('/api/search', GlobalSearchController::class)->name('global-search');
+    Route::post('/saved-views', [SavedViewController::class, 'store'])->name('saved-views.store');
+    Route::delete('/saved-views/{savedView}', [SavedViewController::class, 'destroy'])->name('saved-views.destroy');
+    Route::get('/tasks', [TaskController::class, 'index'])->name('tasks.index');
+
+    Route::get('/contacts/export', [ContactController::class, 'export'])->name('contacts.export');
+    Route::post('/contacts/bulk-action', [ContactController::class, 'bulkAction'])->name('contacts.bulk-action');
     Route::resource('contacts', ContactController::class);
     Route::post('/contacts/{contact}/positions', [ContactController::class, 'storePosition'])->name('contacts.positions.store');
     Route::delete('/contacts/{contact}/positions/{position}', [ContactController::class, 'destroyPosition'])->name('contacts.positions.destroy');
@@ -70,6 +81,7 @@ Route::middleware([
     Route::post('/verifications/{flag}/approve', [VerificationFlagController::class, 'approve'])->name('verifications.approve');
     Route::post('/verifications/{flag}/dismiss', [VerificationFlagController::class, 'dismiss'])->name('verifications.dismiss');
 
+    Route::get('/organizations/export', [OrganizationController::class, 'export'])->name('organizations.export');
     Route::resource('organizations', OrganizationController::class);
     Route::resource('custom-fields', CustomFieldController::class)->only(['index', 'store', 'destroy']);
 
@@ -85,9 +97,20 @@ Route::middleware([
     Route::resource('entity-types', EntityTypeController::class)->except(['create', 'show', 'edit']);
 
     // Clergy
+    Route::get('/clergy/export', [ClergyController::class, 'export'])->name('clergy.export');
     Route::resource('clergy', ClergyController::class);
     Route::post('/clergy/{clergy}/assignments', [ClergyController::class, 'storeAssignment'])->name('clergy.assignments.store');
     Route::delete('/clergy/{clergy}/assignments/{assignment}', [ClergyController::class, 'destroyAssignment'])->name('clergy.assignments.destroy');
+
+    // Groups, Councils, Committees, Boards & Cohorts
+    Route::get('/groups', [GroupController::class, 'index'])->name('groups.index');
+    Route::post('/groups', [GroupController::class, 'store'])->name('groups.store');
+    Route::get('/groups/{group}', [GroupController::class, 'show'])->name('groups.show');
+    Route::put('/groups/{group}', [GroupController::class, 'update'])->name('groups.update');
+    Route::delete('/groups/{group}', [GroupController::class, 'destroy'])->name('groups.destroy');
+    Route::get('/groups/{group}/export', [GroupController::class, 'export'])->name('groups.export');
+    Route::post('/groups/{group}/members', [GroupController::class, 'storeMember'])->name('groups.members.store');
+    Route::delete('/groups/{group}/members/{membership}', [GroupController::class, 'destroyMember'])->name('groups.members.destroy');
 
     // Calendar & Liturgical
     Route::get('/calendar', [LiturgicalCalendarController::class, 'index'])->name('calendar');
