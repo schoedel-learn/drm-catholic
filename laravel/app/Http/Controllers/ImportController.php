@@ -8,7 +8,6 @@ use App\Models\ImportRow;
 use App\Services\DataImportService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -18,28 +17,12 @@ class ImportController extends Controller
 {
     public function __construct(private readonly DataImportService $importService) {}
 
-    /**
-     * Whether the server has an AI provider configured and permitted. A blocked
-     * model (China-origin provenance guard) is logged and treated as unconfigured
-     * so the import screens keep working in local mode.
-     */
-    private function isServerAiConfigured(): bool
-    {
-        try {
-            return app(AiJsonClient::class)->configured();
-        } catch (RuntimeException $e) {
-            Log::warning('Optional AI disabled: '.$e->getMessage());
-
-            return false;
-        }
-    }
-
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', ImportBatch::class);
 
         $team = $request->user()->currentTeam;
-        $serverAiConfigured = $this->isServerAiConfigured();
+        $serverAiConfigured = app(AiJsonClient::class)->configured();
         $tenantAiEnabled = (bool) ($team?->ai_enabled ?? false);
 
         return Inertia::render('Imports/Index', [

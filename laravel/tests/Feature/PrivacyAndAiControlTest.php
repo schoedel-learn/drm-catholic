@@ -170,18 +170,18 @@ class PrivacyAndAiControlTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_blocked_china_origin_model_keeps_imports_screen_and_local_uploads_working(): void
+    public function test_missing_ollama_api_key_keeps_imports_screen_and_local_uploads_working(): void
     {
         config()->set('ai_verification.driver', 'ollama');
         config()->set('ai_verification.ollama.base_url', 'https://ollama.com');
-        config()->set('ai_verification.ollama.api_key', 'test-ollama-key');
-        config()->set('ai_verification.ollama.model', 'qwen3:14b');
+        config()->set('ai_verification.ollama.api_key', null);
+        config()->set('ai_verification.ollama.model', 'gemma4:31b');
         Http::fake();
 
         [$user] = $this->createTenantUser(true);
         $this->actingAs($user);
 
-        // Import screens must render even though the AI client refuses to construct.
+        // Import screens must render even though AI is not configured server-side.
         $this->get(route('imports.index'))->assertOk();
 
         // Local spreadsheet upload still stages rows, with AI skipped.

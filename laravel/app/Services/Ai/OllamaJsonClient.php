@@ -19,9 +19,7 @@ class OllamaJsonClient implements AiJsonClient
         private readonly string $model = 'gemma4:31b',
         private readonly int $timeout = 60,
         private readonly int $maxTokens = 1024,
-    ) {
-        ModelProvenance::assertAllowed($this->model);
-    }
+    ) {}
 
     public function configured(): bool
     {

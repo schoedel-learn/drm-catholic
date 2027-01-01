@@ -12,25 +12,13 @@ use App\Models\Organization;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class DataImportService
 {
-    /**
-     * Resolve the AI client lazily. The container binding throws for blocked
-     * (China-origin) or misconfigured models; catching here keeps every
-     * non-AI import path (spreadsheets, review, commit) working regardless.
-     */
-    private function ai(): ?AiJsonClient
+    private function ai(): AiJsonClient
     {
-        try {
-            return app(AiJsonClient::class);
-        } catch (RuntimeException $e) {
-            Log::warning('Optional AI disabled: '.$e->getMessage());
-
-            return null;
-        }
+        return app(AiJsonClient::class);
     }
 
     private const FIELD_ALIASES = [
@@ -80,7 +68,7 @@ class DataImportService
         $aiUsed = false;
         $mapping = $this->mapHeadersWithHeuristic($headers, $entityType);
 
-        if ($useAiHeaderMapping && $this->ai()?->configured()) {
+        if ($useAiHeaderMapping && $this->ai()->configured()) {
             $aiMapping = $this->mapHeadersWithAi($headers, $entityType);
             if (! empty($aiMapping)) {
                 $mapping = array_merge($mapping, $aiMapping);
@@ -115,7 +103,7 @@ class DataImportService
             );
         }
 
-        if (! $this->ai()?->configured()) {
+        if (! $this->ai()->configured()) {
             throw new RuntimeException(
                 'AI text extraction is not configured on this server. Upload a spreadsheet (.xlsx or .csv) for 100% local import instead.'
             );
@@ -848,13 +836,8 @@ class DataImportService
 
     private function callAiJson(string $prompt): mixed
     {
-        $client = $this->ai();
-        if (! $client) {
-            return null;
-        }
-
         try {
-            return $client->json($prompt, 'json');
+            return $this->ai()->json($prompt, 'json');
         } catch (\Throwable) {
             return null;
         }

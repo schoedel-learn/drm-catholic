@@ -10,8 +10,8 @@ return [
     |
     | "ollama" is the default and targets Ollama Cloud (OLLAMA_BASE_URL=https://ollama.com
     | with OLLAMA_API_KEY, pay-as-you-go). A free local Ollama daemon also works by
-    | setting OLLAMA_BASE_URL=http://127.0.0.1:11434. Only non-China-origin models
-    | are permitted; see App\Services\Ai\ModelProvenance.
+    | setting OLLAMA_BASE_URL=http://127.0.0.1:11434. Stick to non-China-origin model
+    | families (gemma4, gpt-oss, mistral, nemotron, llama, phi, granite).
     |
     */
     'driver' => env('AI_VERIFICATION_DRIVER', 'ollama'),
