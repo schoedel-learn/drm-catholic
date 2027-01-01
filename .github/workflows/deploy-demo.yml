@@ -76,12 +76,18 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Immutable image tag: ${image_tag}"
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       # Build exactly once from laravel/Dockerfile; this same image is smoke
-      # tested and then pushed without an intervening rebuild.
+      # tested and then pushed without an intervening rebuild. Provenance/SBOM
+      # attestations are disabled so the pushed index digest Cloud Run reports
+      # matches the exact image manifest digest recorded after the push.
       - name: Build demo image
         run: |
           set -euo pipefail
-          docker build -f laravel/Dockerfile -t "${IMAGE_TAG}" laravel
+          docker buildx build --load --provenance=false --sbom=false \
+            -f laravel/Dockerfile -t "${IMAGE_TAG}" laravel
         env:
           IMAGE_TAG: ${{ steps.image.outputs.image_tag }}
 
